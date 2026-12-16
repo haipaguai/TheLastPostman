@@ -34,6 +34,14 @@ func set_timer_paused(p: bool) -> void:
 
 
 func compute_rating(hidden_keys: Array, hidden_total: int, t_a: float, t_b: float) -> String:
+	# hidden_total == 0 时表示隐藏点尚未接入（森林关切片）：只按用时判 A/B/C
+	if hidden_total == 0:
+		if elapsed_time <= t_a:
+			return "A"
+		if elapsed_time <= t_b:
+			return "B"
+		return "C"
+
 	var hits: int = 0
 	for key in hidden_keys:
 		if GameState.hidden_found.has(key):

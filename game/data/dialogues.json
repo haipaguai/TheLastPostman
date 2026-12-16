@@ -5,7 +5,12 @@
 		"item_letter_03_office": "拿起这封信",
 		"item_route_map_office": "看墙上的地图",
 		"door_front_office": "推前门",
-		"door_back_office": "推开后门"
+		"door_back_office": "推开后门",
+		"item_plank_forest": "拆下木板",
+		"device_bridge_repair_forest": "修桥",
+		"device_bridge_repair_forest_no_wood": "桥板缺了一块",
+		"npc_xiulan_forest_talk": "和她说说话",
+		"npc_xiulan_forest_deliver": "把信交给她"
 	},
 	"dialogues": {
 		"prologue_intro": [
@@ -25,6 +30,19 @@
 		],
 		"back_door_locked": [
 			"三封信还没带齐"
+		],
+		"forest_bridge_missing_plank": [
+			"桥板缺了一块，脚下就是黑漆漆的沟。",
+			"左边塌棚那儿堆着旧木料，拆一块下来兴许能补上。"
+		],
+		"xiulan_first": [
+			"你是……邮局的人？",
+			"我儿子阿念走的那天，也是这么背着包出的门。",
+			"灶上还温着两副碗筷，一副是留给他的。",
+			"我等他回来。"
+		],
+		"forest_delivered": [
+			"信……是阿念写来的。他平安就好。"
 		]
 	},
 	"ui": {
@@ -33,6 +51,8 @@
 		"dialogue_continue": "［交互键］继续",
 		"rating_title": "评级 {0}",
 		"rating_detail": "用时 {0} 秒 · 隐藏 {1}/{2}",
-		"result_switching": "正在前往森林……"
+		"result_switching": "正在前往森林……",
+		"forest_sign": "渔港三号",
+		"result_forest_done": "森林关切片 · 流程到此为止"
 	}
 }
