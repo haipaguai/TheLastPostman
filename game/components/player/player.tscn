@@ -1,0 +1,34 @@
+[gd_scene load_steps=4 format=3 uid="uid://b4k2p8xq9mrn"]
+
+[ext_resource type="Script" path="res://components/player/player.gd" id="1_player"]
+
+[sub_resource type="RectangleShape2D" id="shape_body"]
+size = Vector2(32, 48)
+
+[sub_resource type="RectangleShape2D" id="shape_interact"]
+size = Vector2(56, 56)
+
+[node name="Player" type="CharacterBody2D"]
+script = ExtResource("1_player")
+collision_layer = 1
+collision_mask = 1
+
+[node name="Body" type="CollisionShape2D" parent="."]
+shape = SubResource("shape_body")
+
+[node name="Visual" type="ColorRect" parent="."]
+offset_left = -16.0
+offset_top = -24.0
+offset_right = 16.0
+offset_bottom = 24.0
+color = Color(0.25, 0.5, 0.9, 1)
+
+[node name="InteractArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+monitoring = true
+
+[node name="Shape" type="CollisionShape2D" parent="InteractArea"]
+position = Vector2(-28, -28)
+shape = SubResource("shape_interact")
