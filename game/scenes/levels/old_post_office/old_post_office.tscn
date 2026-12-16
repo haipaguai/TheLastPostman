@@ -1,0 +1,202 @@
+[gd_scene load_steps=12 format=3 uid="uid://b0office01pst00"]
+
+[ext_resource type="Script" path="res://scenes/levels/old_post_office/old_post_office.gd" id="1_office"]
+[ext_resource type="Script" path="res://components/item.gd" id="2_item"]
+[ext_resource type="Script" path="res://components/door.gd" id="3_door"]
+[ext_resource type="PackedScene" uid="uid://b4k2p8xq9mrn" path="res://components/player/player.tscn" id="4_player"]
+[ext_resource type="PackedScene" uid="uid://b8hud1ab2c3d4" path="res://ui/hud.tscn" id="5_hud"]
+
+[sub_resource type="RectangleShape2D" id="shape_letter01"]
+size = Vector2(32, 32)
+
+[sub_resource type="RectangleShape2D" id="shape_letter02"]
+size = Vector2(32, 32)
+
+[sub_resource type="RectangleShape2D" id="shape_letter03"]
+size = Vector2(32, 32)
+
+[sub_resource type="RectangleShape2D" id="shape_route_map"]
+size = Vector2(64, 48)
+
+[sub_resource type="RectangleShape2D" id="shape_door_front"]
+size = Vector2(32, 64)
+
+[sub_resource type="RectangleShape2D" id="shape_door_back"]
+size = Vector2(32, 64)
+
+[node name="OldPostOffice" type="Node2D"]
+script = ExtResource("1_office")
+
+[node name="Background" type="Node2D" parent="."]
+
+[node name="Wall" type="ColorRect" parent="Background"]
+offset_left = 0
+offset_top = 0
+offset_right = 640
+offset_bottom = 288
+color = Color(0.16, 0.2, 0.26, 1)
+
+[node name="Floor" type="ColorRect" parent="Background"]
+offset_left = 0
+offset_top = 288
+offset_right = 640
+offset_bottom = 360
+color = Color(0.22, 0.15, 0.1, 1)
+
+[node name="Table" type="ColorRect" parent="Background"]
+offset_left = 192
+offset_top = 252
+offset_right = 448
+offset_bottom = 288
+color = Color(0.4, 0.28, 0.18, 1)
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="ItemLetter01Office" type="Area2D" parent="Interactables"]
+script = ExtResource("2_item")
+groups=["interactables"]
+collision_layer = 2
+collision_mask = 0
+monitorable = true
+position = Vector2(232, 236)
+object_id = "item_letter_01_office"
+interact_type = "item"
+prompt_id = "item_letter_01_office"
+letter_id = "letter_01"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/ItemLetter01Office"]
+position = Vector2(0, 0)
+shape = SubResource("shape_letter01")
+
+[node name="Visual" type="ColorRect" parent="Interactables/ItemLetter01Office"]
+offset_left = -10
+offset_top = -7
+offset_right = 10
+offset_bottom = 7
+color = Color(0.95, 0.9, 0.78, 1)
+
+[node name="ItemLetter02Office" type="Area2D" parent="Interactables"]
+script = ExtResource("2_item")
+groups=["interactables"]
+collision_layer = 2
+collision_mask = 0
+monitorable = true
+position = Vector2(320, 236)
+object_id = "item_letter_02_office"
+interact_type = "item"
+prompt_id = "item_letter_02_office"
+letter_id = "letter_02"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/ItemLetter02Office"]
+position = Vector2(0, 0)
+shape = SubResource("shape_letter02")
+
+[node name="Visual" type="ColorRect" parent="Interactables/ItemLetter02Office"]
+offset_left = -10
+offset_top = -7
+offset_right = 10
+offset_bottom = 7
+color = Color(0.95, 0.9, 0.78, 1)
+
+[node name="ItemLetter03Office" type="Area2D" parent="Interactables"]
+script = ExtResource("2_item")
+groups=["interactables"]
+collision_layer = 2
+collision_mask = 0
+monitorable = true
+position = Vector2(408, 236)
+object_id = "item_letter_03_office"
+interact_type = "item"
+prompt_id = "item_letter_03_office"
+letter_id = "letter_03"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/ItemLetter03Office"]
+position = Vector2(0, 0)
+shape = SubResource("shape_letter03")
+
+[node name="Visual" type="ColorRect" parent="Interactables/ItemLetter03Office"]
+offset_left = -10
+offset_top = -7
+offset_right = 10
+offset_bottom = 7
+color = Color(0.95, 0.9, 0.78, 1)
+
+[node name="ItemRouteMapOffice" type="Area2D" parent="Interactables"]
+script = ExtResource("2_item")
+groups=["interactables"]
+collision_layer = 2
+collision_mask = 0
+monitorable = true
+position = Vector2(480, 128)
+object_id = "item_route_map_office"
+interact_type = "item"
+prompt_id = "item_route_map_office"
+hidden_key = "office_route_map"
+lines_id = "map_monologue"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/ItemRouteMapOffice"]
+position = Vector2(0, 0)
+shape = SubResource("shape_route_map")
+
+[node name="Visual" type="ColorRect" parent="Interactables/ItemRouteMapOffice"]
+offset_left = -24
+offset_top = -16
+offset_right = 24
+offset_bottom = 16
+color = Color(0.95, 0.9, 0.6, 1)
+
+[node name="DoorFrontOffice" type="Area2D" parent="Interactables"]
+script = ExtResource("3_door")
+groups=["interactables"]
+collision_layer = 2
+collision_mask = 0
+monitorable = true
+position = Vector2(48, 256)
+object_id = "door_front_office"
+interact_type = "door"
+prompt_id = "door_front_office"
+gate_mode = "never_open"
+hidden_key = "office_front_door"
+locked_dialogue_id = "front_door_locked"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/DoorFrontOffice"]
+position = Vector2(0, 0)
+shape = SubResource("shape_door_front")
+
+[node name="Visual" type="ColorRect" parent="Interactables/DoorFrontOffice"]
+offset_left = -16
+offset_top = -32
+offset_right = 16
+offset_bottom = 32
+color = Color(0.45, 0.3, 0.18, 1)
+
+[node name="DoorBackOffice" type="Area2D" parent="Interactables"]
+script = ExtResource("3_door")
+groups=["interactables"]
+collision_layer = 2
+collision_mask = 0
+monitorable = true
+position = Vector2(592, 256)
+object_id = "door_back_office"
+interact_type = "door"
+prompt_id = "door_back_office"
+gate_mode = "letters_gate"
+required_count = 3
+next_level = "forest"
+locked_dialogue_id = "back_door_locked"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/DoorBackOffice"]
+position = Vector2(0, 0)
+shape = SubResource("shape_door_back")
+
+[node name="Visual" type="ColorRect" parent="Interactables/DoorBackOffice"]
+offset_left = -16
+offset_top = -32
+offset_right = 16
+offset_bottom = 32
+color = Color(0.3, 0.2, 0.12, 1)
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+position = Vector2(160, 264)
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]

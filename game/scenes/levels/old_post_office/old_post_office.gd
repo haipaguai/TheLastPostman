@@ -1,0 +1,56 @@
+extends Node2D
+
+@onready var hud: CanvasLayer = $HUD
+@onready var player: CharacterBody2D = $Player
+
+var _transitioning: bool = false
+
+
+func _ready() -> void:
+	hud.set_letter_count(GameState.letters_taken.size(), 3)
+	for node in get_tree().get_nodes_in_group("interactables"):
+		if not is_ancestor_of(node):
+			continue
+		if node.has_signal("dialogue_requested"):
+			node.dialogue_requested.connect(_on_dialogue_requested)
+		if node.has_signal("interacted"):
+			node.interacted.connect(_on_interacted)
+		if node.has_signal("opened"):
+			node.opened.connect(_on_door_opened)
+	player.prompt_changed.connect(hud.set_prompt)
+	hud.modal_changed.connect(_on_modal_changed)
+	hud.show_dialogue("prologue_intro")
+
+
+func _on_dialogue_requested(dialogue_id: String) -> void:
+	if dialogue_id.begins_with("letter:"):
+		hud.show_letter(dialogue_id.substr(7))
+	else:
+		hud.show_dialogue(dialogue_id)
+
+
+func _on_interacted(_object_id: String) -> void:
+	hud.set_letter_count(GameState.letters_taken.size(), 3)
+
+
+func _on_modal_changed(is_open: bool) -> void:
+	player.set_input_enabled(not is_open)
+
+
+func _on_door_opened(object_id: String) -> void:
+	if object_id != "door_back_office":
+		return
+	if _transitioning:
+		return
+	_transitioning = true
+	GameState.prologue_done = true
+	var keys: Array = ["office_route_map", "office_front_door"]
+	var rating: String = LevelManager.compute_rating(keys, 2, 60.0, 120.0)
+	var hits: int = 0
+	for key in keys:
+		if GameState.hidden_found.has(key):
+			hits += 1
+	hud.show_result(rating, LevelManager.elapsed_time, hits, 2)
+	await get_tree().create_timer(1.5).timeout
+	if is_inside_tree():
+		LevelManager.goto("forest")
