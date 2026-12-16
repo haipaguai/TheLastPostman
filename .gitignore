@@ -1,0 +1,22 @@
+# Godot 导入缓存（必须忽略，否则仓库瞬间膨胀）
+game/.godot/
+game/android/
+
+# 导出产物
+build/
+*.apk
+*.aab
+
+# 签名密钥（绝不提交）
+*.keystore
+*.jks
+export_credentials.cfg
+
+# 从手机拽回来的埋点日志
+tools/logs/
+*.jsonl
+
+# 系统杂项
+.DS_Store
+Thumbs.db
+desktop.ini
