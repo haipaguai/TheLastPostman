@@ -1,0 +1,38 @@
+{
+	"prompts": {
+		"item_letter_01_office": "拿起这封信",
+		"item_letter_02_office": "拿起这封信",
+		"item_letter_03_office": "拿起这封信",
+		"item_route_map_office": "看墙上的地图",
+		"door_front_office": "推前门",
+		"door_back_office": "推开后门"
+	},
+	"dialogues": {
+		"prologue_intro": [
+			"这间旧邮局早就停摆了，窗缝里积着一层灰。",
+			"分拣台上还压着三封没寄出的信，信封边角都磨毛了。",
+			"把信带上，从后门出去，替它们走完剩下的路。"
+		],
+		"map_monologue": [
+			"墙上这张旧邮路图，还留着三个记号。",
+			"渔港三号，镇中陈宅，还有那座灯塔。",
+			"信要一封一封送到，路也得一步一步走。"
+		],
+		"front_door_locked": [
+			"门从外面钉死了。",
+			"仗打完以后，镇上的人陆续撤空，再没人来寄信。",
+			"邮局的牌子摘了，只剩这扇门替我们守着空屋子。"
+		],
+		"back_door_locked": [
+			"三封信还没带齐"
+		]
+	},
+	"ui": {
+		"hud_letters": "信 {0}/{1}",
+		"prompt_format": "［交互键］{0}",
+		"dialogue_continue": "［交互键］继续",
+		"rating_title": "评级 {0}",
+		"rating_detail": "用时 {0} 秒 · 隐藏 {1}/{2}",
+		"result_switching": "正在前往森林……"
+	}
+}
