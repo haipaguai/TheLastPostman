@@ -1,0 +1,232 @@
+[gd_scene load_steps=11 format=3 uid="uid://b0forest001fst0"]
+
+[ext_resource type="Script" path="res://scenes/levels/forest/forest.gd" id="1_forest"]
+[ext_resource type="PackedScene" path="res://components/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://scenes/levels/forest/item_plank_forest.gd" id="4_plank"]
+[ext_resource type="Script" path="res://scenes/levels/forest/bridge_repair_forest.gd" id="5_bridge"]
+[ext_resource type="Script" path="res://scenes/levels/forest/npc_xiulan_forest.gd" id="6_npc"]
+
+[sub_resource type="RectangleShape2D" id="shape_blocker"]
+size = Vector2(56, 240)
+
+[sub_resource type="RectangleShape2D" id="shape_plank"]
+size = Vector2(64, 72)
+
+[sub_resource type="RectangleShape2D" id="shape_bridge_point"]
+size = Vector2(96, 80)
+
+[sub_resource type="RectangleShape2D" id="shape_npc"]
+size = Vector2(64, 80)
+
+[node name="Forest" type="Node2D"]
+script = ExtResource("1_forest")
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 1600.0
+offset_bottom = 360.0
+color = Color(0.13, 0.19, 0.16, 1)
+
+[node name="Tree1" type="ColorRect" parent="."]
+offset_left = 120.0
+offset_top = 214.0
+offset_right = 150.0
+offset_bottom = 324.0
+color = Color(0.09, 0.16, 0.12, 1)
+
+[node name="Tree2" type="ColorRect" parent="."]
+offset_left = 540.0
+offset_top = 190.0
+offset_right = 576.0
+offset_bottom = 324.0
+color = Color(0.08, 0.15, 0.11, 1)
+
+[node name="Tree3" type="ColorRect" parent="."]
+offset_left = 1040.0
+offset_top = 206.0
+offset_right = 1072.0
+offset_bottom = 324.0
+color = Color(0.09, 0.16, 0.12, 1)
+
+[node name="Tree4" type="ColorRect" parent="."]
+offset_left = 1480.0
+offset_top = 190.0
+offset_right = 1516.0
+offset_bottom = 324.0
+color = Color(0.08, 0.15, 0.11, 1)
+
+[node name="GroundLeft" type="ColorRect" parent="."]
+offset_top = 324.0
+offset_right = 822.0
+offset_bottom = 360.0
+color = Color(0.27, 0.23, 0.18, 1)
+
+[node name="GroundRight" type="ColorRect" parent="."]
+offset_left = 878.0
+offset_top = 324.0
+offset_right = 1600.0
+offset_bottom = 360.0
+color = Color(0.27, 0.23, 0.18, 1)
+
+[node name="Entrance" type="Marker2D" parent="."]
+position = Vector2(48, 300)
+
+[node name="CollapsedShed" type="Node2D" parent="."]
+position = Vector2(360, 300)
+
+[node name="ShedVisual" type="ColorRect" parent="CollapsedShed"]
+offset_left = -80.0
+offset_top = -130.0
+offset_right = 80.0
+offset_bottom = 0.0
+color = Color(0.35, 0.3, 0.24, 1)
+
+[node name="ShedRoof" type="ColorRect" parent="CollapsedShed"]
+offset_left = -92.0
+offset_top = -146.0
+offset_right = 92.0
+offset_bottom = -130.0
+color = Color(0.22, 0.17, 0.14, 1)
+
+[node name="Sign" type="Label" parent="CollapsedShed"]
+offset_left = -80.0
+offset_top = -176.0
+offset_right = 80.0
+offset_bottom = -150.0
+theme_override_colors/font_color = Color(1, 0.92, 0.7, 1)
+text = ""
+horizontal_alignment = 1
+
+[node name="Plank" type="Area2D" parent="CollapsedShed"]
+position = Vector2(24, -34)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_plank")
+object_id = "item_plank_forest"
+interact_type = "item"
+
+[node name="Visual" type="ColorRect" parent="CollapsedShed/Plank"]
+offset_left = -30.0
+offset_top = -14.0
+offset_right = 30.0
+offset_bottom = 14.0
+color = Color(0.72, 0.55, 0.32, 1)
+
+[node name="Shape" type="CollisionShape2D" parent="CollapsedShed/Plank"]
+shape = SubResource("shape_plank")
+
+[node name="BrokenBridge" type="Node2D" parent="."]
+position = Vector2(850, 300)
+
+[node name="DeckLeft" type="ColorRect" parent="BrokenBridge"]
+offset_left = -92.0
+offset_top = -10.0
+offset_right = -28.0
+offset_bottom = 10.0
+color = Color(0.45, 0.34, 0.22, 1)
+
+[node name="DeckRight" type="ColorRect" parent="BrokenBridge"]
+offset_left = 28.0
+offset_top = -10.0
+offset_right = 92.0
+offset_bottom = 10.0
+color = Color(0.45, 0.34, 0.22, 1)
+
+[node name="GapVisual" type="ColorRect" parent="BrokenBridge"]
+offset_left = -28.0
+offset_top = -10.0
+offset_right = 28.0
+offset_bottom = 10.0
+color = Color(0.04, 0.05, 0.06, 1)
+
+[node name="BridgeFixed" type="ColorRect" parent="BrokenBridge"]
+visible = false
+offset_left = -28.0
+offset_top = -10.0
+offset_right = 28.0
+offset_bottom = 10.0
+color = Color(0.6, 0.45, 0.26, 1)
+
+[node name="BridgeBlocker" type="StaticBody2D" parent="BrokenBridge"]
+position = Vector2(0, -60)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="BrokenBridge/BridgeBlocker"]
+shape = SubResource("shape_blocker")
+
+[node name="BridgeRepairPoint" type="Area2D" parent="BrokenBridge"]
+position = Vector2(0, -8)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("5_bridge")
+object_id = "device_bridge_repair_forest"
+interact_type = "device"
+
+[node name="Shape" type="CollisionShape2D" parent="BrokenBridge/BridgeRepairPoint"]
+shape = SubResource("shape_bridge_point")
+
+[node name="FarBank" type="Node2D" parent="."]
+position = Vector2(1300, 300)
+
+[node name="HouseVisual" type="ColorRect" parent="FarBank"]
+offset_left = -90.0
+offset_top = -130.0
+offset_right = 90.0
+offset_bottom = 0.0
+color = Color(0.38, 0.31, 0.26, 1)
+
+[node name="Roof" type="ColorRect" parent="FarBank"]
+offset_left = -100.0
+offset_top = -152.0
+offset_right = 100.0
+offset_bottom = -130.0
+color = Color(0.25, 0.18, 0.15, 1)
+
+[node name="Door" type="ColorRect" parent="FarBank"]
+offset_left = -18.0
+offset_top = -60.0
+offset_right = 18.0
+offset_bottom = 0.0
+color = Color(0.2, 0.15, 0.12, 1)
+
+[node name="Window" type="ColorRect" parent="FarBank"]
+offset_left = 30.0
+offset_top = -100.0
+offset_right = 66.0
+offset_bottom = -64.0
+color = Color(0.85, 0.68, 0.36, 1)
+
+[node name="NpcXiulan" type="Area2D" parent="FarBank"]
+position = Vector2(-120, 0)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("6_npc")
+object_id = "npc_xiulan_forest"
+interact_type = "npc"
+
+[node name="Visual" type="ColorRect" parent="FarBank/NpcXiulan"]
+offset_left = -14.0
+offset_top = -44.0
+offset_right = 14.0
+offset_bottom = 0.0
+color = Color(0.72, 0.45, 0.55, 1)
+
+[node name="Shape" type="CollisionShape2D" parent="FarBank/NpcXiulan"]
+shape = SubResource("shape_npc")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(48, 300)
+speed = 120.0
+min_x = 24.0
+max_x = 1576.0
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position = Vector2(0, -120)
+limit_left = 0
+limit_right = 1600
+limit_top = 0
+limit_bottom = 360
+position_smoothing_enabled = true
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]
