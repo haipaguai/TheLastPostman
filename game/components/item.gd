@@ -33,7 +33,7 @@ func _do_interact() -> void:
 		dialogue_requested.emit(lines_id)
 
 
-func _sync_from_state() -> void:
+func _sync_from_state(_object_id: String = "") -> void:
 	if letter_id != "" and GameState.has_letter(letter_id):
 		_hide_and_disable()
 	elif hidden_key != "" and GameState.hidden_found.has(hidden_key):

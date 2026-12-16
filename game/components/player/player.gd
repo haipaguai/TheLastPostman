@@ -61,17 +61,15 @@ func _clear_target() -> void:
 
 
 func _is_valid_target(area) -> bool:
-	if area == null or not area.is_inside_tree():
+	if area == null or not is_instance_valid(area) or not area.is_inside_tree():
 		return false
-	if not (area is Area2D):
+	if not (area is Interactable):
 		return false
 	if not area.visible:
 		return false
-	if area.get("monitorable") != true:
+	if not area.monitorable:
 		return false
-	if not area.has_method("interact") or not area.has_method("get_prompt"):
-		return false
-	if area.has_method("can_interact") and not area.can_interact():
+	if not area.can_interact():
 		return false
 	return true
 
