@@ -65,6 +65,8 @@ func _on_state_changed() -> void:
 	for c in get_children():
 		if c is ColorRect:
 			c.color = visual_color * DARKEN_FACTOR
+		elif c is Sprite2D:
+			(c as Sprite2D).modulate = Color(DARKEN_FACTOR, DARKEN_FACTOR, DARKEN_FACTOR)
 	set_deferred("monitorable", false)
 
 

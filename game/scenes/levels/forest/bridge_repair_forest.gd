@@ -98,6 +98,8 @@ func _sync_visual() -> void:
 	for c in get_children():
 		if c is ColorRect:
 			c.color = color
+		elif c is Sprite2D:
+			(c as Sprite2D).modulate = color
 		elif c is Label:
 			c.modulate = color
 

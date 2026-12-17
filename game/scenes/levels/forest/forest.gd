@@ -11,6 +11,9 @@ enum FlowPhase { IDLE, LETTER_OPEN, DELIVERED_LINE, DONE }
 const HIDDEN_KEYS: Array = ["forest_notice", "forest_net", "forest_stove"]
 const FOREST_T_A: float = 150.0
 const FOREST_T_B: float = 300.0
+const _TEX_BROKEN: Texture2D = preload("res://assets/art/props/forest/bridge_broken.png")
+const _TEX_PLANKED: Texture2D = preload("res://assets/art/props/forest/bridge_planked.png")
+const _TEX_REPAIRED: Texture2D = preload("res://assets/art/props/forest/bridge_repaired.png")
 
 var _phase: int = FlowPhase.IDLE
 
@@ -18,9 +21,7 @@ var _player: Node = null
 var _hud: Node = null
 var _sign_label: Label = null
 var _bridge_blocker: StaticBody2D = null
-var _bridge_fixed: ColorRect = null
-var _gap_visual: ColorRect = null
-var _planked_visual: ColorRect = null
+var _bridge_sprite: Sprite2D = null
 var _npc: Node = null
 
 var _result_shown_at: int = 0
@@ -33,9 +34,7 @@ func _ready() -> void:
 	_hud = get_node_or_null("HUD")
 	_sign_label = get_node_or_null("CollapsedShed/Sign") as Label
 	_bridge_blocker = get_node_or_null("BrokenBridge/BridgeBlocker") as StaticBody2D
-	_bridge_fixed = get_node_or_null("BrokenBridge/BridgeFixed") as ColorRect
-	_gap_visual = get_node_or_null("BrokenBridge/GapVisual") as ColorRect
-	_planked_visual = get_node_or_null("BrokenBridge/PlankedVisual") as ColorRect
+	_bridge_sprite = get_node_or_null("BrokenBridge/BridgeSprite") as Sprite2D
 	_npc = get_node_or_null("FarBank/NpcXiulan")
 
 	# 直接以 forest 为启动场景运行时，确保计时器处于运行状态（走 LevelManager.goto 时已是运行态）
@@ -212,31 +211,19 @@ func _apply_bridge_repaired() -> void:
 		for child in _bridge_blocker.get_children():
 			if child is CollisionShape2D:
 				(child as CollisionShape2D).set_deferred("disabled", true)
-	if _bridge_fixed != null:
-		_bridge_fixed.visible = true
-	if _gap_visual != null:
-		_gap_visual.visible = false
-	if _planked_visual != null:
-		_planked_visual.visible = false
+	if _bridge_sprite != null:
+		_bridge_sprite.texture = _TEX_REPAIRED
 
 
 func _apply_bridge_planked() -> void:
 	# 板卡上但还翘着
-	if _planked_visual != null:
-		_planked_visual.visible = true
-	if _gap_visual != null:
-		_gap_visual.visible = false
-	if _bridge_fixed != null:
-		_bridge_fixed.visible = false
+	if _bridge_sprite != null:
+		_bridge_sprite.texture = _TEX_PLANKED
 
 
 func _apply_bridge_broken() -> void:
-	if _planked_visual != null:
-		_planked_visual.visible = false
-	if _gap_visual != null:
-		_gap_visual.visible = true
-	if _bridge_fixed != null:
-		_bridge_fixed.visible = false
+	if _bridge_sprite != null:
+		_bridge_sprite.texture = _TEX_BROKEN
 
 
 # ── 提示刷新 ──────────────────────────────────────────────────

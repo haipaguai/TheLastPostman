@@ -56,3 +56,6 @@ func notify_letter_panel_closed() -> void:
 func _sync_from_state() -> void:
 	if GameState.letter_1_delivered:
 		set_deferred("monitorable", false)
+	for c in get_children():
+		if c is Sprite2D:
+			(c as Sprite2D).frame = 1 if GameState.letter_1_delivered else 0

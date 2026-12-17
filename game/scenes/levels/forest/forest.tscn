@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3 uid="uid://b0forest001fst0"]
+[gd_scene load_steps=38 format=3 uid="uid://b0forest001fst0"]
 
 [ext_resource type="Script" path="res://scenes/levels/forest/forest.gd" id="1_forest"]
 [ext_resource type="PackedScene" path="res://components/player/player.tscn" id="2_player"]
@@ -12,6 +12,21 @@
 [ext_resource type="Script" path="res://scenes/levels/forest/item_fishing_net_forest.gd" id="10_net"]
 [ext_resource type="Script" path="res://scenes/levels/forest/container_stove_forest.gd" id="11_stove"]
 [ext_resource type="Script" path="res://scenes/levels/forest/door_forest_exit.gd" id="12_exit"]
+[ext_resource type="Texture2D" path="res://assets/art/bg/forest_bg.png" id="13_bg"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/shed_collapsed.png" id="14_shed"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/crate.png" id="15_crate"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/plank.png" id="16_plank"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/port_sign.png" id="17_sign"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/vine_notice.png" id="18_notice"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/fishing_net.png" id="19_net"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/stove.png" id="20_stove"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/bowl.png" id="21_bowl"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/bridge_broken.png" id="22_bridge_broken"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/bridge_planked.png" id="23_bridge_planked"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/bridge_repaired.png" id="24_bridge_repaired"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/bridge_crank.png" id="25_crank"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/npc/old_lady.png" id="26_npc"]
+[ext_resource type="Texture2D" path="res://assets/art/props/abandoned_house/door_room_a.png" id="27_door"]
 
 [sub_resource type="RectangleShape2D" id="shape_blocker"]
 size = Vector2(56, 240)
@@ -46,51 +61,20 @@ size = Vector2(64, 96)
 [node name="Forest" type="Node2D"]
 script = ExtResource("1_forest")
 
-[node name="Background" type="ColorRect" parent="."]
-offset_right = 1600.0
-offset_bottom = 360.0
-color = Color(0.13, 0.19, 0.16, 1)
+[node name="Background" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(320, 180)
+texture = ExtResource("13_bg")
 
-[node name="Tree1" type="ColorRect" parent="."]
-offset_left = 120.0
-offset_top = 214.0
-offset_right = 150.0
-offset_bottom = 324.0
-color = Color(0.09, 0.16, 0.12, 1)
+[node name="Background2" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(800, 180)
+texture = ExtResource("13_bg")
 
-[node name="Tree2" type="ColorRect" parent="."]
-offset_left = 540.0
-offset_top = 190.0
-offset_right = 576.0
-offset_bottom = 324.0
-color = Color(0.08, 0.15, 0.11, 1)
-
-[node name="Tree3" type="ColorRect" parent="."]
-offset_left = 1040.0
-offset_top = 206.0
-offset_right = 1072.0
-offset_bottom = 324.0
-color = Color(0.09, 0.16, 0.12, 1)
-
-[node name="Tree4" type="ColorRect" parent="."]
-offset_left = 1480.0
-offset_top = 190.0
-offset_right = 1516.0
-offset_bottom = 324.0
-color = Color(0.08, 0.15, 0.11, 1)
-
-[node name="GroundLeft" type="ColorRect" parent="."]
-offset_top = 324.0
-offset_right = 822.0
-offset_bottom = 360.0
-color = Color(0.27, 0.23, 0.18, 1)
-
-[node name="GroundRight" type="ColorRect" parent="."]
-offset_left = 878.0
-offset_top = 324.0
-offset_right = 1600.0
-offset_bottom = 360.0
-color = Color(0.27, 0.23, 0.18, 1)
+[node name="Background3" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(1280, 180)
+texture = ExtResource("13_bg")
 
 [node name="Entrance" type="Marker2D" parent="."]
 position = Vector2(48, 300)
@@ -104,13 +88,9 @@ script = ExtResource("9_notice")
 object_id = "item_notice_forest"
 interact_type = "item"
 
-[node name="Visual" type="ColorRect" parent="Notice"]
-offset_left = -24.0
-offset_top = -16.0
-offset_right = 24.0
-offset_bottom = 16.0
-color = Color(0.2, 0.42, 0.24, 1)
-mouse_filter = 2
+[node name="Visual" type="Sprite2D" parent="Notice"]
+texture_filter = 1
+texture = ExtResource("18_notice")
 
 [node name="Shape" type="CollisionShape2D" parent="Notice"]
 shape = SubResource("shape_notice")
@@ -118,19 +98,10 @@ shape = SubResource("shape_notice")
 [node name="CollapsedShed" type="Node2D" parent="."]
 position = Vector2(360, 300)
 
-[node name="ShedVisual" type="ColorRect" parent="CollapsedShed"]
-offset_left = -80.0
-offset_top = -130.0
-offset_right = 80.0
-offset_bottom = 0.0
-color = Color(0.35, 0.3, 0.24, 1)
-
-[node name="ShedRoof" type="ColorRect" parent="CollapsedShed"]
-offset_left = -92.0
-offset_top = -146.0
-offset_right = 92.0
-offset_bottom = -130.0
-color = Color(0.22, 0.17, 0.14, 1)
+[node name="ShedVisual" type="Sprite2D" parent="CollapsedShed"]
+texture_filter = 1
+position = Vector2(0, -32)
+texture = ExtResource("14_shed")
 
 [node name="Sign" type="Label" parent="CollapsedShed"]
 offset_left = -80.0
@@ -149,12 +120,9 @@ script = ExtResource("4_plank")
 object_id = "item_plank_forest"
 interact_type = "item"
 
-[node name="Visual" type="ColorRect" parent="CollapsedShed/Plank"]
-offset_left = -30.0
-offset_top = -14.0
-offset_right = 30.0
-offset_bottom = 14.0
-color = Color(0.72, 0.55, 0.32, 1)
+[node name="Visual" type="Sprite2D" parent="CollapsedShed/Plank"]
+texture_filter = 1
+texture = ExtResource("16_plank")
 
 [node name="Shape" type="CollisionShape2D" parent="CollapsedShed/Plank"]
 shape = SubResource("shape_plank")
@@ -168,13 +136,9 @@ script = ExtResource("7_crate")
 object_id = "device_crate_forest"
 interact_type = "device"
 
-[node name="Visual" type="ColorRect" parent="CollapsedShed/Crate"]
-offset_left = -16.0
-offset_top = -16.0
-offset_right = 16.0
-offset_bottom = 16.0
-color = Color(0.55, 0.4, 0.24, 1)
-mouse_filter = 2
+[node name="Visual" type="Sprite2D" parent="CollapsedShed/Crate"]
+texture_filter = 1
+texture = ExtResource("15_crate")
 
 [node name="Shape" type="CollisionShape2D" parent="CollapsedShed/Crate"]
 shape = SubResource("shape_crate")
@@ -188,13 +152,9 @@ script = ExtResource("8_sign")
 object_id = "item_port_sign_forest"
 interact_type = "item"
 
-[node name="Visual" type="ColorRect" parent="CollapsedShed/PortSign"]
-offset_left = -24.0
-offset_top = -8.0
-offset_right = 24.0
-offset_bottom = 8.0
-color = Color(0.35, 0.25, 0.15, 1)
-mouse_filter = 2
+[node name="Visual" type="Sprite2D" parent="CollapsedShed/PortSign"]
+texture_filter = 1
+texture = ExtResource("17_sign")
 
 [node name="Shape" type="CollisionShape2D" parent="CollapsedShed/PortSign"]
 position = Vector2(0, 90)
@@ -209,13 +169,9 @@ script = ExtResource("10_net")
 object_id = "item_fishing_net_forest"
 interact_type = "item"
 
-[node name="Visual" type="ColorRect" parent="CollapsedShed/FishingNet"]
-offset_left = -16.0
-offset_top = -12.0
-offset_right = 16.0
-offset_bottom = 12.0
-color = Color(0.24, 0.36, 0.38, 1)
-mouse_filter = 2
+[node name="Visual" type="Sprite2D" parent="CollapsedShed/FishingNet"]
+texture_filter = 1
+texture = ExtResource("19_net")
 
 [node name="Shape" type="CollisionShape2D" parent="CollapsedShed/FishingNet"]
 shape = SubResource("shape_net")
@@ -223,42 +179,9 @@ shape = SubResource("shape_net")
 [node name="BrokenBridge" type="Node2D" parent="."]
 position = Vector2(850, 300)
 
-[node name="DeckLeft" type="ColorRect" parent="BrokenBridge"]
-offset_left = -92.0
-offset_top = -10.0
-offset_right = -28.0
-offset_bottom = 10.0
-color = Color(0.45, 0.34, 0.22, 1)
-
-[node name="DeckRight" type="ColorRect" parent="BrokenBridge"]
-offset_left = 28.0
-offset_top = -10.0
-offset_right = 92.0
-offset_bottom = 10.0
-color = Color(0.45, 0.34, 0.22, 1)
-
-[node name="GapVisual" type="ColorRect" parent="BrokenBridge"]
-offset_left = -28.0
-offset_top = -10.0
-offset_right = 28.0
-offset_bottom = 10.0
-color = Color(0.04, 0.05, 0.06, 1)
-
-[node name="BridgeFixed" type="ColorRect" parent="BrokenBridge"]
-visible = false
-offset_left = -28.0
-offset_top = -10.0
-offset_right = 28.0
-offset_bottom = 10.0
-color = Color(0.6, 0.45, 0.26, 1)
-
-[node name="PlankedVisual" type="ColorRect" parent="BrokenBridge"]
-visible = false
-offset_left = -28.0
-offset_top = -10.0
-offset_right = 28.0
-offset_bottom = 10.0
-color = Color(0.55, 0.44, 0.28, 1)
+[node name="BridgeSprite" type="Sprite2D" parent="BrokenBridge"]
+texture_filter = 1
+texture = ExtResource("22_bridge_broken")
 
 [node name="BridgeBlocker" type="StaticBody2D" parent="BrokenBridge"]
 position = Vector2(0, -60)
@@ -275,6 +198,11 @@ collision_mask = 0
 script = ExtResource("5_bridge")
 object_id = "device_bridge_repair_forest"
 interact_type = "device"
+
+[node name="CrankVisual" type="Sprite2D" parent="BrokenBridge/BridgeRepairPoint"]
+texture_filter = 1
+position = Vector2(-68, -4)
+texture = ExtResource("25_crank")
 
 [node name="Shape" type="CollisionShape2D" parent="BrokenBridge/BridgeRepairPoint"]
 shape = SubResource("shape_bridge_point")
@@ -318,12 +246,13 @@ script = ExtResource("6_npc")
 object_id = "npc_xiulan_forest"
 interact_type = "npc"
 
-[node name="Visual" type="ColorRect" parent="FarBank/NpcXiulan"]
-offset_left = -14.0
-offset_top = -44.0
-offset_right = 14.0
-offset_bottom = 0.0
-color = Color(0.72, 0.45, 0.55, 1)
+[node name="Visual" type="Sprite2D" parent="FarBank/NpcXiulan"]
+texture_filter = 1
+position = Vector2(0, -24)
+texture = ExtResource("26_npc")
+hframes = 2
+vframes = 1
+frame = 0
 
 [node name="Shape" type="CollisionShape2D" parent="FarBank/NpcXiulan"]
 shape = SubResource("shape_npc")
@@ -337,29 +266,19 @@ script = ExtResource("11_stove")
 object_id = "container_stove_forest"
 interact_type = "container"
 
-[node name="Visual" type="ColorRect" parent="FarBank/Stove"]
-offset_left = -16.0
-offset_top = -16.0
-offset_right = 16.0
-offset_bottom = 16.0
-color = Color(0.4, 0.34, 0.3, 1)
-mouse_filter = 2
+[node name="Visual" type="Sprite2D" parent="FarBank/Stove"]
+texture_filter = 1
+texture = ExtResource("20_stove")
 
-[node name="Bowl1" type="ColorRect" parent="FarBank/Stove"]
-offset_left = -8.0
-offset_top = -20.0
-offset_right = 8.0
-offset_bottom = -12.0
-color = Color(0.85, 0.8, 0.7, 1)
-mouse_filter = 2
+[node name="Bowl1" type="Sprite2D" parent="FarBank/Stove"]
+texture_filter = 1
+position = Vector2(0, -16)
+texture = ExtResource("21_bowl")
 
-[node name="Bowl2" type="ColorRect" parent="FarBank/Stove"]
-offset_left = 0.0
-offset_top = -26.0
-offset_right = 16.0
-offset_bottom = -18.0
-color = Color(0.85, 0.8, 0.7, 1)
-mouse_filter = 2
+[node name="Bowl2" type="Sprite2D" parent="FarBank/Stove"]
+texture_filter = 1
+position = Vector2(8, -22)
+texture = ExtResource("21_bowl")
 
 [node name="Shape" type="CollisionShape2D" parent="FarBank/Stove"]
 shape = SubResource("shape_stove")
@@ -373,13 +292,9 @@ script = ExtResource("12_exit")
 object_id = "door_forest_exit"
 interact_type = "door"
 
-[node name="Visual" type="ColorRect" parent="ExitDoor"]
-offset_left = -20.0
-offset_top = -36.0
-offset_right = 20.0
-offset_bottom = 36.0
-color = Color(0.3, 0.45, 0.28, 1)
-mouse_filter = 2
+[node name="Visual" type="Sprite2D" parent="ExitDoor"]
+texture_filter = 1
+texture = ExtResource("27_door")
 
 [node name="Shape" type="CollisionShape2D" parent="ExitDoor"]
 shape = SubResource("shape_exit")

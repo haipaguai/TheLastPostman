@@ -68,6 +68,8 @@ func _on_state_changed() -> void:
 	for c in get_children():
 		if c is ColorRect:
 			(c as ColorRect).color = visual_color_read if GameState.sign_read else visual_color
+		elif c is Sprite2D:
+			(c as Sprite2D).modulate = Color(1.2, 1.2, 1.2) if GameState.sign_read else Color.WHITE
 
 
 func _has_visual() -> bool:

@@ -63,6 +63,8 @@ func _on_state_changed() -> void:
 	for c in get_children():
 		if c is ColorRect:
 			c.color = visual_color_found if found else visual_color
+		elif c is Sprite2D:
+			(c as Sprite2D).modulate = Color(1.15, 1.15, 1.15) if found else Color.WHITE
 	monitorable = true
 
 

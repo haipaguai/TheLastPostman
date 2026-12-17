@@ -68,6 +68,8 @@ func _on_state_changed() -> void:
 			c.color = notice_color
 			c.size = notice_size
 			c.position = -notice_size * 0.5
+		elif c is Sprite2D:
+			(c as Sprite2D).modulate = Color(0.8, 0.8, 0.8)
 	set_deferred("monitorable", false)
 
 
