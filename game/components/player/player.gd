@@ -4,23 +4,37 @@ extends CharacterBody2D
 @export var min_x: float = 24.0
 @export var max_x: float = 616.0
 @export var input_enabled: bool = true
+## 行走动画每帧时长（秒）
+@export var walk_frame_time: float = 0.11
 
 signal prompt_changed(text: String)
 
 @onready var interact_area: Area2D = $InteractArea
+@onready var _sprite: Sprite2D = $Visual
+
+# 贴图 5 列 × 2 行：上排 row=0 朝左，下排 row=1 朝右；每排第 0 格待机，1~4 格行走
+const SHEET_COLS: int = 5
+const ROW_LEFT: int = 0
+const ROW_RIGHT: int = 1
 
 var _current_target: Area2D = null
 var _initial_y: float = 0.0
+var _facing_right: bool = true
+var _anim_time: float = 0.0
 
 
 func _ready() -> void:
 	_initial_y = position.y
+	_update_sprite(true)
 
 
 func _physics_process(delta: float) -> void:
 	if input_enabled:
 		var axis: float = Input.get_axis("move_left", "move_right")
 		velocity.x = axis * speed
+		if absf(axis) > 0.01:
+			_facing_right = axis > 0.0
+			_anim_time += delta
 	else:
 		velocity.x = 0.0
 
@@ -29,10 +43,27 @@ func _physics_process(delta: float) -> void:
 	position.x = clamp(position.x, min_x, max_x)
 	position.y = _initial_y
 
+	_update_sprite(false)
+
 	if input_enabled:
 		_update_target()
 	else:
 		_clear_target()
+
+
+func _update_sprite(force: bool) -> void:
+	if _sprite == null:
+		return
+	var moving: bool = input_enabled and absf(velocity.x) > 1.0
+	var row: int = ROW_RIGHT if _facing_right else ROW_LEFT
+	var col: int = 0
+	if moving:
+		col = 1 + int(_anim_time / maxf(walk_frame_time, 0.01)) % 4
+	else:
+		_anim_time = 0.0
+	var target: int = row * SHEET_COLS + col
+	if force or _sprite.frame != target:
+		_sprite.frame = target
 
 
 func _update_target() -> void:
@@ -99,6 +130,8 @@ func set_input_enabled(b: bool) -> void:
 	input_enabled = b
 	if not b:
 		velocity.x = 0.0
+		_anim_time = 0.0
+		_update_sprite(false)
 		_clear_target()
 
 

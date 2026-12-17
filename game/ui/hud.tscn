@@ -1,129 +1,165 @@
-[gd_scene load_steps=3 format=3 uid="uid://b8hud1ab2c3d4"]
+[gd_scene load_steps=9 format=3 uid="uid://b8hud1ab2c3d4"]
 
 [ext_resource type="Script" uid="uid://dumbr5mdg1occ" path="res://ui/hud.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/dialogue_panel.png" id="2_dialogue_panel"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/letter_paper.png" id="3_letter_paper"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/envelope_icon.png" id="4_envelope_icon"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/interact_hint.png" id="5_interact_hint"]
 
-[sub_resource type="StyleBoxFlat" id="panel_dark"]
-content_margin_left = 12
-content_margin_top = 12
-content_margin_right = 12
-content_margin_bottom = 12
-bg_color = Color(0.1, 0.1, 0.12, 0.92)
-border_color = Color(0.65, 0.65, 0.65, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-corner_radius_left_top = 4
-corner_radius_right_top = 4
-corner_radius_left_bottom = 4
-corner_radius_right_bottom = 4
+[sub_resource type="StyleBoxTexture" id="panel_dialogue"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("2_dialogue_panel")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+region_rect = Rect2(16, 8, 288, 48)
+
+[sub_resource type="StyleBoxTexture" id="panel_letter"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+texture = ExtResource("3_letter_paper")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0
+region_rect = Rect2(58, 42, 204, 164)
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1")
 
+[node name="EnvelopeIcon" type="TextureRect" parent="."]
+texture_filter = 1
+offset_left = 8.0
+offset_top = 5.0
+offset_right = 32.0
+offset_bottom = 27.0
+texture = ExtResource("4_envelope_icon")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="LetterCount" type="Label" parent="."]
-offset_left = 8
-offset_top = 8
-offset_right = 200
-offset_bottom = 26
+offset_left = 38.0
+offset_top = 8.0
+offset_right = 200.0
+offset_bottom = 28.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.9)
+theme_override_constants/outline_size = 4
 text = "信 0/0"
+
+[node name="PromptIcon" type="TextureRect" parent="."]
+texture_filter = 1
+offset_left = 10.0
+offset_top = 296.0
+offset_right = 30.0
+offset_bottom = 316.0
+texture = ExtResource("5_interact_hint")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Prompt" type="Label" parent="."]
 visible = false
-offset_left = 20
-offset_top = 300
-offset_right = 620
-offset_bottom = 320
+offset_left = 20.0
+offset_top = 300.0
+offset_right = 620.0
+offset_bottom = 320.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.9)
+theme_override_constants/outline_size = 4
 horizontal_alignment = 1
 
 [node name="DialogueBox" type="Panel" parent="."]
 visible = false
-offset_left = 20
-offset_top = 252
-offset_right = 620
-offset_bottom = 348
-theme_override_styles/panel = SubResource("panel_dark")
+offset_left = 20.0
+offset_top = 252.0
+offset_right = 620.0
+offset_bottom = 348.0
+theme_override_styles/panel = SubResource("panel_dialogue")
 
 [node name="DialogueLabel" type="Label" parent="DialogueBox"]
-offset_left = 12
-offset_top = 10
-offset_right = 588
-offset_bottom = 66
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+offset_left = 18.0
+offset_top = 12.0
+offset_right = 582.0
+offset_bottom = 68.0
+theme_override_colors/font_color = Color(0.18, 0.11, 0.06, 1)
 autowrap_mode = 2
 vertical_alignment = 0
 
 [node name="ContinueHint" type="Label" parent="DialogueBox"]
-offset_left = 12
-offset_top = 72
-offset_right = 588
-offset_bottom = 88
-theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 1)
+offset_left = 18.0
+offset_top = 72.0
+offset_right = 582.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0.36, 0.24, 0.14, 1)
 horizontal_alignment = 2
 
 [node name="LetterBox" type="Panel" parent="."]
 visible = false
-offset_left = 80
-offset_top = 50
-offset_right = 560
-offset_bottom = 310
-theme_override_styles/panel = SubResource("panel_dark")
+offset_left = 80.0
+offset_top = 50.0
+offset_right = 560.0
+offset_bottom = 310.0
+theme_override_styles/panel = SubResource("panel_letter")
 
 [node name="LetterTitle" type="Label" parent="LetterBox"]
-offset_left = 16
-offset_top = 12
-offset_right = 464
-offset_bottom = 36
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+offset_left = 28.0
+offset_top = 20.0
+offset_right = 452.0
+offset_bottom = 44.0
+theme_override_colors/font_color = Color(0.18, 0.11, 0.06, 1)
 autowrap_mode = 2
 
 [node name="Body" type="Label" parent="LetterBox"]
-offset_left = 16
-offset_top = 44
-offset_right = 464
-offset_bottom = 220
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+offset_left = 28.0
+offset_top = 50.0
+offset_right = 452.0
+offset_bottom = 226.0
+theme_override_colors/font_color = Color(0.18, 0.11, 0.06, 1)
 autowrap_mode = 2
 vertical_alignment = 0
 
 [node name="ContinueHint" type="Label" parent="LetterBox"]
-offset_left = 16
-offset_top = 232
-offset_right = 464
-offset_bottom = 248
-theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 1)
+offset_left = 28.0
+offset_top = 236.0
+offset_right = 452.0
+offset_bottom = 252.0
+theme_override_colors/font_color = Color(0.36, 0.24, 0.14, 1)
 horizontal_alignment = 2
 
 [node name="ResultBox" type="Panel" parent="."]
 visible = false
-offset_left = 160
-offset_top = 100
-offset_right = 480
-offset_bottom = 260
-theme_override_styles/panel = SubResource("panel_dark")
+offset_left = 160.0
+offset_top = 100.0
+offset_right = 480.0
+offset_bottom = 260.0
+theme_override_styles/panel = SubResource("panel_dialogue")
 
 [node name="RatingTitle" type="Label" parent="ResultBox"]
-offset_left = 16
-offset_top = 24
-offset_right = 304
-offset_bottom = 52
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+offset_left = 18.0
+offset_top = 26.0
+offset_right = 302.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(0.18, 0.11, 0.06, 1)
 horizontal_alignment = 1
 
 [node name="RatingDetail" type="Label" parent="ResultBox"]
-offset_left = 16
-offset_top = 72
-offset_right = 304
-offset_bottom = 96
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+offset_left = 18.0
+offset_top = 74.0
+offset_right = 302.0
+offset_bottom = 98.0
+theme_override_colors/font_color = Color(0.18, 0.11, 0.06, 1)
 horizontal_alignment = 1
 
 [node name="ResultHint" type="Label" parent="ResultBox"]
-offset_left = 16
-offset_top = 120
-offset_right = 304
-offset_bottom = 144
-theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 1)
+offset_left = 18.0
+offset_top = 122.0
+offset_right = 302.0
+offset_bottom = 146.0
+theme_override_colors/font_color = Color(0.36, 0.24, 0.14, 1)
 horizontal_alignment = 1
