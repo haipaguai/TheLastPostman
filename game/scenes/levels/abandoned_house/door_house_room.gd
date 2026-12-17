@@ -67,7 +67,7 @@ func _do_interact() -> void:
 		GameState.set(enter_flag, true)
 		GameState.notify_changed()
 	if action == "goto_lighthouse":
-		LevelManager.goto("lighthouse")
+		LevelManager.transit_to_level("lighthouse")
 		return
 	var controller := get_tree().get_first_node_in_group("level_controller")
 	if controller != null and controller.has_method("switch_room"):

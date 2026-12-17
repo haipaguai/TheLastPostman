@@ -21,6 +21,8 @@ var _current_target: Area2D = null
 var _initial_y: float = 0.0
 var _facing_right: bool = true
 var _anim_time: float = 0.0
+## 触屏/鼠标虚拟摇杆注入的横向轴（-1..1）
+var _virtual_axis: float = 0.0
 
 
 func _ready() -> void:
@@ -28,9 +30,19 @@ func _ready() -> void:
 	_update_sprite(true)
 
 
+func _can_control() -> bool:
+	return input_enabled and not LevelManager.is_input_blocked()
+
+
+func set_virtual_axis(v: float) -> void:
+	_virtual_axis = clampf(v, -1.0, 1.0)
+
+
 func _physics_process(delta: float) -> void:
-	if input_enabled:
+	if _can_control():
 		var axis: float = Input.get_axis("move_left", "move_right")
+		if absf(axis) < 0.01:
+			axis = _virtual_axis
 		velocity.x = axis * speed
 		if absf(axis) > 0.01:
 			_facing_right = axis > 0.0
@@ -45,7 +57,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_sprite(false)
 
-	if input_enabled:
+	if _can_control():
 		_update_target()
 	else:
 		_clear_target()
@@ -112,8 +124,12 @@ func _is_valid_target(area) -> bool:
 	return true
 
 
+func _guarded() -> bool:
+	return input_enabled and not LevelManager.is_input_blocked()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not input_enabled:
+	if not _guarded():
 		return
 	if not event.is_action_pressed("interact"):
 		return
@@ -128,10 +144,72 @@ func _unhandled_input(event: InputEvent) -> void:
 		vp.set_input_as_handled()
 
 
+## 供 HUD 交互按钮（鼠标/触屏）调用：触发当前目标交互
+func trigger_interact() -> bool:
+	if not _guarded():
+		return false
+	if _current_target == null or not is_instance_valid(_current_target):
+		return false
+	if not _is_valid_target(_current_target):
+		return false
+	var vp: Viewport = get_viewport()
+	_current_target.interact()
+	if vp != null and is_instance_valid(vp):
+		vp.set_input_as_handled()
+	return true
+
+
+## 玩家是否在 obj 的交互可达范围内（基于现有 InteractArea 的物理重叠 + 宽松包围盒兜底）
+func _is_within_reach(obj: Area2D) -> bool:
+	if interact_area != null and interact_area.get_overlapping_areas().has(obj):
+		return true
+	# InteractArea 碰撞矩形：相对玩家 x∈[-56,0], y∈[-56,0]；给 obj 半个身位容差
+	var d: Vector2 = obj.global_position - global_position
+	return d.x >= -88.0 and d.x <= 40.0 and d.y >= -88.0 and d.y <= 40.0
+
+
+## 鼠标/触屏直接点击场景物件：玩家在交互范围内时触发该物件 interact
+func try_interact_at(world_pos: Vector2, click_radius: float = 30.0) -> bool:
+	if not _guarded():
+		return false
+	var best: Area2D = null
+	var best_dist: float = INF
+	for n in get_tree().get_nodes_in_group("interactables"):
+		if not (n is Area2D):
+			continue
+		var area: Area2D = n
+		if not _is_valid_target(area):
+			continue
+		if not _is_within_reach(area):
+			continue
+		var dist: float = area.global_position.distance_to(world_pos)
+		# 物件碰撞体半宽/半径（若无则用默认 16）
+		var r: float = click_radius
+		for c in area.get_children():
+			if c is CollisionShape2D and (c as CollisionShape2D).shape is RectangleShape2D:
+				var sz: Vector2 = ((c as CollisionShape2D).shape as RectangleShape2D).size
+				r = maxf(click_radius, maxf(sz.x, sz.y) * 0.5 + 6.0)
+				break
+		if dist <= r and dist < best_dist:
+			best_dist = dist
+			best = area
+	if best == null:
+		return false
+	_current_target = best
+	if best.has_method("get_prompt"):
+		prompt_changed.emit(String(best.call("get_prompt")))
+	var vp: Viewport = get_viewport()
+	best.interact()
+	if vp != null and is_instance_valid(vp):
+		vp.set_input_as_handled()
+	return true
+
+
 func set_input_enabled(b: bool) -> void:
 	input_enabled = b
 	if not b:
 		velocity.x = 0.0
+		_virtual_axis = 0.0
 		_anim_time = 0.0
 		_update_sprite(false)
 		_clear_target()

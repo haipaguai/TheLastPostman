@@ -1,0 +1,157 @@
+[gd_scene load_steps=4 format=3 uid="uid://c7mainmenu1ab2"]
+
+[ext_resource type="Script" path="res://scenes/menu/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/dialogue_panel.png" id="2_panel"]
+
+[sub_resource type="StyleBoxFlat" id="panel_settings"]
+bg_color = Color(0.11, 0.12, 0.14, 0.96)
+border_color = Color(0.72, 0.64, 0.48, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_left_top = 6
+corner_radius_right_top = 6
+corner_radius_left_bottom = 6
+corner_radius_right_bottom = 6
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Bg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.075, 0.09, 0.13, 1)
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 48.0
+offset_right = 600.0
+offset_bottom = 100.0
+theme_override_colors/font_color = Color(0.95, 0.9, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.02, 0.03, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 40
+text = "TheLastPostman"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Subtitle" type="Label" parent="."]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 104.0
+offset_right = 600.0
+offset_bottom = 132.0
+theme_override_colors/font_color = Color(0.8, 0.74, 0.6, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.02, 0.03, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "最后一班邮差"
+horizontal_alignment = 1
+
+[node name="Menu" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 220.0
+offset_top = 162.0
+offset_right = 420.0
+offset_bottom = 320.0
+theme_override_constants/separation = 10
+
+[node name="ContinueBtn" type="Button" parent="Menu"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 32)
+text = "继续上次游戏"
+
+[node name="StartBtn" type="Button" parent="Menu"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 32)
+text = "开始游戏"
+
+[node name="SettingsBtn" type="Button" parent="Menu"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 32)
+text = "设置"
+
+[node name="SettingsPanel" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="SettingsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.02, 0.02, 0.03, 0.62)
+
+[node name="Panel" type="Panel" parent="SettingsPanel"]
+layout_mode = 0
+offset_left = 170.0
+offset_top = 62.0
+offset_right = 470.0
+offset_bottom = 304.0
+theme_override_styles/panel = SubResource("panel_settings")
+
+[node name="Title" type="Label" parent="SettingsPanel/Panel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 284.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.95, 0.9, 0.78, 1)
+theme_override_font_sizes/font_size = 18
+text = "设置"
+horizontal_alignment = 1
+
+[node name="LevelInfo" type="Label" parent="SettingsPanel/Panel"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 40.0
+offset_right = 276.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.78, 0.74, 0.64, 1)
+theme_override_font_sizes/font_size = 12
+text = "暂无存档"
+horizontal_alignment = 1
+
+[node name="PrevBtn" type="Button" parent="SettingsPanel/Panel"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 66.0
+offset_right = 270.0
+offset_bottom = 102.0
+text = "回到上一关"
+
+[node name="SkipBtn" type="Button" parent="SettingsPanel/Panel"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 112.0
+offset_right = 270.0
+offset_bottom = 148.0
+text = "跳过当前关卡"
+
+[node name="BackBtn" type="Button" parent="SettingsPanel/Panel"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 158.0
+offset_right = 270.0
+offset_bottom = 194.0
+text = "返回"

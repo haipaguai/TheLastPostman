@@ -557,6 +557,26 @@
 		"lighthouse_telescope_title": "望远镜 · 海面",
 		"lighthouse_telescope_hint": "［交互键］转动视野",
 		"lighthouse_telescope_msg_blur": "雾里什么都看不清。",
-		"lighthouse_telescope_msg_aligned": "船灯嵌进了窗框的缺口——船正朝灯光驶来。"
+		"lighthouse_telescope_msg_aligned": "船灯嵌进了窗框的缺口——船正朝灯光驶来。",
+		"transition_acting": "行动中",
+		"menu_title": "TheLastPostman",
+		"menu_subtitle": "最后一班邮差",
+		"menu_start": "开始游戏",
+		"menu_continue": "继续上次游戏",
+		"menu_settings": "设置",
+		"menu_resume": "继续游戏",
+		"menu_prev_level": "回到上一关",
+		"menu_skip_level": "跳过当前关卡",
+		"menu_main_menu": "返回主菜单",
+		"menu_back": "返回",
+		"menu_pause_button": "菜单",
+		"menu_pause_title": "暂停 · 设置",
+		"menu_no_save": "暂无存档",
+		"menu_prev_disabled": "已是最前面的关卡",
+		"settings_title": "设置",
+		"level_name_old_post_office": "序章 · 旧邮局",
+		"level_name_forest": "森林",
+		"level_name_abandoned_house": "住宅 · 陈宅",
+		"level_name_lighthouse": "灯塔"
 	}
 }

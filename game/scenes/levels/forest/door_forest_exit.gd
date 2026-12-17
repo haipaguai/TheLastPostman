@@ -48,8 +48,8 @@ func can_interact() -> bool:
 
 func _do_interact() -> void:
 	if GameState.letter_1_delivered:
-		# change_scene_to_file 为 deferred 安全，场景树正在处理输入时亦可调用
-		LevelManager.goto("abandoned_house")
+		# change_scene_to_file 为 deferred 安全，场景树正在处理输入时亦可调用；走黑屏转场
+		LevelManager.transit_to_level("abandoned_house")
 	else:
 		dialogue_requested.emit("forest_exit_locked")
 

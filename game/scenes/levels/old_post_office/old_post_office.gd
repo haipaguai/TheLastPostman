@@ -82,7 +82,7 @@ func _on_door_opened(object_id: String) -> void:
 	hud.show_result(rating, LevelManager.elapsed_time, hits, HIDDEN_KEYS.size())
 	await get_tree().create_timer(1.5).timeout
 	if is_inside_tree():
-		LevelManager.goto("forest")
+		LevelManager.transit_to_level("forest")
 
 
 # ── 提示刷新 ──────────────────────────────────────────────────

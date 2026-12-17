@@ -132,3 +132,148 @@ func trigger_hidden(key: String) -> bool:
 	hidden_found.append(key)
 	state_changed.emit()
 	return true
+
+
+# ── 存档序列化 / 重置 / 按关卡重置 ─────────────────────────────
+
+const BOOL_FIELDS: Array = [
+	"prologue_done", "has_lens", "office_sign_moved",
+	"sign_read", "has_wood", "bridge_repaired", "letter_1_delivered", "xiulan_talked",
+	"family_photo_found", "has_match", "candle_lit", "diary_found", "diary_dried",
+	"diary_complete", "correct_room_found", "chime_heard", "box_latch_open", "box_lid_open",
+	"house_passage_open", "letter_2_delivered",
+	"lamp_lit", "has_copper_wire", "has_fuse_tube", "has_fuse", "fuse_installed",
+	"wire_linked", "lighthouse_powered", "mirror_aimed", "log_page_folded",
+	"letter_3_found", "weight_on", "letter_3_delivered", "game_completed",
+]
+
+const INT_FIELDS: Array = ["crate_pushed", "bridge_crank", "mirror_angle", "telescope_angle", "symbols_solved"]
+
+const STRING_ARRAY_FIELDS: Array = ["letters_taken", "hidden_found", "clues_found", "word_tokens"]
+
+
+func serialize() -> Dictionary:
+	var d: Dictionary = {}
+	for f in STRING_ARRAY_FIELDS:
+		d[f] = (get(f) as Array).duplicate()
+	for f in BOOL_FIELDS:
+		d[f] = bool(get(f))
+	for f in INT_FIELDS:
+		d[f] = int(get(f))
+	return d
+
+
+func restore_from_dict(d: Dictionary) -> void:
+	for f in STRING_ARRAY_FIELDS:
+		var arr: Array = get(f)
+		arr.clear()
+		if d.has(f) and typeof(d[f]) == TYPE_ARRAY:
+			for item in d[f]:
+				arr.append(String(item))
+	for f in BOOL_FIELDS:
+		if d.has(f):
+			set(f, bool(d[f]))
+	for f in INT_FIELDS:
+		if d.has(f):
+			set(f, int(d[f]))
+	state_changed.emit()
+
+
+func reset_all() -> void:
+	restore_from_dict({})
+
+
+## 回到某关时把该关的关卡内状态重置为「入口初始态」，保留更早关卡的已完成进度，避免死锁
+func reset_level_fields(level_key: String) -> void:
+	match level_key:
+		"old_post_office":
+			for id in ["letter_01", "letter_02", "letter_03"]:
+				letters_taken.erase(id)
+			prologue_done = false
+			has_lens = false
+			office_sign_moved = false
+			for c in ["office_lens", "office_route_map", "office_word_plate", "office_rule_sign"]:
+				clues_found.erase(c)
+			for h in ["office_front_door", "office_route_map", "office_rule_sign"]:
+				hidden_found.erase(h)
+		"forest":
+			crate_pushed = 0
+			sign_read = false
+			has_wood = false
+			bridge_crank = 0
+			bridge_repaired = false
+			letter_1_delivered = false
+			xiulan_talked = false
+			for c in ["forest_sign"]:
+				clues_found.erase(c)
+			for h in ["forest_notice", "forest_net", "forest_stove"]:
+				hidden_found.erase(h)
+		"abandoned_house":
+			family_photo_found = false
+			has_match = false
+			candle_lit = false
+			diary_found = false
+			diary_dried = false
+			diary_complete = false
+			correct_room_found = false
+			chime_heard = false
+			box_latch_open = false
+			box_lid_open = false
+			house_passage_open = false
+			letter_2_delivered = false
+			word_tokens.clear()
+			for c in ["house_photo_group", "house_photo_2", "house_overlay_scarf", "house_photo_3",
+					"house_overlay_room", "house_word_quilt", "house_word_pillow", "house_chime",
+					"house_word_box", "house_diary", "house_diary_wet", "house_word_frame"]:
+				clues_found.erase(c)
+			for h in ["house_quilt", "house_ticket", "house_calendar", "house_passage",
+					"house_diary_complete"]:
+				hidden_found.erase(h)
+		"lighthouse":
+			lamp_lit = false
+			has_copper_wire = false
+			has_fuse_tube = false
+			has_fuse = false
+			fuse_installed = false
+			wire_linked = false
+			lighthouse_powered = false
+			mirror_angle = 0
+			mirror_aimed = false
+			log_page_folded = false
+			letter_3_found = false
+			weight_on = false
+			telescope_angle = 0
+			symbols_solved = 0
+			letter_3_delivered = false
+			game_completed = false
+			for c in ["lighthouse_log_signs", "symbol_sun", "symbol_wave", "symbol_boat", "lighthouse_log_back"]:
+				clues_found.erase(c)
+			for h in ["lighthouse_notice", "lighthouse_telescope", "lighthouse_mailbox_early",
+					"lighthouse_symbols"]:
+				hidden_found.erase(h)
+	state_changed.emit()
+
+
+## 跳过某关时写入下一关入口所需的最小状态（保证不会因跳过卡死）
+func apply_skip_state(level_key: String) -> void:
+	match level_key:
+		"old_post_office":
+			for id in ["letter_01", "letter_02", "letter_03"]:
+				if not letters_taken.has(id):
+					letters_taken.append(id)
+			prologue_done = true
+		"forest":
+			crate_pushed = 2
+			has_wood = true
+			bridge_crank = 3
+			bridge_repaired = true
+			letter_1_delivered = true
+		"abandoned_house":
+			letter_2_delivered = true
+		"lighthouse":
+			lighthouse_powered = true
+			mirror_aimed = true
+			letter_3_found = true
+			letter_3_delivered = true
+			game_completed = true
+	state_changed.emit()
