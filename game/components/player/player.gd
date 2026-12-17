@@ -21,11 +21,34 @@ var _current_target: Area2D = null
 var _initial_y: float = 0.0
 var _facing_right: bool = true
 var _anim_time: float = 0.0
+## 角色相对场景背景的整体比例（由关卡控制器设置；只缩放 Visual 与 InteractArea）
+var body_scale: float = 1.0
 
 
 func _ready() -> void:
 	_initial_y = position.y
+	_apply_body_scale()
 	_update_sprite(true)
+
+
+## 给角色设置整体比例：只缩放 Visual 与 InteractArea，不动 Player 节点本身（相机/坐标/边界不受影响）。
+## 脚底始终锚定在原地面线（player.y + 32）：放大时身体向上长高，不悬空也不下陷。
+func set_body_scale(s: float) -> void:
+	body_scale = clampf(s, 0.25, 4.0)
+	_apply_body_scale()
+
+
+func get_body_scale() -> float:
+	return body_scale
+
+
+func _apply_body_scale() -> void:
+	if _sprite != null:
+		_sprite.scale = Vector2(body_scale, body_scale)
+		# sprite 单帧 32×48 居中：半高 24*body_scale；原地面线为脚底 y+32（scale=1 时 Visual.y=+8）
+		_sprite.position.y = 32.0 - 24.0 * body_scale
+	if interact_area != null:
+		interact_area.scale = Vector2(body_scale, body_scale)
 
 
 func _can_control() -> bool:
@@ -155,9 +178,10 @@ func trigger_interact() -> bool:
 func _is_within_reach(obj: Area2D) -> bool:
 	if interact_area != null and interact_area.get_overlapping_areas().has(obj):
 		return true
-	# InteractArea 碰撞矩形：相对玩家 x∈[-56,0], y∈[-56,0]；给 obj 半个身位容差
+	# InteractArea 碰撞矩形：相对玩家 x∈[-56,0], y∈[-56,0]；给 obj 半个身位容差（随 body_scale 等比放宽）
+	var s: float = body_scale
 	var d: Vector2 = obj.global_position - global_position
-	return d.x >= -88.0 and d.x <= 40.0 and d.y >= -88.0 and d.y <= 40.0
+	return d.x >= -88.0 * s and d.x <= 40.0 * s and d.y >= -88.0 * s and d.y <= 40.0 * s
 
 
 ## 鼠标/触屏直接点击场景物件：玩家在交互范围内时触发该物件 interact

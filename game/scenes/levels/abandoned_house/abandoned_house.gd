@@ -15,6 +15,10 @@ const HOUSE_T_A: float = 240.0
 const HOUSE_T_B: float = 420.0
 const ROOM_NAMES: Array[String] = ["A", "B", "C", "D", "E", "F", "G"]
 const ROOM_SCENE_DIR := "res://scenes/levels/abandoned_house/rooms/"
+## 角色相对房间背景的比例：背景里木门高约 130px（按 1.8m 门换算纯比例约需 2.4×），
+## 但前景道具 sprite 仍按 48px 角色设计（枕头/被子/木盒约 32px），放太大道具会变成微缩模型，
+## 故在建议区间 1.25–1.6 内取上限 1.6×（角色可见身高约 77px ≈ 门高的 60%），全住宅 7 房间统一。
+const HOUSE_PLAYER_SCALE: float = 1.6
 
 var _player: Node = null
 var _hud: Node = null
@@ -40,6 +44,14 @@ func _ready() -> void:
 
 	if _player != null:
 		_player.set("z_index", 10)
+		if _player.has_method("set_body_scale"):
+			_player.call("set_body_scale", HOUSE_PLAYER_SCALE)
+		# 角色放大后半宽 = 16*scale，收窄可行走范围，保证走到两端时身体不出 640 画面
+		var half_w: float = 16.0 * HOUSE_PLAYER_SCALE
+		if "min_x" in _player:
+			_player.set("min_x", half_w)
+		if "max_x" in _player:
+			_player.set("max_x", 640.0 - half_w)
 
 	_connect_global_signals()
 	# 初始房间 A 直接实例化，不走转场

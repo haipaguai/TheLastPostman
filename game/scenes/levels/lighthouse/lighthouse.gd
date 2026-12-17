@@ -12,6 +12,9 @@ extends Node2D
 const HIDDEN_KEYS: Array = ["lighthouse_notice", "lighthouse_telescope", "lighthouse_mailbox_early", "lighthouse_symbols"]
 const RESULT_T_A: float = 180.0
 const RESULT_T_B: float = 360.0
+## 角色相对灯塔背景的比例：L1 木门高约 120px（略小于住宅门），在建议区间内取 1.5×（可见身高约 72px ≈ 门高 60%），
+## 与住宅 1.6× 保持相近的「角色/门」比例，全灯塔 3 层统一。
+const LIGHTHOUSE_PLAYER_SCALE: float = 1.5
 
 ## 反光镜三格光斑停靠点（mirror_angle 1/2/3），坐标为光斑中心
 const _SPOT_POSITIONS: Array[Vector2] = [
@@ -62,6 +65,18 @@ func _ready() -> void:
 
 	_lamp_off_tex = load(LAMP_OFF_TEXTURE_PATH)
 	_lamp_on_tex = load(LAMP_ON_TEXTURE_PATH)
+
+	# 角色比例适配灯塔背景，并保证放大后仍绘制在楼层道具之上
+	if _player != null:
+		_player.set("z_index", 10)
+		if _player.has_method("set_body_scale"):
+			_player.call("set_body_scale", LIGHTHOUSE_PLAYER_SCALE)
+		# 角色放大后半宽 = 16*scale，收窄可行走范围，保证走到两端时身体不出 640 画面
+		var half_w: float = 16.0 * LIGHTHOUSE_PLAYER_SCALE
+		if "min_x" in _player:
+			_player.set("min_x", half_w)
+		if "max_x" in _player:
+			_player.set("max_x", 640.0 - half_w)
 
 	_connect_player()
 	_connect_hud()
