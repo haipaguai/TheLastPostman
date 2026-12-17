@@ -10,7 +10,98 @@
 		"device_bridge_repair_forest": "修桥",
 		"device_bridge_repair_forest_no_wood": "桥板缺了一块",
 		"npc_xiulan_forest_talk": "和她说说话",
-		"npc_xiulan_forest_deliver": "把信交给她"
+		"npc_xiulan_forest_deliver": "把信交给她",
+		"device_crate_forest": "把木箱往右推",
+		"device_crate_forest_done": "木箱卡稳了",
+		"item_port_sign_forest": "踩着木箱看门牌",
+		"item_port_sign_forest_high": "门牌挂得太高，够不着",
+		"item_port_sign_forest_done": "再读一遍门牌",
+		"item_plank_forest_ready": "踩着木箱拆下木板",
+		"item_plank_forest_high": "棚顶太高，够不着",
+		"device_bridge_repair_forest_plank": "把木板卡上转轴",
+		"device_bridge_repair_forest_crank": "转动绞盘",
+		"device_bridge_repair_forest_done": "桥修好了，可以过桥",
+		"door_forest_exit": "继续赶路",
+		"item_notice_forest": "拨开藤蔓",
+		"item_fishing_net_forest": "看旧渔网",
+		"container_stove_forest": "看看灶上",
+		"item_photo_1_group_house": "看照片",
+		"item_photo_1_group_house_done": "照片收好了",
+		"item_photo_2_portrait_house": "看照片",
+		"item_photo_2_portrait_house_overlay": "把两张照片叠在一起",
+		"item_photo_2_portrait_house_done": "照片收好了",
+		"item_photo_3_sisters_house": "看照片",
+		"item_photo_3_sisters_house_overlay": "和单人照叠在一起",
+		"item_photo_3_sisters_house_done": "照片收好了",
+		"container_drawer_living_house": "拉开抽屉",
+		"container_drawer_living_house_empty": "抽屉空了",
+		"container_desk_drawer_house": "拉开抽屉",
+		"container_desk_drawer_house_empty": "抽屉空了",
+		"device_candle_house": "点亮烛台",
+		"device_candle_house_dry": "把日记凑近烛火",
+		"device_candle_house_idle": "烛火轻轻晃着",
+		"item_ornament_2f_left_house": "拨一下挂饰",
+		"item_ornament_2f_right_house": "拨一下挂饰",
+		"item_ornament_3f_house": "拨一下挂饰",
+		"container_wooden_box_house": "拨开搭扣",
+		"container_wooden_box_house_lid": "推开滑盖",
+		"container_wooden_box_house_put": "放进木盒",
+		"item_quilt_house": "看床铺",
+		"item_pillow_house": "看枕头",
+		"container_photo_frame_house": "看相框背后",
+		"item_diary_house": "读日记",
+		"item_diary_house_fill": "把词条按进日记空处",
+		"container_closet_kitchen_house": "推开壁橱",
+		"container_closet_kitchen_house_open": "壁橱后面是暗门",
+		"door_passage_house": "钻进暗门",
+		"item_calendar_house": "看日历",
+		"container_drawer_lighthouse": "拉开抽屉",
+		"container_drawer_lighthouse_empty": "抽屉空了",
+		"device_oil_lamp_lighthouse": "点燃油灯",
+		"device_oil_lamp_lighthouse_lit": "油灯亮着",
+		"container_top_mailbox_lighthouse": "放进信箱",
+		"device_power_box_lighthouse": "配电箱缺一根保险丝",
+		"device_power_box_lighthouse_craft": "把铜丝缠上保险丝管",
+		"device_power_box_lighthouse_install": "装上保险丝",
+		"device_power_box_lighthouse_wire": "按箱盖的图接线",
+		"device_power_box_lighthouse_done": "灯已经亮着",
+		"device_mirror_lighthouse": "转动反光镜",
+		"device_mirror_lighthouse_dark": "灯还没亮，镜子里只有黑",
+		"device_mirror_lighthouse_aimed": "光已经照到值班台",
+		"item_duty_log_lighthouse": "翻开值班日志",
+		"item_duty_log_lighthouse_dark": "太暗了，看不清",
+		"item_duty_log_lighthouse_fold": "掀开折角",
+		"item_toolbox_lighthouse": "把工具箱搬上压板",
+		"device_weight_lift_lighthouse": "压板是空的",
+		"device_weight_lift_lighthouse_on": "压板被压得吱呀响",
+		"door_top_deck": "上塔顶",
+		"door_top_deck_down": "下楼",
+		"item_painting_lighthouse": "看墙上的小画",
+		"item_painting_sun_lighthouse": "对照日志上的符号",
+		"item_painting_wave_lighthouse": "对照日志上的符号",
+		"item_painting_boat_lighthouse": "对照日志上的符号",
+		"item_telescope_lighthouse": "望向海面",
+		"item_telescope_lighthouse_dark": "海面黑得看不见东西",
+		"item_notice_lighthouse": "看通知",
+		"container_top_mailbox_lighthouse_look": "看看信箱",
+		"door_house_exit": "离开陈宅",
+		"door_house_exit_locked": "离开陈宅",
+		"door_kitchen_house": "走进厨房",
+		"door_kitchen_back": "回到客厅",
+		"door_stairs_1f_up": "上楼",
+		"door_stairs_2f_down": "下楼",
+		"door_stairs_2f_up": "上三楼",
+		"door_stairs_3f_down": "下楼",
+		"door_room_2f_left": "推门",
+		"door_room_2f_left_out": "出门",
+		"door_room_2f_right": "推门",
+		"door_room_2f_right_out": "出门",
+		"door_room_3f": "推门",
+		"door_room_3f_out": "出门",
+		"door_tower_entrance_lighthouse": "推开塔门",
+		"door_lamp_room_lighthouse": "上楼去灯室",
+		"door_lamp_room_lighthouse_dark": "楼梯间太黑，看不见台阶",
+		"door_lamp_room_lighthouse_down": "下楼"
 	},
 	"dialogues": {
 		"prologue_intro": [
@@ -43,6 +134,367 @@
 		],
 		"forest_delivered": [
 			"信……是阿念写来的。他平安就好。"
+		],
+		"forest_crate_settled": [
+			"木箱卡稳了，踩上去刚好够得着棚檐。"
+		],
+		"forest_sign_high": [
+			"门牌挂得太高，够不着。",
+			"得找样东西垫垫脚。"
+		],
+		"forest_sign_read": [
+			"门牌上刻着：渔港三号。",
+			"桥那头，就是渔港三号。"
+		],
+		"forest_plank_high": [
+			"棚顶太高，够不着。",
+			"踩个东西垫垫脚兴许够得着。"
+		],
+		"forest_plank_taken": [
+			"拆下一块旧木板，收进邮包。"
+		],
+		"forest_bridge_planked": [
+			"把木板卡上了转轴，板子还翘着一头。",
+			"还得转绞盘，把桥面一格一格落平。"
+		],
+		"forest_bridge_crank": [
+			"绞盘又转了一格，板面沉下去一点。"
+		],
+		"forest_bridge_repaired": [
+			"咔的一声，桥面落平了。",
+			"桥修好了，可以过桥。"
+		],
+		"forest_exit_locked": [
+			"信还没送到，先别急着走。",
+			"桥那头的人还在等。"
+		],
+		"forest_delivered_then": [
+			"信送到了。该去下一处了。"
+		],
+		"forest_notice_lines": [
+			"拨开藤蔓，后面钉着一张褪色的告示。",
+			"「全镇撤离，渔港封闭。」",
+			"落款的日期，是那年冬月。"
+		],
+		"forest_net_lines": [
+			"棚角挂着一张破旧的渔网，补丁摞着补丁。",
+			"这棚子原来是渔家堆网用的。"
+		],
+		"forest_stove_before": [
+			"灶上温着两副碗筷。",
+			"有一副，像是刚摆上去的，还冒着热气。"
+		],
+		"forest_stove_after": [
+			"灶上还温着两副碗筷。",
+			"一副是留给阿念的——她一直在等他回来吃饭。"
+		],
+		"house_photo_1_lines": [
+			"一张三姐妹和母亲的老合影。",
+			"中间那个围着红围巾的，是二女儿。",
+			"红围巾很旧了，可她一直戴着。"
+		],
+		"house_photo_1_done_lines": [
+			"合影收好了。"
+		],
+		"house_photo_2_first": [
+			"单人照上的姑娘围着一条红围巾。",
+			"背面写着一个字：晚。"
+		],
+		"house_photo_2_need_group": [
+			"光看这一张还认不全。",
+			"得先看看客厅里那张合影。"
+		],
+		"house_overlay_scarf_lines": [
+			"把合影和单人照叠在一起——",
+			"红围巾是同一条。",
+			"二女儿，就是陈晚。"
+		],
+		"house_photo_2_done_lines": [
+			"两张照片已经叠过了。"
+		],
+		"house_photo_3_first": [
+			"屋里照上的背影，身后挂着一串风铃。"
+		],
+		"house_photo_3_need_portrait": [
+			"得先看看二楼走廊那张单人照。"
+		],
+		"house_overlay_room_lines": [
+			"和单人照叠在一起——",
+			"红围巾对上了，她的房里挂着一串贝壳风铃。",
+			"会响的那间，就是陈晚的。"
+		],
+		"house_photo_3_done_lines": [
+			"屋里照已经叠过了。"
+		],
+		"house_match_found": [
+			"茶几抽屉里有一盒火柴。",
+			"先收进邮包。"
+		],
+		"house_drawer_empty": [
+			"抽屉空了。"
+		],
+		"house_diary_found": [
+			"写字台抽屉里有一页被雨水泡糊的日记纸。",
+			"字迹全晕开了，得想办法把它弄干。"
+		],
+		"house_candle_no_match": [
+			"烛台冷着。",
+			"得先找盒火柴来点火。"
+		],
+		"house_candle_lit": [
+			"烛火亮起来了。",
+			"暖光落在相框的玻璃上。"
+		],
+		"house_diary_dried": [
+			"把湿日记凑近烛火，字迹慢慢显了出来。",
+			"「姐的信要是来了，就放进我床头的木盒。」",
+			"「我的门前挂着一串会响的贝壳风铃。」",
+			"「把我的＿＿抱到你床上睡……信来了就放进＿＿。」",
+			"有两处字被水晕花了。"
+		],
+		"house_candle_idle": [
+			"烛火轻轻晃着。"
+		],
+		"house_ornament_bell_lines": [
+			"红绳上的铜铃只闷闷地响了一声。",
+			"是铃铛，不是风铃。"
+		],
+		"house_ornament_mirror_lines": [
+			"红绳上挂着一面小铜镜，晃了晃。",
+			"没有声音——镜子不会响。"
+		],
+		"house_ornament_chime_lines": [
+			"贝壳风铃发出一串清脆的响声。",
+			"叮铃——听见响的那间，就是我的。"
+		],
+		"house_ornament_chime_again": [
+			"贝壳风铃又响了一串。"
+		],
+		"house_box_latch": [
+			"搭扣弹开了。",
+			"滑盖还合着。"
+		],
+		"house_box_lid": [
+			"滑盖推开了，盒子里空空的。",
+			"（记下盒样：词条「木盒」）"
+		],
+		"house_box_need_three": [
+			"我还没法确定这间房是谁的。",
+			"认人、对名、对房——三样都得对上。"
+		],
+		"house_box_placed": [
+			"信放进了木盒。"
+		],
+		"house_quilt_lines": [
+			"半边床板空着，被子只剩一床。",
+			"另一床，像是被人抱走了。",
+			"（获得词条「被子」）"
+		],
+		"house_quilt_again": [
+			"半边空床板上落着薄灰。"
+		],
+		"house_pillow_lines": [
+			"枕头上还留着浅浅的压痕。",
+			"（获得词条「枕头」）"
+		],
+		"house_pillow_again": [
+			"枕头已经看过了。"
+		],
+		"house_ticket_lines": [
+			"相框背后夹着一张南下的火车票。",
+			"日期在冬月初三之前。",
+			"（获得词条「相框」）"
+		],
+		"house_ticket_again": [
+			"相框背后只剩一层薄灰。"
+		],
+		"house_diary_wet_read": [
+			"纸被雨水泡糊了，字迹晕成一片。",
+			"凑近烛火烤一烤，兴许能看清。"
+		],
+		"house_diary_fill_wrong": [
+			"这词放进这儿不通。",
+			"还缺合适的词条。"
+		],
+		"house_diary_complete_lines": [
+			"把词条按进空处——两句通了。",
+			"「姐的信要是来了，就放进我床头的木盒。」",
+			"「我的门前挂着一串会响的贝壳风铃。」",
+			"「把我的被子抱到你床上睡，信来了就放进木盒。」",
+			"姐姐的嘱托，总算读全了。"
+		],
+		"house_diary_complete_read": [
+			"「姐的信要是来了，就放进我床头的木盒。」",
+			"「我的门前挂着一串会响的贝壳风铃。」",
+			"「把我的被子抱到你床上睡，信来了就放进木盒。」"
+		],
+		"house_passage_lines": [
+			"推开旧壁橱，后面不是墙。",
+			"是一道黑漆漆的暗门，隐约有穿堂风。",
+			"（隐藏点：厨房壁橱后的暗门）"
+		],
+		"house_passage_open_again": [
+			"暗门开着，里面黑漆漆的。"
+		],
+		"house_calendar_lines": [
+			"墙上的旧日历停在冬月初三。",
+			"日子一天天翻过去，再没人撕下这一页。",
+			"（隐藏点：冬月初三）"
+		],
+		"house_calendar_again": [
+			"日历还停在冬月初三。"
+		],
+		"lighthouse_drawer_match": [
+			"抽屉里有一盒火柴。",
+			"收进邮包。"
+		],
+		"lighthouse_drawer_wire": [
+			"抽屉里有一截裸铜丝。"
+		],
+		"lighthouse_drawer_tube": [
+			"抽屉里有一根烧断的空玻璃保险丝管。"
+		],
+		"lighthouse_drawer_empty": [
+			"抽屉空了。"
+		],
+		"lighthouse_lamp_no_match": [
+			"手里没有火。",
+			"得先找到火柴。"
+		],
+		"lighthouse_lamp_lit": [
+			"油灯亮了。",
+			"楼梯和墙上的通知都看得清了。"
+		],
+		"lighthouse_lamp_already": [
+			"油灯亮着，火苗稳稳的。"
+		],
+		"lighthouse_mailbox_placed_lines": [
+			"信落进了信箱。"
+		],
+		"lighthouse_power_missing": [
+			"配电箱里缺一根保险丝。",
+			"得找铜丝和空保险丝管来修一根。"
+		],
+		"lighthouse_fuse_crafted": [
+			"把铜丝缠上空管，一根保险丝修好了。"
+		],
+		"lighthouse_fuse_installed": [
+			"保险丝装进了配电箱。",
+			"箱盖内侧画着一张九宫格接线图。"
+		],
+		"lighthouse_power_done_lines": [
+			"灯已经亮着，铁皮箱微微发烫。"
+		],
+		"lighthouse_mirror_dark": [
+			"灯还没亮，镜子里只有黑。"
+		],
+		"lighthouse_mirror_turn_1": [
+			"镜架转过一格，光斑落在墙上三幅小画上。"
+		],
+		"lighthouse_mirror_turn_2": [
+			"再转一格，光斑掠过窗边的望远镜。"
+		],
+		"lighthouse_mirror_aimed_lines": [
+			"光斑稳稳落在值班台上。",
+			"值班台亮了。"
+		],
+		"lighthouse_mirror_aimed_again": [
+			"光已经照到值班台。"
+		],
+		"lighthouse_log_dark": [
+			"太暗了，看不清纸上的字。",
+			"得让光照到值班台。"
+		],
+		"lighthouse_log_open_lines": [
+			"翻开值班日志，页边画着三个手绘符号：太阳、浪、船。",
+			"有一页的纸角折了起来，底下像夹着什么。"
+		],
+		"lighthouse_toolbox_moved": [
+			"把工具箱搬上了压板。",
+			"铁板往下一沉，吊梯哗啦啦放了下来。"
+		],
+		"lighthouse_weight_empty_lines": [
+			"压板是空的，连着一根吊索。",
+			"得找点重的东西压上去。"
+		],
+		"lighthouse_weight_on_lines": [
+			"压板被压得吱呀响，吊梯已经放下了。"
+		],
+		"lighthouse_top_deck_locked": [
+			"吊梯还悬在半空。",
+			"得找重物压住配重板。"
+		],
+		"lighthouse_painting_look_sun": [
+			"墙上的小木框里画着一个太阳。",
+			"笔触很旧了。"
+		],
+		"lighthouse_painting_look_wave": [
+			"小木框里画着一道波浪。"
+		],
+		"lighthouse_painting_look_boat": [
+			"小木框里画着一条小船。"
+		],
+		"lighthouse_painting_again": [
+			"这幅已经对照过了。"
+		],
+		"lighthouse_painting_match_sun": [
+			"太阳的符号和日志页边对上了。"
+		],
+		"lighthouse_painting_match_wave": [
+			"浪的符号和日志页边对上了。"
+		],
+		"lighthouse_painting_match_boat": [
+			"船的符号和日志页边对上了。"
+		],
+		"lighthouse_symbols_complete_lines": [
+			"三个符号对上了：太阳、浪、船。",
+			"日志背面透出一行铅笔字：给最后还留在这里的人。",
+			"（隐藏点：日志符号对照）"
+		],
+		"lighthouse_telescope_dark": [
+			"海面黑得看不见东西。",
+			"得先把灯塔的灯点亮。"
+		],
+		"lighthouse_notice_lines": [
+			"墙上贴着一张撤离通知。",
+			"撤离日期就在冬月，全镇撤空，只留灯塔一人值守。",
+			"（隐藏点：撤离通知）"
+		],
+		"lighthouse_notice_lines_lit": [
+			"借着油灯的光，看清了墙上的撤离通知。",
+			"全镇撤空，灯塔留一人值守。",
+			"油灯是老李留的。",
+			"（隐藏点：撤离通知）"
+		],
+		"lighthouse_mailbox_early_lines": [
+			"信箱的投信口塞着一叠旧信封。",
+			"每一封上都写着同一行字：交到最后还留在这里的人。",
+			"（隐藏点：提前开信箱）"
+		],
+		"lighthouse_mailbox_early_again": [
+			"信箱里还是那叠旧信封。"
+		],
+		"house_intro": [
+			"陈宅里静得出奇。",
+			"楼上三间卧室的门都长一个样——门牌全被摘了。",
+			"得靠屋里的东西，认出哪间是陈晚的房。"
+		],
+		"house_after_letter": [
+			"信放进了木盒。",
+			"陈晚的嘱托，总算有了安放的地方。",
+			"该离开陈宅，去灯塔了。"
+		],
+		"house_exit_locked": [
+			"还没把信放进木盒。",
+			"不能就这么离开。"
+		],
+		"lighthouse_intro": [
+			"灯果然还黑着。",
+			"塔门推开时，铁锈簌簌往下掉。"
+		],
+		"lighthouse_lamp_room_dark": [
+			"楼梯间太黑，看不见台阶。",
+			"得先把楼梯照亮。"
 		]
 	},
 	"ui": {
@@ -56,6 +508,16 @@
 		"result_forest_done": "［交互键］继续赶路",
 		"result_house_done": "［交互键］离开陈宅",
 		"result_lighthouse_done": "全篇完",
-		"result_hint_wait": "［交互键］继续"
+		"result_hint_wait": "［交互键］继续",
+		"lighthouse_ending_flashback": "多年前，看灯的老李把一叠信塞进信箱。",
+		"lighthouse_ending_subtitle": "都送到了。",
+		"lighthouse_wire_title": "配电箱 · 接线面板",
+		"lighthouse_wire_hint": "［交互键］沿当前位置前进 · ［←/→］转向（默认朝上，从左下总闸连到右上灯泡，避开红点）",
+		"lighthouse_wire_broken": "线断了，重来",
+		"lighthouse_wire_done": "接通了",
+		"lighthouse_telescope_title": "望远镜 · 海面",
+		"lighthouse_telescope_hint": "［交互键］转动视野",
+		"lighthouse_telescope_msg_blur": "雾里什么都看不清。",
+		"lighthouse_telescope_msg_aligned": "船灯嵌进了窗框的缺口——船正朝灯光驶来。"
 	}
 }
