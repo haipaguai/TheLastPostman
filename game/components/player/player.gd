@@ -101,7 +101,9 @@ func _is_valid_target(area) -> bool:
 		return false
 	if not (area is Interactable):
 		return false
-	if not area.visible:
+	# 注意：visible 只是节点自身开关；隐藏房间/隐藏父节点下的交互物必须用 is_visible_in_tree() 排除，
+	# 否则住宅/灯塔多房间并存时，未激活房间的同坐标交互物会被错误选中（如 B 厨房后门误触发 F 走廊楼梯门）。
+	if not area.is_visible_in_tree():
 		return false
 	if not area.monitorable:
 		return false
