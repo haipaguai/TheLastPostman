@@ -21,8 +21,6 @@ var _current_target: Area2D = null
 var _initial_y: float = 0.0
 var _facing_right: bool = true
 var _anim_time: float = 0.0
-## 触屏/鼠标虚拟摇杆注入的横向轴（-1..1）
-var _virtual_axis: float = 0.0
 
 
 func _ready() -> void:
@@ -34,15 +32,9 @@ func _can_control() -> bool:
 	return input_enabled and not LevelManager.is_input_blocked()
 
 
-func set_virtual_axis(v: float) -> void:
-	_virtual_axis = clampf(v, -1.0, 1.0)
-
-
 func _physics_process(delta: float) -> void:
 	if _can_control():
 		var axis: float = Input.get_axis("move_left", "move_right")
-		if absf(axis) < 0.01:
-			axis = _virtual_axis
 		velocity.x = axis * speed
 		if absf(axis) > 0.01:
 			_facing_right = axis > 0.0
@@ -209,7 +201,6 @@ func set_input_enabled(b: bool) -> void:
 	input_enabled = b
 	if not b:
 		velocity.x = 0.0
-		_virtual_axis = 0.0
 		_anim_time = 0.0
 		_update_sprite(false)
 		_clear_target()
