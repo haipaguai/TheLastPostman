@@ -4,6 +4,8 @@ extends Interactable
 
 signal ending_finished
 
+const TEX_MAILBOX := "res://assets/art/props/lighthouse/mailbox_top.png"
+
 @export var interact_size: Vector2 = Vector2(64, 80)
 @export var shape_offset: Vector2 = Vector2.ZERO
 @export var visual_size: Vector2 = Vector2(32, 48)
@@ -15,6 +17,8 @@ var _flashback_block: ColorRect = null
 var _flashback_label: Label = null
 var _subtitle: Label = null
 var _final_label: Label = null
+
+var _tex_mailbox: Texture2D = null
 
 
 func _ready() -> void:
@@ -34,13 +38,9 @@ func _ready() -> void:
 		cs.shape = rect
 		cs.position = shape_offset
 		add_child(cs)
+	_tex_mailbox = load(TEX_MAILBOX)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -105,12 +105,30 @@ func _play_ending() -> void:
 	ending_finished.emit()
 
 
+func _build_visual() -> void:
+	if _tex_mailbox != null:
+		var sp := Sprite2D.new()
+		sp.texture = _tex_mailbox
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sp.position = -_tex_mailbox.get_size() * 0.5
+		add_child(sp)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
+
+
 func _on_state_changed() -> void:
 	var color: Color = visual_color
 	if GameState.letter_3_delivered:
 		color = Color(0.3, 0.27, 0.24, 0.5)
 	for child in get_children():
-		if child is ColorRect:
+		if child is Sprite2D:
+			(child as Sprite2D).modulate = Color(1.0, 1.0, 1.0, 0.5) if GameState.letter_3_delivered else Color.WHITE
+		elif child is ColorRect:
 			child.color = color
 	if GameState.letter_3_delivered:
 		set_deferred("monitorable", false)

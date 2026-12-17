@@ -3,6 +3,9 @@ extends Interactable
 ## 契约：节点不存状态，状态读写 GameState.lamp_lit / has_match；文案只走 StoryDB。
 ## 无火柴 → 提示手里没有火；有火柴 → 点燃，楼梯与通知可见。
 
+const TEX_OFF := "res://assets/art/props/lighthouse/oil_lamp_off.png"
+const TEX_ON := "res://assets/art/props/lighthouse/oil_lamp_on.png"
+
 @export var interact_size: Vector2 = Vector2(48, 80)
 @export var shape_offset: Vector2 = Vector2(0, 80)
 @export var visual_size: Vector2 = Vector2(32, 48)
@@ -10,6 +13,9 @@ extends Interactable
 @export var visual_color_off: Color = Color(0.32, 0.32, 0.36)
 ## 点亮时的占位色（暖黄）
 @export var visual_color_on: Color = Color(1.0, 0.78, 0.32)
+
+var _tex_off: Texture2D = null
+var _tex_on: Texture2D = null
 
 
 func _ready() -> void:
@@ -29,13 +35,10 @@ func _ready() -> void:
 		cs.shape = rect
 		cs.position = shape_offset
 		add_child(cs)
+	_tex_off = load(TEX_OFF)
+	_tex_on = load(TEX_ON)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color_off
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -63,11 +66,29 @@ func _do_interact() -> void:
 	_on_state_changed()
 
 
+func _build_visual() -> void:
+	if _tex_off != null:
+		var sp := Sprite2D.new()
+		sp.texture = _tex_off
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sp.position = -_tex_off.get_size() * 0.5
+		add_child(sp)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color_off
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
+
+
 func _on_state_changed() -> void:
 	var on := GameState.lamp_lit
 	for c in get_children():
-		if c is ColorRect:
-			c.color = visual_color_on if on else visual_color_off
+		if c is Sprite2D:
+			(c as Sprite2D).texture = _tex_on if on else _tex_off
+		elif c is ColorRect:
+			(c as ColorRect).color = visual_color_on if on else visual_color_off
 	monitorable = true
 
 

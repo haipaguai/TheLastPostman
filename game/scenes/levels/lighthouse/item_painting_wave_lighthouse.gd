@@ -4,12 +4,15 @@ extends Interactable
 ## 日志翻开后三幅小画依次对照符号，三幅全对触发隐藏点 lighthouse_symbols。
 
 const clue_key := "symbol_wave"
+const TEX_PAINTING := "res://assets/art/props/lighthouse/wall_painting_wave.png"
 
 @export var interact_size: Vector2 = Vector2(56, 80)
 @export var shape_offset: Vector2 = Vector2(0, 90)
 @export var visual_size: Vector2 = Vector2(32, 32)
 @export var visual_color: Color = Color(0.35, 0.6, 0.75)
 @export var visual_color_done: Color = Color(1.0, 0.9, 0.6)
+
+var _tex_painting: Texture2D = null
 
 
 func _ready() -> void:
@@ -29,13 +32,9 @@ func _ready() -> void:
 		cs.shape = rect
 		cs.position = shape_offset
 		add_child(cs)
+	_tex_painting = load(TEX_PAINTING)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -69,10 +68,28 @@ func _do_interact() -> void:
 	_on_state_changed()
 
 
+func _build_visual() -> void:
+	if _tex_painting != null:
+		var sp := Sprite2D.new()
+		sp.texture = _tex_painting
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sp.position = -_tex_painting.get_size() * 0.5
+		add_child(sp)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
+
+
 func _on_state_changed() -> void:
 	var matched := GameState.has_clue(clue_key)
 	for c in get_children():
-		if c is ColorRect:
+		if c is Sprite2D:
+			(c as Sprite2D).modulate = Color(1.1, 1.05, 0.9) if matched else Color(0.75, 0.75, 0.75)
+		elif c is ColorRect:
 			c.color = visual_color_done if matched else visual_color
 
 

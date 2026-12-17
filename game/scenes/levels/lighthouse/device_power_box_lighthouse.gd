@@ -3,6 +3,10 @@ extends Interactable
 ## 契约：节点不存状态，状态读写 GameState.has_copper_wire / has_fuse_tube / has_fuse / fuse_installed / wire_linked / lighthouse_powered；文案只走 StoryDB。
 ## 流程：缺料 → 铜丝+空管合成保险丝 → 装入配电箱 → 打开 3×3 接线面板（L3 脚本）→ 塔灯通电。
 
+const TEX_OFF := "res://assets/art/props/lighthouse/power_switch_off.png"
+const TEX_ON := "res://assets/art/props/lighthouse/power_switch_on.png"
+const TEX_FUSE := "res://assets/art/props/lighthouse/fuse.png"
+
 @export var interact_size: Vector2 = Vector2(56, 80)
 @export var shape_offset: Vector2 = Vector2(0, 60)
 @export var visual_size: Vector2 = Vector2(32, 32)
@@ -10,6 +14,10 @@ extends Interactable
 @export var visual_color_off: Color = Color(0.4, 0.42, 0.45)
 ## 通电占位色（暖绿）
 @export var visual_color_on: Color = Color(0.55, 0.85, 0.55)
+
+var _tex_off: Texture2D = null
+var _tex_on: Texture2D = null
+var _tex_fuse: Texture2D = null
 
 
 func _ready() -> void:
@@ -29,13 +37,11 @@ func _ready() -> void:
 		cs.shape = rect
 		cs.position = shape_offset
 		add_child(cs)
+	_tex_off = load(TEX_OFF)
+	_tex_on = load(TEX_ON)
+	_tex_fuse = load(TEX_FUSE)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color_off
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -92,11 +98,40 @@ func _open_wire_panel() -> void:
 			panel.call("open_panel")
 
 
+func _build_visual() -> void:
+	if _tex_off != null:
+		var sp := Sprite2D.new()
+		sp.texture = _tex_off
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sp.position = -_tex_off.get_size() * 0.5
+		add_child(sp)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color_off
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
+
+
+func _state_texture() -> Texture2D:
+	if GameState.lighthouse_powered:
+		return _tex_on
+	if GameState.fuse_installed:
+		return _tex_fuse
+	return _tex_off
+
+
 func _on_state_changed() -> void:
 	var on := GameState.lighthouse_powered
 	for c in get_children():
-		if c is ColorRect:
-			c.color = visual_color_on if on else visual_color_off
+		if c is Sprite2D:
+			var tex := _state_texture()
+			c.texture = tex
+			if tex != null:
+				c.position = -tex.get_size() * 0.5
+		elif c is ColorRect:
+			(c as ColorRect).color = visual_color_on if on else visual_color_off
 	monitorable = true
 
 

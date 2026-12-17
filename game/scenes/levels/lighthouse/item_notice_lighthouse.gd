@@ -4,6 +4,7 @@ extends Interactable
 ## 节点不存状态，状态只读写 GameState；文案只走 StoryDB。
 
 const HIDDEN_KEY := "lighthouse_notice"
+const TEX_NOTICE := "res://assets/art/props/lighthouse/notice_paper.png"
 
 @export var shape_offset: Vector2 = Vector2(0, 80)
 @export var interact_size: Vector2 = Vector2(56, 80)
@@ -11,6 +12,8 @@ const HIDDEN_KEY := "lighthouse_notice"
 @export var visual_color: Color = Color(0.82, 0.78, 0.66)
 ## 已发现隐藏点后占位视觉略亮（可选）
 @export var discovered_color: Color = Color(0.92, 0.89, 0.78)
+
+var _tex_notice: Texture2D = null
 
 
 func _ready() -> void:
@@ -30,13 +33,9 @@ func _ready() -> void:
 		cs.shape = rect
 		cs.position = shape_offset
 		add_child(cs)
+	_tex_notice = load(TEX_NOTICE)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -59,10 +58,28 @@ func _do_interact() -> void:
 	_on_state_changed()
 
 
+func _build_visual() -> void:
+	if _tex_notice != null:
+		var sp := Sprite2D.new()
+		sp.texture = _tex_notice
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sp.position = -_tex_notice.get_size() * 0.5
+		add_child(sp)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
+
+
 func _on_state_changed() -> void:
 	var bright := GameState.hidden_found.has(HIDDEN_KEY)
 	for c in get_children():
-		if c is ColorRect:
+		if c is Sprite2D:
+			(c as Sprite2D).modulate = Color.WHITE if bright else Color(0.85, 0.85, 0.85)
+		elif c is ColorRect:
 			c.color = discovered_color if bright else visual_color
 
 

@@ -3,12 +3,17 @@ extends Interactable
 ## 方向由 level_controller.get_current_room() 判断：L3 → 下楼回 L2；L2 → 上塔顶（需 weight_on）。
 ## 契约：节点不存状态，状态只读写 GameState.weight_on；文案只走 StoryDB。
 
+const TEX_LADDER_RAISED := "res://assets/art/props/lighthouse/ladder_raised.png"
+const TEX_LADDER_LOWERED := "res://assets/art/props/lighthouse/ladder_lowered.png"
+
 @export var interact_size: Vector2 = Vector2(64, 96)
 @export var shape_offset: Vector2 = Vector2.ZERO
 @export var visual_size: Vector2 = Vector2(32, 64)
 @export var visual_color: Color = Color(0.5, 0.45, 0.35)
 
 var _visual_color_locked: Color = Color(0.38, 0.35, 0.28)
+var _tex_raised: Texture2D = null
+var _tex_lowered: Texture2D = null
 
 
 func _ready() -> void:
@@ -28,13 +33,10 @@ func _ready() -> void:
 		cs.shape = rect
 		cs.position = shape_offset
 		add_child(cs)
+	_tex_raised = load(TEX_LADDER_RAISED)
+	_tex_lowered = load(TEX_LADDER_LOWERED)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -69,10 +71,29 @@ func _do_interact() -> void:
 		controller.call("switch_room", "L3", Vector2(90, 300))
 
 
+func _build_visual() -> void:
+	if _tex_raised != null:
+		var sp := Sprite2D.new()
+		sp.texture = _tex_raised
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sp.position = -_tex_raised.get_size() * 0.5
+		add_child(sp)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
+
+
 func _on_state_changed() -> void:
 	var on := GameState.weight_on
 	for c in get_children():
-		if c is ColorRect:
+		if c is Sprite2D:
+			(c as Sprite2D).texture = _tex_lowered if on else _tex_raised
+			(c as Sprite2D).modulate = Color.WHITE if on else Color(0.6, 0.58, 0.52)
+		elif c is ColorRect:
 			c.color = visual_color if on else _visual_color_locked
 
 

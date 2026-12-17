@@ -2,12 +2,15 @@ extends Interactable
 ## door_tower_entrance_lighthouse：L1 塔门（door）。首次交互播放开场独白，不切房。
 ## 契约：节点不存状态（仅记录独白是否已播的展示标记）；文案只走 StoryDB。
 
+const TEX_DOOR := "res://assets/art/props/abandoned_house/door_room_a.png"
+
 @export var interact_size: Vector2 = Vector2(64, 96)
 @export var shape_offset: Vector2 = Vector2.ZERO
 @export var visual_size: Vector2 = Vector2(40, 72)
 @export var visual_color: Color = Color(0.35, 0.3, 0.25)
 
 var _intro_played: bool = false
+var _tex_door: Texture2D = null
 
 
 func _ready() -> void:
@@ -27,13 +30,9 @@ func _ready() -> void:
 		cs.shape = rect
 		cs.position = shape_offset
 		add_child(cs)
+	_tex_door = load(TEX_DOOR)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -50,6 +49,22 @@ func _do_interact() -> void:
 	if not _intro_played:
 		_intro_played = true
 		dialogue_requested.emit("lighthouse_intro")
+
+
+func _build_visual() -> void:
+	if _tex_door != null:
+		var sp := Sprite2D.new()
+		sp.texture = _tex_door
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sp.position = -_tex_door.get_size() * 0.5
+		add_child(sp)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
 
 
 func _on_state_changed() -> void:

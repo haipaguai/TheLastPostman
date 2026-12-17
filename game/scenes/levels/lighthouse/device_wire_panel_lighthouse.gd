@@ -10,12 +10,14 @@ const _GRID_ORIGIN: Vector2i = Vector2i(232, 92)
 const _START: Vector2i = Vector2i(2, 0)
 const _END: Vector2i = Vector2i(0, 2)
 
-const _COLOR_DEFAULT: Color = Color(0.18, 0.2, 0.24)
-const _COLOR_OBSTACLE: Color = Color(0.8, 0.25, 0.25)
-const _COLOR_START: Color = Color(0.3, 0.55, 0.4)
-const _COLOR_END: Color = Color(0.85, 0.75, 0.35)
-const _COLOR_PATH: Color = Color(0.35, 0.55, 0.85)
-const _COLOR_CURRENT: Color = Color(0.65, 0.8, 1.0)
+const PANEL_TEXTURE_PATH := "res://assets/art/props/lighthouse/wire_panel.png"
+
+const _COLOR_DEFAULT: Color = Color(0.18, 0.2, 0.24, 0.45)
+const _COLOR_OBSTACLE: Color = Color(0.8, 0.25, 0.25, 0.75)
+const _COLOR_START: Color = Color(0.3, 0.55, 0.4, 0.7)
+const _COLOR_END: Color = Color(0.85, 0.75, 0.35, 0.7)
+const _COLOR_PATH: Color = Color(0.35, 0.55, 0.85, 0.7)
+const _COLOR_CURRENT: Color = Color(0.65, 0.8, 1.0, 0.85)
 
 # direction index: 0=up, 1=right, 2=down, 3=left; delta in (row, col)
 const _DIRS: Array[Vector2i] = [
@@ -30,6 +32,7 @@ var _path: Array[Vector2i] = [_START]
 var _message: String = ""
 
 var _layer: CanvasLayer = null
+var _panel_bg: TextureRect = null
 var _cells: Array[ColorRect] = []
 var _title_label: Label = null
 var _hint_label: Label = null
@@ -130,6 +133,22 @@ func _build_ui() -> void:
 	backdrop.color = Color(0.05, 0.06, 0.08, 0.98)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(backdrop)
+
+	# 接线面板底图（128×128），居中覆盖 3×3 格子；格子高亮半透明叠在其上
+	var panel_tex: Texture2D = load(PANEL_TEXTURE_PATH)
+	if panel_tex != null:
+		_panel_bg = TextureRect.new()
+		var grid_center := Vector2i(
+			_GRID_ORIGIN.x + (_CELL_SIZE + _CELL_GAP) * (_GRID_SIZE - 1) / 2 + _CELL_SIZE / 2,
+			_GRID_ORIGIN.y + (_CELL_SIZE + _CELL_GAP) * (_GRID_SIZE - 1) / 2 + _CELL_SIZE / 2
+		)
+		_panel_bg.position = grid_center - Vector2i(64, 64)
+		_panel_bg.size = Vector2i(128, 128)
+		_panel_bg.texture = panel_tex
+		_panel_bg.stretch_mode = TextureRect.STRETCH_SCALE
+		_panel_bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_panel_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_layer.add_child(_panel_bg)
 
 	_title_label = Label.new()
 	_title_label.position = Vector2i(120, 36)

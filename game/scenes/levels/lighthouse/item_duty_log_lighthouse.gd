@@ -4,6 +4,10 @@ extends Interactable
 ## 三态占位视觉：暗灰（没照到光）→ 纸黄（已翻开）→ 信封白（夹层信已取出）。
 ## letter_3_found 后不再可交互，get_prompt() 返回 ""。
 
+const TEX_CLOSED := "res://assets/art/props/lighthouse/duty_log.png"
+const TEX_OPEN := "res://assets/art/props/lighthouse/duty_log_open.png"
+const TEX_ENVELOPE := "res://assets/art/props/lighthouse/letter_03_envelope.png"
+
 @export var interact_size: Vector2 = Vector2(32, 32)
 @export var shape_offset: Vector2 = Vector2.ZERO
 @export var visual_size: Vector2 = Vector2(32, 32)
@@ -13,6 +17,10 @@ extends Interactable
 @export var visual_color_open: Color = Color(0.72, 0.66, 0.5)
 ## 夹层信已露出：信封白
 @export var visual_color_envelope: Color = Color(0.95, 0.93, 0.88)
+
+var _tex_closed: Texture2D = null
+var _tex_open: Texture2D = null
+var _tex_envelope: Texture2D = null
 
 
 func _ready() -> void:
@@ -32,13 +40,11 @@ func _ready() -> void:
 		cs.shape = rect
 		cs.position = shape_offset
 		add_child(cs)
+	_tex_closed = load(TEX_CLOSED)
+	_tex_open = load(TEX_OPEN)
+	_tex_envelope = load(TEX_ENVELOPE)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color_open
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -76,6 +82,30 @@ func _do_interact() -> void:
 	_on_state_changed()
 
 
+func _build_visual() -> void:
+	if _tex_closed != null:
+		var sp := Sprite2D.new()
+		sp.texture = _tex_closed
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sp.position = -_tex_closed.get_size() * 0.5
+		add_child(sp)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color_open
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
+
+
+func _state_texture() -> Texture2D:
+	if GameState.letter_3_found:
+		return _tex_envelope
+	if GameState.log_page_folded:
+		return _tex_open
+	return _tex_closed
+
+
 func _on_state_changed() -> void:
 	var col := visual_color_dark
 	if GameState.letter_3_found:
@@ -89,8 +119,15 @@ func _on_state_changed() -> void:
 			monitorable = false
 	else:
 		monitorable = true
+	var dark := not GameState.mirror_aimed and not GameState.letter_3_found
 	for c in get_children():
-		if c is ColorRect:
+		if c is Sprite2D:
+			var tex := _state_texture()
+			c.texture = tex
+			if tex != null:
+				c.position = -tex.get_size() * 0.5
+			c.modulate = Color(0.7, 0.7, 0.7) if dark else Color.WHITE
+		elif c is ColorRect:
 			c.color = col
 
 

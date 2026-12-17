@@ -3,6 +3,8 @@ extends Interactable
 ## 契约：节点不存状态，成败一律读写 GameState；文案只走 StoryDB。
 ## 未通电时给出黑暗对白；通电后进入模态望远镜视野，三档横移，angle==2 船灯对齐窗框缺口触发隐藏点。
 
+const TEX_TELESCOPE := "res://assets/art/props/lighthouse/telescope.png"
+
 @export var interact_size: Vector2 = Vector2(48, 32)
 @export var shape_offset: Vector2 = Vector2.ZERO
 @export var visual_size: Vector2 = Vector2(48, 32)
@@ -15,6 +17,8 @@ var _layer: CanvasLayer = null
 var _sea_layer: Control = null
 var _caption_label: Label = null
 var _is_open: bool = false
+
+var _tex_telescope: Texture2D = null
 
 
 func _ready() -> void:
@@ -34,13 +38,9 @@ func _ready() -> void:
 		cs.shape = rect
 		cs.position = shape_offset
 		add_child(cs)
+	_tex_telescope = load(TEX_TELESCOPE)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -60,6 +60,22 @@ func _do_interact() -> void:
 		dialogue_requested.emit("lighthouse_telescope_dark")
 		return
 	_open_view()
+
+
+func _build_visual() -> void:
+	if _tex_telescope != null:
+		var sp := Sprite2D.new()
+		sp.texture = _tex_telescope
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sp.position = -_tex_telescope.get_size() * 0.5
+		add_child(sp)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
 
 
 func _on_state_changed() -> void:

@@ -19,13 +19,24 @@ const _SPOT_POSITIONS: Array[Vector2] = [
 ]
 const _SPOT_SIZE: Vector2 = Vector2(32, 32)
 
+const BG_TEXTURE_PATH := "res://assets/art/bg/lighthouse_bg.png"
+const GROUND_TEXTURE_PATH := "res://assets/art/tiles/lighthouse/lighthouse_tileset.png"
+const SPOT_TEXTURE_PATH := "res://assets/art/fx/light_spot.png"
+const BEAM_TEXTURE_PATH := "res://assets/art/fx/lamp_beam.png"
+const LAMP_OFF_TEXTURE_PATH := "res://assets/art/props/lighthouse/lamp_off.png"
+const LAMP_ON_TEXTURE_PATH := "res://assets/art/props/lighthouse/lamp_on.png"
+
 var _player: Node = null
 var _hud: Node = null
 var _current_room: String = "L1"
 
 var _rooms: Dictionary = {}
-var _light_spot: ColorRect = null
-var _lamp_beam: ColorRect = null
+var _light_spot: CanvasItem = null
+var _lamp_beam: CanvasItem = null
+var _lamp: Sprite2D = null
+
+var _lamp_off_tex: Texture2D = null
+var _lamp_on_tex: Texture2D = null
 
 var _result_shown_at: int = 0
 var _result_open: bool = false
@@ -42,6 +53,9 @@ func _ready() -> void:
 		LevelManager.elapsed_time = 0.0
 		LevelManager.timer_paused = false
 		LevelManager.set_process(true)
+
+	_lamp_off_tex = load(LAMP_OFF_TEXTURE_PATH)
+	_lamp_on_tex = load(LAMP_ON_TEXTURE_PATH)
 
 	_build_rooms()
 	_connect_player()
@@ -83,23 +97,57 @@ func _build_rooms() -> void:
 	_add_puzzle("L3", "res://scenes/levels/lighthouse/container_top_mailbox_lighthouse.gd", Vector2(320, 240))
 	_add_puzzle("L3", "res://scenes/levels/lighthouse/door_top_deck_lighthouse.gd", Vector2(48, 280))
 
-	# 动态光斑（L2 内纯视觉节点，随 mirror_angle 停靠）
 	var l2: Node2D = _rooms["L2"]
-	_light_spot = ColorRect.new()
-	_light_spot.size = _SPOT_SIZE
-	_light_spot.color = Color(1.0, 0.9, 0.5, 0.55)
-	_light_spot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_light_spot.visible = false
-	l2.add_child(_light_spot)
+
+	# 动态光斑（L2 内纯视觉节点，随 mirror_angle 停靠）
+	var spot_tex: Texture2D = load(SPOT_TEXTURE_PATH)
+	if spot_tex != null:
+		var spot := Sprite2D.new()
+		spot.texture = spot_tex
+		spot.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		spot.visible = false
+		_light_spot = spot
+		l2.add_child(spot)
+	else:
+		var spot := ColorRect.new()
+		spot.size = _SPOT_SIZE
+		spot.color = Color(1.0, 0.9, 0.5, 0.55)
+		spot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		spot.visible = false
+		_light_spot = spot
+		l2.add_child(spot)
 
 	# 塔灯光束占位视觉（L2 顶部，通电后可见）
-	_lamp_beam = ColorRect.new()
-	_lamp_beam.position = Vector2(120, 0)
-	_lamp_beam.size = Vector2(400, 56)
-	_lamp_beam.color = Color(1.0, 0.85, 0.4, 0.28)
-	_lamp_beam.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_lamp_beam.visible = false
-	l2.add_child(_lamp_beam)
+	var beam_tex: Texture2D = load(BEAM_TEXTURE_PATH)
+	if beam_tex != null:
+		var beam := TextureRect.new()
+		beam.position = Vector2(120, 0)
+		beam.size = Vector2(400, 56)
+		beam.texture = beam_tex
+		beam.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		beam.stretch_mode = TextureRect.STRETCH_SCALE
+		beam.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		beam.modulate = Color(1.0, 0.85, 0.4, 0.28)
+		beam.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		beam.visible = false
+		_lamp_beam = beam
+		l2.add_child(beam)
+	else:
+		var beam := ColorRect.new()
+		beam.position = Vector2(120, 0)
+		beam.size = Vector2(400, 56)
+		beam.color = Color(1.0, 0.85, 0.4, 0.28)
+		beam.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		beam.visible = false
+		_lamp_beam = beam
+		l2.add_child(beam)
+
+	# L2 塔灯本体（通电切 lamp_on，否则 lamp_off）
+	_lamp = Sprite2D.new()
+	_lamp.texture = _lamp_off_tex
+	_lamp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_lamp.position = Vector2(320, 36)
+	l2.add_child(_lamp)
 
 	# 初始只显示 L1（出生点 90,300）
 	for id in _rooms:
@@ -112,18 +160,42 @@ func _make_room(room_id: String) -> void:
 	add_child(room)
 	_rooms[room_id] = room
 
-	var bg := ColorRect.new()
-	bg.size = Vector2(640, 360)
-	bg.color = Color(0.12, 0.13, 0.16, 1)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	room.add_child(bg)
+	var bg_tex: Texture2D = load(BG_TEXTURE_PATH)
+	if bg_tex != null:
+		var bg := TextureRect.new()
+		bg.position = Vector2.ZERO
+		bg.size = Vector2(640, 360)
+		bg.texture = bg_tex
+		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg.stretch_mode = TextureRect.STRETCH_SCALE
+		bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		room.add_child(bg)
+	else:
+		var bg := ColorRect.new()
+		bg.size = Vector2(640, 360)
+		bg.color = Color(0.12, 0.13, 0.16, 1)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		room.add_child(bg)
 
-	var ground := ColorRect.new()
-	ground.position = Vector2(0, 300)
-	ground.size = Vector2(640, 60)
-	ground.color = Color(0.25, 0.22, 0.18, 1)
-	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	room.add_child(ground)
+	var ground_tex: Texture2D = load(GROUND_TEXTURE_PATH)
+	if ground_tex != null:
+		var ground := TextureRect.new()
+		ground.position = Vector2(0, 300)
+		ground.size = Vector2(640, 60)
+		ground.texture = ground_tex
+		ground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ground.stretch_mode = TextureRect.STRETCH_SCALE
+		ground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		room.add_child(ground)
+	else:
+		var ground := ColorRect.new()
+		ground.position = Vector2(0, 300)
+		ground.size = Vector2(640, 60)
+		ground.color = Color(0.25, 0.22, 0.18, 1)
+		ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		room.add_child(ground)
 
 
 func _add_puzzle(room_id: String, script_path: String, pos: Vector2) -> Node2D:
@@ -294,11 +366,21 @@ func _sync_from_state() -> void:
 		_light_spot.visible = powered and GameState.mirror_angle >= 1
 		var idx: int = clampi(GameState.mirror_angle, 1, _SPOT_POSITIONS.size()) - 1
 		var center: Vector2 = _SPOT_POSITIONS[idx]
-		_light_spot.position = center - _SPOT_SIZE * 0.5
+		var spot_size := _SPOT_SIZE
+		if _light_spot is Sprite2D and (_light_spot as Sprite2D).texture != null:
+			spot_size = (_light_spot as Sprite2D).texture.get_size()
+		_light_spot.position = center - spot_size * 0.5
 
 	if _lamp_beam != null:
 		_lamp_beam.visible = powered
-		_lamp_beam.color = Color(1.0, 0.85, 0.4, 0.28) if powered else Color(0.2, 0.2, 0.22, 0.15)
+		var beam_color := Color(1.0, 0.85, 0.4, 0.28) if powered else Color(0.2, 0.2, 0.22, 0.15)
+		if _lamp_beam is TextureRect:
+			(_lamp_beam as TextureRect).modulate = beam_color
+		elif _lamp_beam is ColorRect:
+			(_lamp_beam as ColorRect).color = beam_color
+
+	if _lamp != null:
+		_lamp.texture = _lamp_on_tex if powered else _lamp_off_tex
 
 	if _player != null and _player.has_method("refresh_prompt"):
 		_player.call("refresh_prompt")

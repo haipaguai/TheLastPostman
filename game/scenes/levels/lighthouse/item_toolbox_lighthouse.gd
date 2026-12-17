@@ -3,6 +3,8 @@ extends Interactable
 ## 契约：节点不存状态，状态只读写 GameState.weight_on；文案只走 StoryDB。
 ## 首次交互把工具箱搬上压板（移到 target_position），之后由压板信息点接管同位置交互。
 
+const TEX_TOOLBOX := "res://assets/art/props/lighthouse/toolbox.png"
+
 @export var interact_size: Vector2 = Vector2(56, 56)
 @export var shape_offset: Vector2 = Vector2.ZERO
 @export var visual_size: Vector2 = Vector2(32, 24)
@@ -11,6 +13,7 @@ extends Interactable
 
 var _initial_position: Vector2
 var _visual_color_on: Color = Color(0.32, 0.35, 0.38)
+var _tex_toolbox: Texture2D = null
 
 
 func _ready() -> void:
@@ -31,13 +34,9 @@ func _ready() -> void:
 		cs.shape = rect
 		cs.position = shape_offset
 		add_child(cs)
+	_tex_toolbox = load(TEX_TOOLBOX)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -61,12 +60,30 @@ func _do_interact() -> void:
 	_on_state_changed()
 
 
+func _build_visual() -> void:
+	if _tex_toolbox != null:
+		var sp := Sprite2D.new()
+		sp.texture = _tex_toolbox
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sp.position = -_tex_toolbox.get_size() * 0.5
+		add_child(sp)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
+
+
 func _on_state_changed() -> void:
 	var on := GameState.weight_on
 	if on:
 		position = target_position
 		for c in get_children():
-			if c is ColorRect:
+			if c is Sprite2D:
+				(c as Sprite2D).modulate = Color(0.75, 0.75, 0.78)
+			elif c is ColorRect:
 				c.color = _visual_color_on
 		if is_inside_tree():
 			set_deferred("monitorable", false)
@@ -75,7 +92,9 @@ func _on_state_changed() -> void:
 	else:
 		position = _initial_position
 		for c in get_children():
-			if c is ColorRect:
+			if c is Sprite2D:
+				(c as Sprite2D).modulate = Color.WHITE
+			elif c is ColorRect:
 				c.color = visual_color
 		monitorable = true
 
