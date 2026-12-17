@@ -8,6 +8,8 @@ var letters_taken: Array[String] = []
 var prologue_done: bool = false
 var hidden_found: Array[String] = []
 var clues_found: Array[String] = []
+var has_lens: bool = false
+var office_sign_moved: bool = false
 
 # ── 森林 Forest ──
 var crate_pushed: int = 0

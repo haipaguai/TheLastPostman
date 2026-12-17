@@ -1,4 +1,10 @@
 extends Node2D
+## 序章控制器：开场独白 → 拿三封信 → 可选抽屉放大镜 / 邮路图 / 告示牌彩蛋 → 后门切森林。
+## 松耦合对接：Player 节点名 "Player"；HUD 节点名 "HUD"；契约方法 set_modal_open。
+
+const HIDDEN_KEYS: Array = ["office_front_door", "office_route_map", "office_rule_sign"]
+const PROLOGUE_T_A: float = 60.0
+const PROLOGUE_T_B: float = 120.0
 
 @onready var hud: CanvasLayer = $HUD
 @onready var player: CharacterBody2D = $Player
@@ -7,6 +13,7 @@ var _transitioning: bool = false
 
 
 func _ready() -> void:
+	add_to_group("level_controller")
 	hud.set_letter_count(GameState.letters_taken.size(), 3)
 	for node in get_tree().get_nodes_in_group("interactables"):
 		if not is_ancestor_of(node):
@@ -22,6 +29,27 @@ func _ready() -> void:
 	hud.show_dialogue("prologue_intro")
 
 
+# ── 统一契约方法 ──────────────────────────────────────────────
+
+func set_modal_open(open: bool) -> void:
+	if open:
+		LevelManager.set_timer_paused(true)
+		if player != null and player.has_method("set_input_enabled"):
+			player.call("set_input_enabled", false)
+		hud.set_prompt("")
+	else:
+		LevelManager.set_timer_paused(false)
+		if player != null and player.has_method("set_input_enabled"):
+			player.call("set_input_enabled", true)
+		_refresh_prompt()
+
+
+func get_current_room() -> String:
+	return "old_post_office"
+
+
+# ── 交互 / 对话回调 ───────────────────────────────────────────
+
 func _on_dialogue_requested(dialogue_id: String) -> void:
 	if dialogue_id.begins_with("letter:"):
 		hud.show_letter(dialogue_id.substr(7))
@@ -31,6 +59,8 @@ func _on_dialogue_requested(dialogue_id: String) -> void:
 
 func _on_interacted(_object_id: String) -> void:
 	hud.set_letter_count(GameState.letters_taken.size(), 3)
+	if player != null and player.has_method("refresh_prompt"):
+		player.call("refresh_prompt")
 
 
 func _on_modal_changed(is_open: bool) -> void:
@@ -44,13 +74,22 @@ func _on_door_opened(object_id: String) -> void:
 		return
 	_transitioning = true
 	GameState.prologue_done = true
-	var keys: Array = ["office_route_map", "office_front_door"]
-	var rating: String = LevelManager.compute_rating(keys, 2, 60.0, 120.0)
+	var rating: String = LevelManager.compute_rating(HIDDEN_KEYS, HIDDEN_KEYS.size(), PROLOGUE_T_A, PROLOGUE_T_B)
 	var hits: int = 0
-	for key in keys:
+	for key in HIDDEN_KEYS:
 		if GameState.hidden_found.has(key):
 			hits += 1
-	hud.show_result(rating, LevelManager.elapsed_time, hits, 2)
+	hud.show_result(rating, LevelManager.elapsed_time, hits, HIDDEN_KEYS.size())
 	await get_tree().create_timer(1.5).timeout
 	if is_inside_tree():
 		LevelManager.goto("forest")
+
+
+# ── 提示刷新 ──────────────────────────────────────────────────
+
+func _refresh_prompt() -> void:
+	if player == null:
+		return
+	var target = player.get("_current_target")
+	if target != null and is_instance_valid(target) and target.has_method("get_prompt"):
+		hud.set_prompt(String(target.call("get_prompt")))

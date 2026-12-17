@@ -3,7 +3,14 @@
 		"item_letter_01_office": "拿起这封信",
 		"item_letter_02_office": "拿起这封信",
 		"item_letter_03_office": "拿起这封信",
-		"item_route_map_office": "看墙上的地图",
+		"container_desk_drawer_office": "拉开抽屉",
+		"container_desk_drawer_office_empty": "抽屉空了",
+		"item_rule_sign_office": "看告示牌",
+		"item_rule_sign_office_move": "把木牌挪到告示上",
+		"item_word_plate_office": "取下小木牌",
+		"item_route_map_office_no_lens": "看墙上的地图",
+		"item_route_map_office": "戴上放大镜看地图",
+		"item_route_map_office_done": "再看一遍邮路图",
 		"door_front_office": "推前门",
 		"door_back_office": "推开后门",
 		"item_plank_forest": "拆下木板",
@@ -107,7 +114,8 @@
 		"prologue_intro": [
 			"这间旧邮局早就停摆了，窗缝里积着一层灰。",
 			"分拣台上还压着三封没寄出的信，信封边角都磨毛了。",
-			"把信带上，从后门出去，替它们走完剩下的路。"
+			"把信带上，从后门出去，替它们走完剩下的路。",
+			"柜台抽屉里好像落着个旧物件。"
 		],
 		"map_monologue": [
 			"墙上这张旧邮路图，还留着三个记号。",
@@ -121,6 +129,34 @@
 		],
 		"back_door_locked": [
 			"三封信还没带齐"
+		],
+		"office_lens_found": [
+			"抽屉里躺着一把旧放大镜。",
+			"镜片蒙了灰，擦擦还能用。"
+		],
+		"office_drawer_empty": [
+			"抽屉空了。"
+		],
+		"office_map_damp": [
+			"纸面受潮发皱，字迹糊成一团，看不清。"
+		],
+		"office_map_read": [
+			"放大镜下，红线连出三个记号：",
+			"渔港三号 → 镇中陈宅 → 灯塔。",
+			"信要一封一封送到，路也得一步一步走。"
+		],
+		"office_rule_sign_text": [
+			"旧告示牌上写着：前门，从外面钉死。",
+			"钉子一排一排，钉得很牢。"
+		],
+		"office_rule_sign_moved_lines": [
+			"把「能开」挪到告示上——",
+			"牌子变成：前门，从外面能开。",
+			"可门还是纹丝不动。",
+			"钉死门的不是钉子，是镇上已经没人了。"
+		],
+		"office_word_plate_taken": [
+			"取下那块写着「能开」的小木牌，收进邮包。"
 		],
 		"forest_bridge_missing_plank": [
 			"桥板缺了一块，脚下就是黑漆漆的沟。",
@@ -505,6 +541,9 @@
 		"rating_detail": "用时 {0} 秒 · 隐藏 {1}/{2}",
 		"result_switching": "正在前往森林……",
 		"forest_sign": "渔港三号",
+		"office_sign_text_locked": "前门 从外面钉死",
+		"office_sign_text_open": "前门 从外面能开",
+		"office_plate_text": "能开",
 		"result_forest_done": "［交互键］继续赶路",
 		"result_house_done": "［交互键］离开陈宅",
 		"result_lighthouse_done": "全篇完",
