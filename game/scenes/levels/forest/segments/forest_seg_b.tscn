@@ -1,10 +1,10 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/forest/bridge_repair_forest.gd" id="1_bridge"]
 [ext_resource type="Script" path="res://scenes/levels/forest/npc_xiulan_forest.gd" id="2_npc"]
 [ext_resource type="Script" path="res://scenes/levels/forest/container_stove_forest.gd" id="3_stove"]
 [ext_resource type="Script" path="res://scenes/levels/forest/door_forest_exit.gd" id="4_exit"]
-[ext_resource type="Texture2D" path="res://assets/art/bg/forest_bg.png" id="5_bg"]
+[ext_resource type="Texture2D" path="res://assets/art/bg/forest_seg_b_bg.png" id="5_bg"]
 [ext_resource type="Texture2D" path="res://assets/art/props/forest/bridge_broken.png" id="6_bridge_broken"]
 [ext_resource type="Texture2D" path="res://assets/art/props/forest/bridge_planked.png" id="7_bridge_planked"]
 [ext_resource type="Texture2D" path="res://assets/art/props/forest/bridge_repaired.png" id="8_bridge_repaired"]
@@ -35,11 +35,6 @@ size = Vector2(64, 96)
 [node name="Background" type="Sprite2D" parent="."]
 texture_filter = 1
 position = Vector2(320, 180)
-texture = ExtResource("5_bg")
-
-[node name="Background2" type="Sprite2D" parent="."]
-texture_filter = 1
-position = Vector2(800, 180)
 texture = ExtResource("5_bg")
 
 [node name="BrokenBridge" type="Node2D" parent="."]

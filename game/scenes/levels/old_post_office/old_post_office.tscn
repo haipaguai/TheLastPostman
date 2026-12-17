@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3 uid="uid://b0office01pst00"]
+[gd_scene load_steps=33 format=3 uid="uid://b0office01pst00"]
 
 [ext_resource type="Script" path="res://scenes/levels/old_post_office/old_post_office.gd" id="1_office"]
 [ext_resource type="Script" path="res://components/item.gd" id="2_item"]
@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/props/abandoned_house/door_room_a.png" id="tex_door_a"]
 [ext_resource type="Texture2D" path="res://assets/art/props/abandoned_house/door_room_c.png" id="tex_door_c"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/lens_frame.png" id="tex_lens_frame"]
+[ext_resource type="Texture2D" path="res://assets/art/bg/old_post_office_bg.png" id="tex_bg_office"]
 
 [sub_resource type="RectangleShape2D" id="shape_letter01"]
 size = Vector2(32, 32)
@@ -55,19 +56,11 @@ script = ExtResource("1_office")
 
 [node name="Background" type="Node2D" parent="."]
 
-[node name="Wall" type="ColorRect" parent="Background"]
-offset_left = 0
-offset_top = 0
-offset_right = 640
-offset_bottom = 288
-color = Color(0.16, 0.2, 0.26, 1)
-
-[node name="Floor" type="ColorRect" parent="Background"]
-offset_left = 0
-offset_top = 288
-offset_right = 640
-offset_bottom = 360
-color = Color(0.22, 0.15, 0.1, 1)
+[node name="Bg" type="Sprite2D" parent="Background"]
+z_index = -10
+texture_filter = 1
+position = Vector2(320, 180)
+texture = ExtResource("tex_bg_office")
 
 [node name="Table" type="Sprite2D" parent="Background"]
 texture_filter = 1
