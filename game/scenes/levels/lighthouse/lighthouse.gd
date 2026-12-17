@@ -234,6 +234,9 @@ func _on_modal_changed(is_open: bool) -> void:
 			_player.call("set_input_enabled", false)
 		return
 	if not _result_open:
+		# 面板关闭后必须恢复玩家输入，否则会卡死在原地
+		if _player != null and _player.has_method("set_input_enabled"):
+			_player.call("set_input_enabled", true)
 		_refresh_prompt()
 
 

@@ -132,6 +132,9 @@ func _on_modal_changed(is_open: bool) -> void:
 		if _player != null and _player.has_method("set_input_enabled"):
 			_player.call("set_input_enabled", false)
 		return
+	# 面板关闭后必须恢复玩家输入，否则会卡死在原地
+	if _player != null and _player.has_method("set_input_enabled"):
+		_player.call("set_input_enabled", true)
 	match _phase:
 		FlowPhase.LETTER_OPEN:
 			if _npc != null and _npc.has_method("notify_letter_panel_closed"):

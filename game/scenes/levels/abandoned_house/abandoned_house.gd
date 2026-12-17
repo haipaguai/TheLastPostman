@@ -273,6 +273,9 @@ func _on_hud_modal_changed(is_open: bool) -> void:
 		return
 	if _modal_open:
 		return
+	# 面板关闭后必须恢复玩家输入，否则会卡死在原地
+	if _player != null and _player.has_method("set_input_enabled"):
+		_player.call("set_input_enabled", true)
 	match _phase:
 		FlowPhase.LETTER_OPEN:
 			_phase = FlowPhase.IDLE
