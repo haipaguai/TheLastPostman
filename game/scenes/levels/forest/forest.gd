@@ -1,5 +1,7 @@
 extends Node2D
 ## 森林关控制器：入口 → 塌棚(推箱/看门牌/拆木板) → 断桥(修桥) → 对岸(秀兰/交信) → 评级 → 出口进住宅。
+## 场景拆为两段独立分段（segments/forest_seg_a.tscn、forest_seg_b.tscn），控制器一次只实例化一段挂到
+## SegmentHolder；跨段走 LevelManager.transition_then 黑屏转场，回调里 free 旧段、实例化新段并重置边界/相机。
 ## 松耦合对接（缺件时 push_warning 优雅跳过）：
 ##   Player：节点名 "Player"，信号 prompt_changed(text)，方法 set_input_enabled(bool) / refresh_prompt()。
 ##   HUD：节点名 "HUD"，方法 set_prompt(text) / show_dialogue(id) / show_result(rating, time, hits, total) /
@@ -11,6 +13,15 @@ enum FlowPhase { IDLE, LETTER_OPEN, DELIVERED_LINE, DONE }
 const HIDDEN_KEYS: Array = ["forest_notice", "forest_net", "forest_stove"]
 const FOREST_T_A: float = 150.0
 const FOREST_T_B: float = 300.0
+
+const SEG_A_PATH: String = "res://scenes/levels/forest/segments/forest_seg_a.tscn"
+const SEG_B_PATH: String = "res://scenes/levels/forest/segments/forest_seg_b.tscn"
+const SEG_A: int = 0
+const SEG_B: int = 1
+## A 段右边界触发阈值（修桥后可走到）；B 段左边界返回阈值
+const SEG_A_EXIT_X: float = 770.0
+const SEG_B_RETURN_X: float = 30.0
+
 const _TEX_BROKEN: Texture2D = preload("res://assets/art/props/forest/bridge_broken.png")
 const _TEX_PLANKED: Texture2D = preload("res://assets/art/props/forest/bridge_planked.png")
 const _TEX_REPAIRED: Texture2D = preload("res://assets/art/props/forest/bridge_repaired.png")
@@ -19,6 +30,8 @@ var _phase: int = FlowPhase.IDLE
 
 var _player: Node = null
 var _hud: Node = null
+var _segment_root: Node = null
+var _seg: int = SEG_A
 var _sign_label: Label = null
 var _bridge_blocker: StaticBody2D = null
 var _bridge_sprite: Sprite2D = null
@@ -32,10 +45,6 @@ func _ready() -> void:
 
 	_player = get_node_or_null("Player")
 	_hud = get_node_or_null("HUD")
-	_sign_label = get_node_or_null("CollapsedShed/Sign") as Label
-	_bridge_blocker = get_node_or_null("BrokenBridge/BridgeBlocker") as StaticBody2D
-	_bridge_sprite = get_node_or_null("BrokenBridge/BridgeSprite") as Sprite2D
-	_npc = get_node_or_null("FarBank/NpcXiulan")
 
 	# 直接以 forest 为启动场景运行时，确保计时器处于运行状态（走 LevelManager.goto 时已是运行态）
 	if not LevelManager.is_processing():
@@ -43,13 +52,10 @@ func _ready() -> void:
 		LevelManager.timer_paused = false
 		LevelManager.set_process(true)
 
-	# 门牌「渔港三号」：修桥前就可见，文本取 StoryDB
-	if _sign_label != null:
-		_sign_label.text = StoryDB.get_ui("forest_sign")
+	_load_segment(SEG_A)
 
 	_connect_player()
 	_connect_hud()
-	_connect_interactables()
 
 	GameState.state_changed.connect(_sync_from_state)
 	_sync_from_state()
@@ -75,12 +81,88 @@ func _connect_interactables() -> void:
 	for node in get_tree().get_nodes_in_group("interactables"):
 		if not is_ancestor_of(node):
 			continue
-		if node.has_signal("interacted"):
+		# 旧段 queue_free 尚未执行的同一帧内可能新旧段并存，先判 is_connected 防重复连接报错
+		if node.has_signal("interacted") and not node.is_connected("interacted", _on_interacted):
 			node.connect("interacted", _on_interacted)
-		if node.has_signal("dialogue_requested"):
+		if node.has_signal("dialogue_requested") and not node.is_connected("dialogue_requested", _on_dialogue_requested):
 			node.connect("dialogue_requested", _on_dialogue_requested)
-		if node.has_signal("delivery_completed"):
+		if node.has_signal("delivery_completed") and not node.is_connected("delivery_completed", _on_delivery_completed):
 			node.connect("delivery_completed", _on_delivery_completed)
+
+
+# ── 分段实例化 / 跨段切换 ────────────────────────────────────────
+
+func _load_segment(which: int) -> void:
+	var holder := get_node_or_null("SegmentHolder")
+	if holder == null:
+		holder = Node2D.new()
+		holder.name = "SegmentHolder"
+		add_child(holder)
+	# 释放旧段（信号随节点销毁自动断开）
+	for child in holder.get_children():
+		child.queue_free()
+
+	var path: String = SEG_A_PATH if which == SEG_A else SEG_B_PATH
+	var pack: PackedScene = load(path)
+	if pack == null:
+		push_warning("Forest: 分段场景加载失败 %s" % path)
+		return
+	var seg := pack.instantiate()
+	holder.add_child(seg)
+	_segment_root = seg
+	_seg = which
+
+	# 重解析本段内引用（旧段已 free，不能缓存）
+	_sign_label = seg.get_node_or_null("CollapsedShed/Sign") as Label
+	_bridge_blocker = seg.get_node_or_null("BrokenBridge/BridgeBlocker") as StaticBody2D
+	_bridge_sprite = seg.get_node_or_null("BrokenBridge/BridgeSprite") as Sprite2D
+	_npc = seg.get_node_or_null("FarBank/NpcXiulan")
+
+	# 门牌「渔港三号」：修桥前就可见，文本取 StoryDB
+	if _sign_label != null:
+		_sign_label.text = StoryDB.get_ui("forest_sign")
+
+	if _player != null:
+		# 落点：A 段入口；B 段桥右侧可走区域，避开 BridgeBlocker（世界 x 约 [22,78]）
+		var entry: Vector2 = Vector2(48, 300) if which == SEG_A else Vector2(110, 300)
+		_player.position = entry
+		if which == SEG_A:
+			_player.min_x = 24.0
+			_player.max_x = 720.0 if not GameState.bridge_repaired else 770.0
+		else:
+			_player.min_x = 24.0
+			_player.max_x = 760.0
+		var cam := _player.get_node_or_null("Camera2D")
+		if cam != null:
+			cam.limit_left = 0
+			cam.limit_right = 800
+			cam.limit_top = 0
+			cam.limit_bottom = 360
+
+	_connect_interactables()
+	_sync_from_state()
+
+
+func _physics_process(_delta: float) -> void:
+	if LevelManager.transitioning or _player == null:
+		return
+	if _seg == SEG_A:
+		if GameState.bridge_repaired and _player.position.x >= SEG_A_EXIT_X:
+			_request_segment_switch(SEG_B)
+	else:
+		if _player.position.x <= SEG_B_RETURN_X:
+			_request_segment_switch(SEG_A)
+
+
+func _request_segment_switch(target: int) -> void:
+	if LevelManager.transitioning:
+		return
+	# 黑屏转场：全黑时回调 _apply_segment，防重入由 transitioning 保证
+	LevelManager.transition_then(Callable(self, "_apply_segment").bind(target))
+
+
+func _apply_segment(target: int) -> void:
+	_load_segment(target)
 
 
 # ── 统一契约方法 ──────────────────────────────────────────────
