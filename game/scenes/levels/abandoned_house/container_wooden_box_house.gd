@@ -13,6 +13,9 @@ extends Interactable
 @export var visual_color_open: Color = Color(0.35, 0.28, 0.2, 1.0)
 ## 已放信：半透明变暗
 @export var visual_color_done: Color = Color(0.55, 0.5, 0.45, 0.5)
+@export var texture_path_closed: String = "res://assets/art/props/abandoned_house/wooden_box.png"
+@export var texture_path_latched: String = "res://assets/art/props/abandoned_house/wooden_box_unlatched.png"
+@export var texture_path_open: String = "res://assets/art/props/abandoned_house/wooden_box_open.png"
 
 
 func _ready() -> void:
@@ -33,12 +36,7 @@ func _ready() -> void:
 		cs.position = shape_offset
 		add_child(cs)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_ensure_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -89,6 +87,15 @@ func _do_interact() -> void:
 	_on_state_changed()
 
 
+func _box_texture() -> Texture2D:
+	var path := texture_path_closed
+	if GameState.letter_2_delivered or GameState.box_lid_open:
+		path = texture_path_open
+	elif GameState.box_latch_open:
+		path = texture_path_latched
+	return load(path) if path != "" else null
+
+
 func _on_state_changed() -> void:
 	var color: Color = visual_color
 	var size: Vector2 = visual_size
@@ -99,8 +106,13 @@ func _on_state_changed() -> void:
 		size = Vector2(visual_size.x, visual_size.y * 0.8)
 	elif GameState.box_latch_open:
 		color = visual_color_latch
+	var tex: Texture2D = _box_texture()
+	var tint := Color(0.6, 0.58, 0.55, 0.6) if GameState.letter_2_delivered else Color.WHITE
 	for c in get_children():
-		if c is ColorRect:
+		if c is Sprite2D or c is TextureRect:
+			c.texture = tex
+			c.modulate = tint
+		elif c is ColorRect:
 			c.color = color
 			c.size = size
 			c.position = -size * 0.5
@@ -116,6 +128,23 @@ func _find_collision_shape() -> CollisionShape2D:
 		if c is CollisionShape2D:
 			return c
 	return null
+
+
+func _ensure_visual() -> void:
+	var tex: Texture2D = _box_texture()
+	if tex != null:
+		var sp := Sprite2D.new()
+		sp.texture = tex
+		sp.centered = true
+		sp.texture_filter = 1
+		add_child(sp)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
 
 
 func _has_visual() -> bool:

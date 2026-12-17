@@ -13,6 +13,18 @@ const HOUSE_T_A: float = 240.0
 const HOUSE_T_B: float = 420.0
 const ROOM_NAMES: Array[String] = ["A", "B", "C", "D", "E", "F", "G"]
 const HOUSE_DIR := "res://scenes/levels/abandoned_house/"
+const DOOR_TEX_A := "res://assets/art/props/abandoned_house/door_room_a.png"
+const DOOR_TEX_B := "res://assets/art/props/abandoned_house/door_room_b.png"
+const DOOR_TEX_C := "res://assets/art/props/abandoned_house/door_room_c.png"
+## 各房门 id → 门贴图（二层左/右、三层最里间各对应 a/b/c；出口、厨房、楼梯口复用 a 通用门）
+const DOOR_TEX_BY_ID: Dictionary = {
+	"door_room_2f_left": DOOR_TEX_A,
+	"door_room_2f_left_out": DOOR_TEX_A,
+	"door_room_2f_right": DOOR_TEX_B,
+	"door_room_2f_right_out": DOOR_TEX_B,
+	"door_room_3f": DOOR_TEX_C,
+	"door_room_3f_out": DOOR_TEX_C,
+}
 
 var _player: Node = null
 var _hud: Node = null
@@ -167,6 +179,8 @@ func _spawn_entry(room: Node2D, entry: Dictionary) -> void:
 	var node: Node2D = script.new()
 	node.position = entry["pos"]
 	node.set("object_id", String(entry["id"]))
+	if String(entry["path"]) == "door_house_room.gd":
+		node.set("texture_path", DOOR_TEX_BY_ID.get(String(entry["id"]), DOOR_TEX_A))
 	if entry.has("prio"):
 		node.set("interact_priority", int(entry["prio"]))
 	if entry.has("door"):

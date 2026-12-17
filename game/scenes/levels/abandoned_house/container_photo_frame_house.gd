@@ -9,6 +9,7 @@ extends Interactable
 @export var visual_size: Vector2 = Vector2(48, 40)
 @export var visual_color: Color = Color(0.5, 0.4, 0.3)
 @export var visual_color_found: Color = Color(0.58, 0.47, 0.35)
+@export var texture_path: String = "res://assets/art/props/abandoned_house/photo_frame.png"
 
 
 func _ready() -> void:
@@ -29,12 +30,7 @@ func _ready() -> void:
 		cs.position = shape_offset
 		add_child(cs)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_ensure_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -61,8 +57,11 @@ func _do_interact() -> void:
 
 func _on_state_changed() -> void:
 	var found := GameState.hidden_found.has("house_ticket")
+	var tint := Color(1.06, 1.02, 0.92) if found else Color.WHITE
 	for c in get_children():
-		if c is ColorRect:
+		if c is Sprite2D or c is TextureRect:
+			c.modulate = tint
+		elif c is ColorRect:
 			c.color = visual_color_found if found else visual_color
 	monitorable = true
 
@@ -72,6 +71,24 @@ func _find_collision_shape() -> CollisionShape2D:
 		if c is CollisionShape2D:
 			return c
 	return null
+
+
+func _ensure_visual() -> void:
+	if texture_path != "":
+		var tex: Texture2D = load(texture_path)
+		if tex != null:
+			var sp := Sprite2D.new()
+			sp.texture = tex
+			sp.centered = true
+			sp.texture_filter = 1
+			add_child(sp)
+			return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
 
 
 func _has_visual() -> bool:

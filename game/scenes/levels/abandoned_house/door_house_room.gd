@@ -15,6 +15,7 @@ extends Interactable
 @export var shape_offset: Vector2 = Vector2.ZERO
 @export var visual_size: Vector2 = Vector2(32, 64)
 @export var visual_color: Color = Color(0.45, 0.3, 0.18)
+@export var texture_path: String = "res://assets/art/props/abandoned_house/door_room_a.png"
 
 
 func _ready() -> void:
@@ -35,12 +36,7 @@ func _ready() -> void:
 		cs.position = shape_offset
 		add_child(cs)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_ensure_visual()
 
 
 func _condition_met() -> bool:
@@ -76,6 +72,24 @@ func _do_interact() -> void:
 	var controller := get_tree().get_first_node_in_group("level_controller")
 	if controller != null and controller.has_method("switch_room"):
 		controller.call("switch_room", target_room, target_position)
+
+
+func _ensure_visual() -> void:
+	if texture_path != "":
+		var tex: Texture2D = load(texture_path)
+		if tex != null:
+			var sp := Sprite2D.new()
+			sp.texture = tex
+			sp.centered = true
+			sp.texture_filter = 1
+			add_child(sp)
+			return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
 
 
 func _has_visual() -> bool:

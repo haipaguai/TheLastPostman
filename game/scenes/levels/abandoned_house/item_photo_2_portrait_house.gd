@@ -12,6 +12,9 @@ const CLUE_OVERLAY_SCARF := "house_overlay_scarf"
 @export var visual_size: Vector2 = Vector2(48, 32)
 @export var visual_color: Color = Color(0.82, 0.74, 0.58)
 @export var visual_color_done: Color = Color(0.68, 0.62, 0.52)
+@export var texture_path: String = "res://assets/art/props/abandoned_house/photo_2_portrait.png"
+## 叠放成功后叠加的红围巾高亮
+@export var texture_path_overlay: String = "res://assets/art/props/abandoned_house/photo_overlay_scarf.png"
 
 
 func _ready() -> void:
@@ -32,12 +35,7 @@ func _ready() -> void:
 		cs.position = shape_offset
 		add_child(cs)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_ensure_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -80,9 +78,40 @@ func _do_interact() -> void:
 
 func _on_state_changed() -> void:
 	var done := GameState.has_clue(CLUE_OVERLAY_SCARF)
+	var tint := Color(0.82, 0.78, 0.70) if done else Color.WHITE
 	for c in get_children():
-		if c is ColorRect:
+		if c.name == "Overlay":
+			c.visible = done
+		elif c is Sprite2D or c is TextureRect:
+			c.modulate = tint
+		elif c is ColorRect:
 			c.color = visual_color_done if done else visual_color
+
+
+func _ensure_visual() -> void:
+	var tex: Texture2D = load(texture_path) if texture_path != "" else null
+	if tex != null:
+		var sp := Sprite2D.new()
+		sp.texture = tex
+		sp.centered = true
+		sp.texture_filter = 1
+		add_child(sp)
+		var ov: Texture2D = load(texture_path_overlay) if texture_path_overlay != "" else null
+		if ov != null:
+			var sp_ov := Sprite2D.new()
+			sp_ov.name = "Overlay"
+			sp_ov.texture = ov
+			sp_ov.centered = true
+			sp_ov.texture_filter = 1
+			sp_ov.z_index = 1
+			add_child(sp_ov)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
 
 
 func _has_visual() -> bool:

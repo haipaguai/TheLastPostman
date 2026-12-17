@@ -13,6 +13,9 @@ extends Interactable
 @export var visual_color_dried: Color = Color(0.85, 0.75, 0.45)
 ## 补全：金
 @export var visual_color_complete: Color = Color(0.9, 0.75, 0.25)
+@export var texture_path: String = "res://assets/art/props/abandoned_house/diary_page.png"
+## 补全后叠加的词条纸签
+@export var texture_path_slip: String = "res://assets/art/props/common/word_slip.png"
 
 
 func _ready() -> void:
@@ -33,12 +36,7 @@ func _ready() -> void:
 		cs.position = shape_offset
 		add_child(cs)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color_wet
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_ensure_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -84,13 +82,47 @@ func _on_state_changed() -> void:
 	visible = true
 	monitorable = true
 	var col := visual_color_wet
+	var tint := Color(0.85, 0.85, 0.85)
 	if GameState.diary_complete:
 		col = visual_color_complete
+		tint = Color(1.0, 0.88, 0.45)
 	elif GameState.diary_dried:
 		col = visual_color_dried
+		tint = Color(1.0, 0.92, 0.7)
+	var slip_visible := GameState.diary_complete
 	for c in get_children():
-		if c is ColorRect:
+		if c.name == "Slip":
+			c.visible = slip_visible
+		elif c is Sprite2D or c is TextureRect:
+			c.modulate = tint
+		elif c is ColorRect:
 			c.color = col
+
+
+func _ensure_visual() -> void:
+	var tex: Texture2D = load(texture_path) if texture_path != "" else null
+	if tex != null:
+		var sp := Sprite2D.new()
+		sp.texture = tex
+		sp.centered = true
+		sp.texture_filter = 1
+		add_child(sp)
+		var slip: Texture2D = load(texture_path_slip) if texture_path_slip != "" else null
+		if slip != null:
+			var sp_slip := Sprite2D.new()
+			sp_slip.name = "Slip"
+			sp_slip.texture = slip
+			sp_slip.centered = true
+			sp_slip.texture_filter = 1
+			sp_slip.position = Vector2(0, -6)
+			add_child(sp_slip)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color_wet
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
 
 
 func _find_collision_shape() -> CollisionShape2D:

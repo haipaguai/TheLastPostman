@@ -9,6 +9,8 @@ extends Interactable
 @export var visual_color: Color = Color(0.55, 0.5, 0.42)
 ## 推开后露出黑洞洞的通道口
 @export var visual_color_open: Color = Color(0.05, 0.05, 0.06)
+@export var texture_path_closed: String = "res://assets/art/props/abandoned_house/closet_passage_closed.png"
+@export var texture_path_open: String = "res://assets/art/props/abandoned_house/closet_passage_open.png"
 
 
 func _ready() -> void:
@@ -29,12 +31,7 @@ func _ready() -> void:
 		cs.position = shape_offset
 		add_child(cs)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_ensure_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -62,9 +59,29 @@ func _do_interact() -> void:
 
 func _on_state_changed() -> void:
 	var open := GameState.house_passage_open
+	var tex: Texture2D = load(texture_path_open if open else texture_path_closed)
 	for c in get_children():
-		if c is ColorRect:
+		if c is Sprite2D or c is TextureRect:
+			c.texture = tex
+		elif c is ColorRect:
 			c.color = visual_color_open if open else visual_color
+
+
+func _ensure_visual() -> void:
+	var tex: Texture2D = load(texture_path_closed) if texture_path_closed != "" else null
+	if tex != null:
+		var sp := Sprite2D.new()
+		sp.texture = tex
+		sp.centered = true
+		sp.texture_filter = 1
+		add_child(sp)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
 
 
 func _has_visual() -> bool:

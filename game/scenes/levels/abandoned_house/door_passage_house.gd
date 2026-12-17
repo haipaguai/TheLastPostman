@@ -7,6 +7,7 @@ extends Interactable
 @export var shape_offset: Vector2 = Vector2.ZERO
 @export var visual_size: Vector2 = Vector2(40, 56)
 @export var visual_color: Color = Color(0.08, 0.08, 0.09)
+@export var texture_path: String = "res://assets/art/props/abandoned_house/closet_passage_open.png"
 
 
 func _ready() -> void:
@@ -30,12 +31,7 @@ func _ready() -> void:
 		cs.position = shape_offset
 		add_child(cs)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_ensure_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -67,6 +63,24 @@ func _on_state_changed() -> void:
 		monitorable = open
 
 
+func _ensure_visual() -> void:
+	if texture_path != "":
+		var tex: Texture2D = load(texture_path)
+		if tex != null:
+			var sp := Sprite2D.new()
+			sp.texture = tex
+			sp.centered = true
+			sp.texture_filter = 1
+			add_child(sp)
+			return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
+
+
 func _has_visual() -> bool:
 	for c in get_children():
 		if c is ColorRect or c is Label or c is Sprite2D or c is TextureRect:
@@ -74,7 +88,7 @@ func _has_visual() -> bool:
 	return false
 
 
-func _find_child_of_type(node: Node, type_name: String):
+func _find_child_of_type(node: Node, type_name: String) -> Node:
 	for c in node.get_children():
 		if c.get_class() == type_name:
 			return c

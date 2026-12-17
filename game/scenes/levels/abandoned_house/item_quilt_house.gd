@@ -8,6 +8,9 @@ extends Interactable
 @export var visual_size: Vector2 = Vector2(64, 48)
 @export var visual_color: Color = Color(0.6, 0.55, 0.48)
 @export var visual_color_found: Color = Color(0.7, 0.62, 0.5)
+@export var texture_path: String = "res://assets/art/props/abandoned_house/bed.png"
+## 触发隐藏点后叠在床沿的词条纸签
+@export var texture_path_slip: String = "res://assets/art/props/common/word_slip.png"
 
 
 func _ready() -> void:
@@ -28,12 +31,7 @@ func _ready() -> void:
 		cs.position = shape_offset
 		add_child(cs)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_ensure_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -60,8 +58,13 @@ func _do_interact() -> void:
 
 func _on_state_changed() -> void:
 	var found := GameState.hidden_found.has("house_quilt")
+	var tint := Color(1.06, 1.02, 0.94) if found else Color.WHITE
 	for c in get_children():
-		if c is ColorRect:
+		if c.name == "Slip":
+			c.visible = found
+		elif c is Sprite2D or c is TextureRect:
+			c.modulate = tint
+		elif c is ColorRect:
 			c.color = visual_color_found if found else visual_color
 	monitorable = true
 
@@ -71,6 +74,32 @@ func _find_collision_shape() -> CollisionShape2D:
 		if c is CollisionShape2D:
 			return c
 	return null
+
+
+func _ensure_visual() -> void:
+	var tex: Texture2D = load(texture_path) if texture_path != "" else null
+	if tex != null:
+		var sp := Sprite2D.new()
+		sp.texture = tex
+		sp.centered = true
+		sp.texture_filter = 1
+		add_child(sp)
+		var slip: Texture2D = load(texture_path_slip) if texture_path_slip != "" else null
+		if slip != null:
+			var sp_slip := Sprite2D.new()
+			sp_slip.name = "Slip"
+			sp_slip.texture = slip
+			sp_slip.centered = true
+			sp_slip.texture_filter = 1
+			sp_slip.position = Vector2(18, -16)
+			add_child(sp_slip)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
 
 
 func _has_visual() -> bool:

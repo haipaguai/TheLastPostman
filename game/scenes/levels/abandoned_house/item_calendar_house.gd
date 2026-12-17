@@ -11,6 +11,7 @@ const HIDDEN_KEY := "house_calendar"
 @export var visual_size: Vector2 = Vector2(32, 40)
 @export var visual_color: Color = Color(0.85, 0.82, 0.72)
 @export var visual_color_found: Color = Color(0.93, 0.90, 0.80)
+@export var texture_path: String = "res://assets/art/props/abandoned_house/calendar.png"
 
 
 func _ready() -> void:
@@ -31,12 +32,7 @@ func _ready() -> void:
 		cs.position = shape_offset
 		add_child(cs)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_ensure_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -59,11 +55,32 @@ func _do_interact() -> void:
 
 
 func _on_state_changed() -> void:
-	# 已发现隐藏点后视觉略亮
+	# 已发现隐藏点后视觉略亮（贴图走 modulate，占位色块走颜色）
 	var found := GameState.hidden_found.has(HIDDEN_KEY)
+	var tint := Color(1.08, 1.05, 0.92) if found else Color.WHITE
 	for c in get_children():
-		if c is ColorRect:
+		if c is Sprite2D or c is TextureRect:
+			c.modulate = tint
+		elif c is ColorRect:
 			(c as ColorRect).color = visual_color_found if found else visual_color
+
+
+func _ensure_visual() -> void:
+	if texture_path != "":
+		var tex: Texture2D = load(texture_path)
+		if tex != null:
+			var sp := Sprite2D.new()
+			sp.texture = tex
+			sp.centered = true
+			sp.texture_filter = 1
+			add_child(sp)
+			return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
 
 
 func _has_visual() -> bool:

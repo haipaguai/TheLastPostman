@@ -7,6 +7,7 @@ extends Interactable
 @export var shape_offset: Vector2 = Vector2(0, 70)
 @export var visual_size: Vector2 = Vector2(16, 24)
 @export var visual_color: Color = Color(0.72, 0.62, 0.42)
+@export var texture_path: String = "res://assets/art/props/abandoned_house/ornament_mirror.png"
 
 
 func _ready() -> void:
@@ -27,12 +28,7 @@ func _ready() -> void:
 		cs.position = shape_offset
 		add_child(cs)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_ensure_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -51,6 +47,24 @@ func _do_interact() -> void:
 
 func _on_state_changed() -> void:
 	pass
+
+
+func _ensure_visual() -> void:
+	if texture_path != "":
+		var tex: Texture2D = load(texture_path)
+		if tex != null:
+			var sp := Sprite2D.new()
+			sp.texture = tex
+			sp.centered = true
+			sp.texture_filter = 1
+			add_child(sp)
+			return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
 
 
 func _has_visual() -> bool:

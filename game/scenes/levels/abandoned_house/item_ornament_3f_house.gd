@@ -8,6 +8,7 @@ extends Interactable
 @export var visual_size: Vector2 = Vector2(24, 24)
 @export var visual_color: Color = Color(0.9, 0.85, 0.75)
 @export var visual_color_lit: Color = Color(0.98, 0.94, 0.86)
+@export var texture_path: String = "res://assets/art/props/abandoned_house/ornament_chime.png"
 
 
 func _ready() -> void:
@@ -28,12 +29,7 @@ func _ready() -> void:
 		cs.position = shape_offset
 		add_child(cs)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_ensure_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -57,10 +53,32 @@ func _do_interact() -> void:
 
 
 func _on_state_changed() -> void:
-	# 风铃响过后给贝壳色块加一点亮色，表示这串风铃已经被拨响过
+	# 风铃响过后给贴图加一点亮色，表示这串风铃已经被拨响过
+	var lit := GameState.chime_heard
+	var tint := Color(1.08, 1.04, 0.94) if lit else Color.WHITE
 	for c in get_children():
-		if c is ColorRect:
-			(c as ColorRect).color = visual_color_lit if GameState.chime_heard else visual_color
+		if c is Sprite2D or c is TextureRect:
+			c.modulate = tint
+		elif c is ColorRect:
+			(c as ColorRect).color = visual_color_lit if lit else visual_color
+
+
+func _ensure_visual() -> void:
+	if texture_path != "":
+		var tex: Texture2D = load(texture_path)
+		if tex != null:
+			var sp := Sprite2D.new()
+			sp.texture = tex
+			sp.centered = true
+			sp.texture_filter = 1
+			add_child(sp)
+			return
+	var cr := ColorRect.new()
+	cr.color = visual_color
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
 
 
 func _has_visual() -> bool:

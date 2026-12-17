@@ -11,6 +11,8 @@ extends Interactable
 @export var visual_color_off: Color = Color(0.75, 0.75, 0.75)
 ## 烛火点亮时的占位色（暖黄）
 @export var visual_color_on: Color = Color(1.0, 0.8, 0.35)
+@export var texture_path_off: String = "res://assets/art/props/abandoned_house/candle_stand_off.png"
+@export var texture_path_on: String = "res://assets/art/props/abandoned_house/candle_stand_on.png"
 
 
 func _ready() -> void:
@@ -31,12 +33,7 @@ func _ready() -> void:
 		cs.position = shape_offset
 		add_child(cs)
 	if not _has_visual():
-		var cr := ColorRect.new()
-		cr.color = visual_color_off
-		cr.position = -visual_size * 0.5
-		cr.size = visual_size
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(cr)
+		_ensure_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
@@ -74,10 +71,31 @@ func _do_interact() -> void:
 
 func _on_state_changed() -> void:
 	var on := GameState.candle_lit
+	var tex_off: Texture2D = load(texture_path_off) if texture_path_off != "" else null
+	var tex_on: Texture2D = load(texture_path_on) if texture_path_on != "" else null
 	for c in get_children():
-		if c is ColorRect:
+		if c is Sprite2D or c is TextureRect:
+			c.texture = tex_on if on else tex_off
+		elif c is ColorRect:
 			c.color = visual_color_on if on else visual_color_off
 	monitorable = true
+
+
+func _ensure_visual() -> void:
+	var tex: Texture2D = load(texture_path_off) if texture_path_off != "" else null
+	if tex != null:
+		var sp := Sprite2D.new()
+		sp.texture = tex
+		sp.centered = true
+		sp.texture_filter = 1
+		add_child(sp)
+		return
+	var cr := ColorRect.new()
+	cr.color = visual_color_off
+	cr.position = -visual_size * 0.5
+	cr.size = visual_size
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cr)
 
 
 func _has_visual() -> bool:
