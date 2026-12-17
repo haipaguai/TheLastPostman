@@ -88,8 +88,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not _is_valid_target(_current_target):
 		return
+	# 交互可能触发切场景（如出口门），节点会立刻离树，先取 viewport 防 null
+	var vp: Viewport = get_viewport()
 	_current_target.interact()
-	get_viewport().set_input_as_handled()
+	if vp != null and is_instance_valid(vp):
+		vp.set_input_as_handled()
 
 
 func set_input_enabled(b: bool) -> void:
