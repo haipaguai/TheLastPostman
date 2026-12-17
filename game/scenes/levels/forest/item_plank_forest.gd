@@ -3,6 +3,7 @@ extends Interactable
 ## 契约见 course/2_关卡与挑战设计/交互物件清单/00_基类与状态变量.md：
 ## object_id / interact_type / get_prompt() / can_interact() / interact() / interacted(object_id)。
 ## 节点不存状态，成败一律读写 GameState.has_wood；文案只走 StoryDB。
+## 前置：木箱推满（crate_pushed == 2）踩上去才够得着棚顶木板。
 
 
 func _ready() -> void:
@@ -22,7 +23,9 @@ func _ready() -> void:
 func get_prompt() -> String:
 	if GameState.has_wood:
 		return ""
-	return StoryDB.get_prompt("item_plank_forest")
+	if GameState.crate_pushed < 2:
+		return StoryDB.get_prompt("item_plank_forest_high")
+	return StoryDB.get_prompt("item_plank_forest_ready")
 
 
 func can_interact() -> bool:
@@ -32,7 +35,11 @@ func can_interact() -> bool:
 func _do_interact() -> void:
 	if GameState.has_wood:
 		return
+	if GameState.crate_pushed < 2:
+		dialogue_requested.emit("forest_plank_high")
+		return
 	GameState.take_wood()
+	dialogue_requested.emit("forest_plank_taken")
 	_sync_from_state()
 
 
