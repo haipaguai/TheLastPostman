@@ -11,12 +11,12 @@ script = ExtResource("1_lighthouse")
 position = Vector2(90, 300)
 speed = 120.0
 min_x = 24.0
-max_x = 1576.0
+max_x = 616.0
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
 position = Vector2(0, -120)
 limit_left = 0
-limit_right = 1600
+limit_right = 640
 limit_top = 0
 limit_bottom = 360
 position_smoothing_enabled = true

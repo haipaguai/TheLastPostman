@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3 uid="uid://b0light01r1"]
+
+[ext_resource type="Script" path="res://scenes/levels/lighthouse/rooms/lighthouse_room_base.gd" id="1_base"]
+[ext_resource type="Texture2D" path="res://assets/art/bg/lighthouse_l1.png" id="2_bg"]
+
+[node name="L1" type="Node2D"]
+script = ExtResource("1_base")
+room_id = "L1"
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("2_bg")
+centered = false
+position = Vector2(0, 0)
+texture_filter = 1
+z_index = -10

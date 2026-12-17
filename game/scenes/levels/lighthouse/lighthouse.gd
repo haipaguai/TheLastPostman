@@ -1,5 +1,7 @@
 extends Node2D
 ## 灯塔关控制器：L1 一层 → L2 灯室 → L3 塔顶；结局信箱演出后展示结算。
+## 楼层为三个独立 .tscn（rooms/lighthouse_l1~l3.tscn），控制器一次只实例化一层；
+## 楼层切换走 LevelManager.transition_then 黑屏转场。
 ## 松耦合对接（缺件时 push_warning 优雅跳过）：
 ##   Player：节点名 "Player"，信号 prompt_changed(text)，方法 set_input_enabled(bool) /
 ##           set_floor_y(float) / refresh_prompt()。
@@ -19,8 +21,12 @@ const _SPOT_POSITIONS: Array[Vector2] = [
 ]
 const _SPOT_SIZE: Vector2 = Vector2(32, 32)
 
-const BG_TEXTURE_PATH := "res://assets/art/bg/lighthouse_bg.png"
-const GROUND_TEXTURE_PATH := "res://assets/art/tiles/lighthouse/lighthouse_tileset.png"
+const ROOM_SCENES: Dictionary = {
+	"L1": "res://scenes/levels/lighthouse/rooms/lighthouse_l1.tscn",
+	"L2": "res://scenes/levels/lighthouse/rooms/lighthouse_l2.tscn",
+	"L3": "res://scenes/levels/lighthouse/rooms/lighthouse_l3.tscn",
+}
+
 const SPOT_TEXTURE_PATH := "res://assets/art/fx/light_spot.png"
 const BEAM_TEXTURE_PATH := "res://assets/art/fx/lamp_beam.png"
 const LAMP_OFF_TEXTURE_PATH := "res://assets/art/props/lighthouse/lamp_off.png"
@@ -30,7 +36,7 @@ var _player: Node = null
 var _hud: Node = null
 var _current_room: String = "L1"
 
-var _rooms: Dictionary = {}
+var _room: Node2D = null
 var _light_spot: CanvasItem = null
 var _lamp_beam: CanvasItem = null
 var _lamp: Sprite2D = null
@@ -57,47 +63,67 @@ func _ready() -> void:
 	_lamp_off_tex = load(LAMP_OFF_TEXTURE_PATH)
 	_lamp_on_tex = load(LAMP_ON_TEXTURE_PATH)
 
-	_build_rooms()
 	_connect_player()
 	_connect_hud()
-	_connect_interactables()
+
+	# 初始层 L1 直接实例化，不走转场
+	_swap_room("L1", Vector2(90, 300))
 
 	GameState.state_changed.connect(_sync_from_state)
 	_sync_from_state()
 
 
-# ── 房间与谜题物件搭建（代码创建，位置先于 add_child 设置）───────────
+# ── 楼层实例化与切换 ──────────────────────────────────────────
 
-func _build_rooms() -> void:
-	_make_room("L1")
-	_make_room("L2")
-	_make_room("L3")
+func switch_room(room_name: String, pos: Vector2) -> void:
+	# 转场期间防重入：玩家/HUD 控件也已由 is_input_blocked 失效
+	if LevelManager.is_input_blocked():
+		return
+	var key := _normalize(room_name)
+	if not ROOM_SCENES.has(key):
+		push_warning("Lighthouse: 未知房间 '%s'" % room_name)
+		return
+	if key == _current_room:
+		return
+	LevelManager.transition_then(func(): _swap_room(key, pos))
 
-	# L1 · 灯塔一层
-	_add_puzzle("L1", "res://scenes/levels/lighthouse/device_oil_lamp_lighthouse.gd", Vector2(100, 200))
-	_add_puzzle("L1", "res://scenes/levels/lighthouse/device_power_box_lighthouse.gd", Vector2(240, 240))
-	_add_puzzle("L1", "res://scenes/levels/lighthouse/container_drawer_lighthouse.gd", Vector2(470, 272))
-	_add_puzzle("L1", "res://scenes/levels/lighthouse/item_notice_lighthouse.gd", Vector2(560, 170))
-	_add_puzzle("L1", "res://scenes/levels/lighthouse/door_tower_entrance_lighthouse.gd", Vector2(48, 280))
-	_add_lamp_room_door("L1", Vector2(612, 280), "L2", Vector2(90, 300))
 
-	# L2 · 灯室
-	_add_puzzle("L2", "res://scenes/levels/lighthouse/item_painting_sun_lighthouse.gd", Vector2(200, 140))
-	_add_puzzle("L2", "res://scenes/levels/lighthouse/item_painting_wave_lighthouse.gd", Vector2(244, 140))
-	_add_puzzle("L2", "res://scenes/levels/lighthouse/item_painting_boat_lighthouse.gd", Vector2(288, 140))
-	_add_puzzle("L2", "res://scenes/levels/lighthouse/device_mirror_lighthouse.gd", Vector2(300, 280))
-	_add_puzzle("L2", "res://scenes/levels/lighthouse/item_duty_log_lighthouse.gd", Vector2(420, 262))
-	_add_puzzle("L2", "res://scenes/levels/lighthouse/item_telescope_lighthouse.gd", Vector2(560, 250))
-	_add_puzzle("L2", "res://scenes/levels/lighthouse/item_toolbox_lighthouse.gd", Vector2(500, 298))
-	_add_puzzle("L2", "res://scenes/levels/lighthouse/device_weight_lift_lighthouse.gd", Vector2(546, 306))
-	_add_puzzle("L2", "res://scenes/levels/lighthouse/door_top_deck_lighthouse.gd", Vector2(610, 240))
-	_add_lamp_room_door("L2", Vector2(40, 280), "L1", Vector2(580, 300))
+func _swap_room(key: String, pos: Vector2) -> void:
+	# 释放旧层实例（旧层交互物随 free 自动断开信号）
+	if _room != null and is_instance_valid(_room):
+		_room.free()
+	_room = null
+	_light_spot = null
+	_lamp_beam = null
+	_lamp = null
 
-	# L3 · 塔顶平台
-	_add_puzzle("L3", "res://scenes/levels/lighthouse/container_top_mailbox_lighthouse.gd", Vector2(320, 240))
-	_add_puzzle("L3", "res://scenes/levels/lighthouse/door_top_deck_lighthouse.gd", Vector2(48, 280))
+	var packed: PackedScene = load(ROOM_SCENES[key])
+	if packed == null:
+		push_warning("Lighthouse: 楼层场景加载失败 %s" % ROOM_SCENES[key])
+		return
+	_room = packed.instantiate()
+	add_child(_room)
+	_current_room = key
 
-	var l2: Node2D = _rooms["L2"]
+	# L2 视觉停靠点（光斑 / 光束 / 塔灯本体）挂在当前层实例上
+	_attach_fx(key)
+
+	if _player != null:
+		_player.position = pos
+		if _player.has_method("set_floor_y"):
+			_player.call("set_floor_y", pos.y)
+		if "velocity" in _player:
+			_player.velocity.x = 0.0
+
+	_connect_interactables()
+	_refresh_letter_count()
+	_sync_from_state()
+	_refresh_prompt()
+
+
+func _attach_fx(key: String) -> void:
+	if key != "L2" or _room == null:
+		return
 
 	# 动态光斑（L2 内纯视觉节点，随 mirror_angle 停靠）
 	var spot_tex: Texture2D = load(SPOT_TEXTURE_PATH)
@@ -107,7 +133,7 @@ func _build_rooms() -> void:
 		spot.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		spot.visible = false
 		_light_spot = spot
-		l2.add_child(spot)
+		_room.add_child(spot)
 	else:
 		var spot := ColorRect.new()
 		spot.size = _SPOT_SIZE
@@ -115,7 +141,7 @@ func _build_rooms() -> void:
 		spot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		spot.visible = false
 		_light_spot = spot
-		l2.add_child(spot)
+		_room.add_child(spot)
 
 	# 塔灯光束占位视觉（L2 顶部，通电后可见）
 	var beam_tex: Texture2D = load(BEAM_TEXTURE_PATH)
@@ -131,7 +157,7 @@ func _build_rooms() -> void:
 		beam.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		beam.visible = false
 		_lamp_beam = beam
-		l2.add_child(beam)
+		_room.add_child(beam)
 	else:
 		var beam := ColorRect.new()
 		beam.position = Vector2(120, 0)
@@ -140,85 +166,23 @@ func _build_rooms() -> void:
 		beam.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		beam.visible = false
 		_lamp_beam = beam
-		l2.add_child(beam)
+		_room.add_child(beam)
 
 	# L2 塔灯本体（通电切 lamp_on，否则 lamp_off）
 	_lamp = Sprite2D.new()
 	_lamp.texture = _lamp_off_tex
 	_lamp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_lamp.position = Vector2(320, 36)
-	l2.add_child(_lamp)
-
-	# 初始只显示 L1（出生点 90,300）
-	for id in _rooms:
-		_rooms[id].visible = (id == "L1")
+	_room.add_child(_lamp)
 
 
-func _make_room(room_id: String) -> void:
-	var room := Node2D.new()
-	room.name = room_id
-	add_child(room)
-	_rooms[room_id] = room
-
-	var bg_tex: Texture2D = load(BG_TEXTURE_PATH)
-	if bg_tex != null:
-		var bg := TextureRect.new()
-		bg.position = Vector2.ZERO
-		bg.size = Vector2(640, 360)
-		bg.texture = bg_tex
-		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		bg.stretch_mode = TextureRect.STRETCH_SCALE
-		bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		room.add_child(bg)
-	else:
-		var bg := ColorRect.new()
-		bg.size = Vector2(640, 360)
-		bg.color = Color(0.12, 0.13, 0.16, 1)
-		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		room.add_child(bg)
-
-	var ground_tex: Texture2D = load(GROUND_TEXTURE_PATH)
-	if ground_tex != null:
-		var ground := TextureRect.new()
-		ground.position = Vector2(0, 300)
-		ground.size = Vector2(640, 60)
-		ground.texture = ground_tex
-		ground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ground.stretch_mode = TextureRect.STRETCH_SCALE
-		ground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		room.add_child(ground)
-	else:
-		var ground := ColorRect.new()
-		ground.position = Vector2(0, 300)
-		ground.size = Vector2(640, 60)
-		ground.color = Color(0.25, 0.22, 0.18, 1)
-		ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		room.add_child(ground)
-
-
-func _add_puzzle(room_id: String, script_path: String, pos: Vector2) -> Node2D:
-	var script = load(script_path)
-	if script == null:
-		push_warning("Lighthouse: 脚本加载失败 %s" % script_path)
-		return null
-	var node: Node2D = script.new()
-	node.position = pos
-	_rooms[room_id].add_child(node)
-	return node
-
-
-func _add_lamp_room_door(room_id: String, pos: Vector2, target: String, target_pos: Vector2) -> void:
-	var script = load("res://scenes/levels/lighthouse/door_lamp_room_lighthouse.gd")
-	if script == null:
-		push_warning("Lighthouse: 灯室门脚本加载失败")
-		return
-	var node: Node2D = script.new()
-	node.position = pos
-	node.set("target_room", target)
-	node.set("target_position", target_pos)
-	_rooms[room_id].add_child(node)
+## 兼容 "L1" / "L2" / "L3" / "lighthouse_l1" 等写法
+func _normalize(room_name: String) -> String:
+	var k := room_name.strip_edges().to_upper()
+	k = k.trim_prefix("LIGHTHOUSE_")
+	if k.begins_with("L") and k.length() == 2 and k[1].is_valid_int():
+		return "L" + k[1]
+	return k
 
 
 # ── 节点连接 ──────────────────────────────────────────────────
@@ -240,8 +204,10 @@ func _connect_hud() -> void:
 
 
 func _connect_interactables() -> void:
+	if _room == null:
+		return
 	for node in get_tree().get_nodes_in_group("interactables"):
-		if not is_ancestor_of(node):
+		if not _room.is_ancestor_of(node):
 			continue
 		if node.has_signal("interacted"):
 			node.connect("interacted", _on_interacted)
@@ -252,20 +218,6 @@ func _connect_interactables() -> void:
 
 
 # ── 统一契约方法 ──────────────────────────────────────────────
-
-func switch_room(room_id: String, pos: Vector2) -> void:
-	if not _rooms.has(room_id):
-		push_warning("Lighthouse: 未知房间 '%s'" % room_id)
-		return
-	_current_room = room_id
-	for id in _rooms:
-		_rooms[id].visible = (id == room_id)
-	if _player != null:
-		_player.position = pos
-		if _player.has_method("set_floor_y"):
-			_player.call("set_floor_y", pos.y)
-	_refresh_prompt()
-
 
 func set_modal_open(open: bool) -> void:
 	if open:
@@ -387,6 +339,11 @@ func _sync_from_state() -> void:
 
 
 # ── 提示刷新 ──────────────────────────────────────────────────
+
+func _refresh_letter_count() -> void:
+	if _hud != null and _hud.has_method("set_letter_count"):
+		_hud.call("set_letter_count", GameState.letters_taken.size(), 3)
+
 
 func _refresh_prompt() -> void:
 	if _player == null:
