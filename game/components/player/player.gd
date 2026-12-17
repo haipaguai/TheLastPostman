@@ -38,11 +38,16 @@ func _physics_process(delta: float) -> void:
 func _update_target() -> void:
 	var best: Area2D = null
 	var best_dist: float = INF
+	var best_prio: int = -999999
 	for area in interact_area.get_overlapping_areas():
 		if not _is_valid_target(area):
 			continue
+		var prio: int = 0
+		if area.has_method("get_interact_priority"):
+			prio = int(area.call("get_interact_priority"))
 		var dist: float = global_position.distance_squared_to(area.global_position)
-		if dist < best_dist:
+		if prio > best_prio or (prio == best_prio and dist < best_dist):
+			best_prio = prio
 			best_dist = dist
 			best = area
 
@@ -92,3 +97,17 @@ func set_input_enabled(b: bool) -> void:
 	if not b:
 		velocity.x = 0.0
 		_clear_target()
+
+
+## 房间/楼层切换时同步角色所在“地面高度”，避免被 _initial_y 拉回旧位置
+func set_floor_y(y: float) -> void:
+	_initial_y = y
+	position.y = y
+
+
+## 刷新当前目标提示（状态变化后由关卡控制器调用）
+func refresh_prompt() -> void:
+	if _current_target != null and is_instance_valid(_current_target) and _is_valid_target(_current_target):
+		prompt_changed.emit(_current_target.get_prompt())
+		return
+	_update_target()

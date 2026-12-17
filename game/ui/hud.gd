@@ -76,6 +76,21 @@ func show_result(rating: String, time_sec: float, hidden_hits: int, hidden_total
 	_sync_modal()
 
 
+func is_result_open() -> bool:
+	return _result_active
+
+
+func set_result_hint(text: String) -> void:
+	result_hint.text = text
+
+
+func dismiss_result() -> void:
+	if not _result_active:
+		return
+	_close_result_box()
+	_sync_modal()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("interact"):
 		return

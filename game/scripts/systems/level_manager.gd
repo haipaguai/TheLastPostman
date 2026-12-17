@@ -3,6 +3,8 @@ extends Node
 const LEVELS: Dictionary = {
 	"old_post_office": "res://scenes/levels/old_post_office/old_post_office.tscn",
 	"forest": "res://scenes/levels/forest/forest.tscn",
+	"abandoned_house": "res://scenes/levels/abandoned_house/abandoned_house.tscn",
+	"lighthouse": "res://scenes/levels/lighthouse/lighthouse.tscn",
 }
 
 var elapsed_time: float = 0.0

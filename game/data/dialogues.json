@@ -53,6 +53,9 @@
 		"rating_detail": "用时 {0} 秒 · 隐藏 {1}/{2}",
 		"result_switching": "正在前往森林……",
 		"forest_sign": "渔港三号",
-		"result_forest_done": "森林关切片 · 流程到此为止"
+		"result_forest_done": "［交互键］继续赶路",
+		"result_house_done": "［交互键］离开陈宅",
+		"result_lighthouse_done": "全篇完",
+		"result_hint_wait": "［交互键］继续"
 	}
 }
