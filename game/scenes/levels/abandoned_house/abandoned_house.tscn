@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3 uid="uid://b0house001abdn0"]
+
+[ext_resource type="Script" path="res://scenes/levels/abandoned_house/abandoned_house.gd" id="1_house"]
+[ext_resource type="PackedScene" path="res://components/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="3_hud"]
+
+[node name="AbandonedHouse" type="Node2D"]
+script = ExtResource("1_house")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(120, 300)
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position = Vector2(0, -120)
+limit_left = 0
+limit_right = 640
+limit_top = 0
+limit_bottom = 360
+position_smoothing_enabled = true
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]
