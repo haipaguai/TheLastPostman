@@ -1,0 +1,24 @@
+[gd_scene load_steps=4 format=3 uid="uid://b0light001lgh0"]
+
+[ext_resource type="Script" path="res://scenes/levels/lighthouse/lighthouse.gd" id="1_lighthouse"]
+[ext_resource type="PackedScene" path="res://components/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="3_hud"]
+
+[node name="Lighthouse" type="Node2D"]
+script = ExtResource("1_lighthouse")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(90, 300)
+speed = 120.0
+min_x = 24.0
+max_x = 1576.0
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position = Vector2(0, -120)
+limit_left = 0
+limit_right = 1600
+limit_top = 0
+limit_bottom = 360
+position_smoothing_enabled = true
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]
