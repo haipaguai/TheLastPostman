@@ -21,10 +21,12 @@ const DOOR_TEX_BY_ID: Dictionary = {
 const ENTRIES: Dictionary = {
 	"A": [
 		{"path": "door_house_room.gd", "pos": Vector2(32, 280), "id": "door_house_exit",
+			"visual": {"offset": Vector2(0, -64), "scale": Vector2(1.12, 1.06)},
 			"door": {"prompt_id": "door_house_exit", "condition": "letter_2_delivered",
 				"locked_dialogue_id": "house_exit_locked", "locked_prompt_id": "door_house_exit_locked",
 				"action": "goto_lighthouse"}},
 		{"path": "door_house_room.gd", "pos": Vector2(128, 280), "id": "door_kitchen_house",
+			"visual": {"offset": Vector2(0, -64), "scale": Vector2(1.12, 1.06)},
 			"door": {"prompt_id": "door_kitchen_house", "target_room": "B", "target_position": Vector2(100, 300)}},
 		{"path": "item_calendar_house.gd", "pos": Vector2(86, 140), "id": "item_calendar_house"},
 		{"path": "item_photo_1_group_house.gd", "pos": Vector2(270, 250), "id": "item_photo_1_group_house"},
@@ -34,44 +36,54 @@ const ENTRIES: Dictionary = {
 		{"path": "container_desk_drawer_house.gd", "pos": Vector2(540, 268), "id": "container_desk_drawer_house"},
 		{"path": "item_diary_house.gd", "pos": Vector2(528, 250), "id": "item_diary_house", "prio": 1},
 		{"path": "door_house_room.gd", "pos": Vector2(612, 280), "id": "door_stairs_1f_up",
+			"visual": {"offset": Vector2(0, -64), "scale": Vector2(1.12, 1.06)},
 			"door": {"prompt_id": "door_stairs_1f_up", "target_room": "C", "target_position": Vector2(100, 300)}},
 	],
 	"B": [
 		{"path": "door_house_room.gd", "pos": Vector2(40, 280), "id": "door_kitchen_back",
+			"visual": {"offset": Vector2(0, -32), "scale": Vector2(1.12, 1.06)},
 			"door": {"prompt_id": "door_kitchen_back", "target_room": "A", "target_position": Vector2(160, 300)}},
 		{"path": "container_closet_kitchen_house.gd", "pos": Vector2(420, 260), "id": "container_closet_kitchen_house"},
 		{"path": "door_passage_house.gd", "pos": Vector2(420, 260), "id": "door_passage_house"},
 	],
 	"C": [
 		{"path": "door_house_room.gd", "pos": Vector2(40, 280), "id": "door_stairs_2f_down",
+			"visual": {"offset": Vector2(0, -42), "scale": Vector2(1.12, 1.06)},
 			"door": {"prompt_id": "door_stairs_2f_down", "target_room": "A", "target_position": Vector2(580, 300)}},
 		{"path": "door_house_room.gd", "pos": Vector2(180, 255), "id": "door_room_2f_left", "prio": 1,
+			"visual": {"offset": Vector2(0, -17), "scale": Vector2(1.12, 1.06)},
 			"door": {"prompt_id": "door_room_2f_left", "target_room": "D", "target_position": Vector2(100, 300)}},
 		{"path": "item_ornament_2f_left_house.gd", "pos": Vector2(180, 210), "id": "item_ornament_2f_left_house",
 			"extras": {"shape_offset": Vector2(64, 70), "interact_size": Vector2(56, 80)}},
 		{"path": "item_photo_2_portrait_house.gd", "pos": Vector2(320, 250), "id": "item_photo_2_portrait_house"},
 		{"path": "door_house_room.gd", "pos": Vector2(460, 255), "id": "door_room_2f_right", "prio": 1,
+			"visual": {"offset": Vector2(0, -17), "scale": Vector2(1.12, 1.06)},
 			"door": {"prompt_id": "door_room_2f_right", "target_room": "E", "target_position": Vector2(100, 300)}},
 		{"path": "item_ornament_2f_right_house.gd", "pos": Vector2(460, 210), "id": "item_ornament_2f_right_house",
 			"extras": {"shape_offset": Vector2(64, 70), "interact_size": Vector2(56, 80)}},
 		{"path": "door_house_room.gd", "pos": Vector2(612, 280), "id": "door_stairs_2f_up",
+			"visual": {"offset": Vector2(0, -42), "scale": Vector2(1.12, 1.06)},
 			"door": {"prompt_id": "door_stairs_2f_up", "target_room": "F", "target_position": Vector2(100, 300)}},
 	],
 	"D": [
 		{"path": "door_house_room.gd", "pos": Vector2(40, 280), "id": "door_room_2f_left_out",
+			"visual": {"offset": Vector2(0, -56), "scale": Vector2(1.12, 1.06)},
 			"door": {"prompt_id": "door_room_2f_left_out", "target_room": "C", "target_position": Vector2(210, 300)}},
 		{"path": "item_quilt_house.gd", "pos": Vector2(300, 250), "id": "item_quilt_house"},
 	],
 	"E": [
 		{"path": "door_house_room.gd", "pos": Vector2(40, 280), "id": "door_room_2f_right_out",
+			"visual": {"offset": Vector2(0, -30), "scale": Vector2(1.12, 1.06)},
 			"door": {"prompt_id": "door_room_2f_right_out", "target_room": "C", "target_position": Vector2(480, 300)}},
 		{"path": "item_pillow_house.gd", "pos": Vector2(300, 245), "id": "item_pillow_house"},
 	],
 	"F": [
 		{"path": "door_house_room.gd", "pos": Vector2(40, 280), "id": "door_stairs_3f_down",
+			"visual": {"offset": Vector2(0, -22), "scale": Vector2(1.12, 1.06)},
 			"door": {"prompt_id": "door_stairs_3f_down", "target_room": "C", "target_position": Vector2(580, 300)}},
 		{"path": "item_photo_3_sisters_house.gd", "pos": Vector2(140, 160), "id": "item_photo_3_sisters_house"},
 		{"path": "door_house_room.gd", "pos": Vector2(480, 255), "id": "door_room_3f", "prio": 1,
+			"visual": {"offset": Vector2(0, 3), "scale": Vector2(1.12, 1.06)},
 			"door": {"prompt_id": "door_room_3f", "target_room": "G", "target_position": Vector2(100, 300),
 				"enter_flag": "correct_room_found"}},
 		{"path": "item_ornament_3f_house.gd", "pos": Vector2(480, 205), "id": "item_ornament_3f_house",
@@ -79,6 +91,7 @@ const ENTRIES: Dictionary = {
 	],
 	"G": [
 		{"path": "door_house_room.gd", "pos": Vector2(40, 280), "id": "door_room_3f_out",
+			"visual": {"offset": Vector2(0, -26), "scale": Vector2(1.12, 1.06)},
 			"door": {"prompt_id": "door_room_3f_out", "target_room": "F", "target_position": Vector2(500, 300)}},
 		{"path": "container_wooden_box_house.gd", "pos": Vector2(404, 246), "id": "container_wooden_box_house"},
 	],
@@ -122,6 +135,12 @@ func _spawn_entry(entry: Dictionary) -> void:
 	node.set("object_id", String(entry["id"]))
 	if String(entry["path"]) == "door_house_room.gd":
 		node.set("texture_path", DOOR_TEX_BY_ID.get(String(entry["id"]), DOOR_TEX_A))
+	if entry.has("visual"):
+		var v: Dictionary = entry["visual"]
+		if v.has("offset"):
+			node.set("visual_offset", v["offset"])
+		if v.has("scale"):
+			node.set("visual_scale", v["scale"])
 	if entry.has("prio"):
 		node.set("interact_priority", int(entry["prio"]))
 	if entry.has("door"):

@@ -16,6 +16,9 @@ extends Interactable
 @export var visual_size: Vector2 = Vector2(32, 64)
 @export var visual_color: Color = Color(0.45, 0.3, 0.18)
 @export var texture_path: String = "res://assets/art/props/abandoned_house/door_room_a.png"
+## 纯视觉层偏移/缩放：只挪 Sprite2D 外观，交互判定（InteractArea）位置与尺寸不变。
+@export var visual_offset: Vector2 = Vector2.ZERO
+@export var visual_scale: Vector2 = Vector2.ONE
 
 
 func _ready() -> void:
@@ -82,12 +85,14 @@ func _ensure_visual() -> void:
 			sp.texture = tex
 			sp.centered = true
 			sp.texture_filter = 1
+			sp.position = visual_offset
+			sp.scale = visual_scale
 			add_child(sp)
 			return
 	var cr := ColorRect.new()
 	cr.color = visual_color
-	cr.position = -visual_size * 0.5
-	cr.size = visual_size
+	cr.position = -visual_size * 0.5 + visual_offset
+	cr.size = visual_size * visual_scale
 	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cr)
 
