@@ -14,11 +14,11 @@ const INTRO_SLIDES: Array[String] = [
 	"res://assets/art/intro/office_intro_03_post_office.png",
 	"res://assets/art/intro/office_intro_04_push_door.png",
 ]
-## 片头每张：淡入 0.7s → 停留 3.2s → 淡出到黑 0.6s，全程极缓慢推近（Ken Burns，缓入缓出）
+## 片头每张：淡入 0.7s → 停留 3.2s → 淡出到黑 0.6s，全程极轻微推近（Ken Burns，缓入缓出，幅度很小以免晃动感）
 const INTRO_FADE_IN: float = 0.7
 const INTRO_HOLD: float = 3.2
 const INTRO_FADE_OUT: float = 0.6
-const INTRO_ZOOM: float = 1.06
+const INTRO_ZOOM: float = 1.035
 
 @onready var hud: CanvasLayer = $HUD
 @onready var player: CharacterBody2D = $Player
