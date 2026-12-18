@@ -19,6 +19,8 @@ extends Interactable
 ## 纯视觉层偏移/缩放：只挪 Sprite2D 外观，交互判定（InteractArea）位置与尺寸不变。
 @export var visual_offset: Vector2 = Vector2.ZERO
 @export var visual_scale: Vector2 = Vector2.ONE
+## false = 不生成门扇贴图，只保留交互判定（用于直接嵌在背景美术里的楼梯口等热区）。
+@export var show_visual: bool = true
 
 
 func _ready() -> void:
@@ -38,7 +40,7 @@ func _ready() -> void:
 		cs.shape = rect
 		cs.position = shape_offset
 		add_child(cs)
-	if not _has_visual():
+	if show_visual and not _has_visual():
 		_ensure_visual()
 
 
