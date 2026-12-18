@@ -4,6 +4,12 @@ extends Node2D
 
 @export var room_key: String = "A"
 
+## 美术/交互调试开关（分支 art/house-no-puzzle 专用）：true = 隐藏住宅全部谜题物件，各房间只保留背景、门与可走动角色；
+## 同时把门锁全部放开（不读 condition / enter_flag），可直接到达 A–G 任意房间。
+## 回到正常玩法：把此常量改回 false，或切回 main 分支。
+const ART_SANDBOX_HIDE_PUZZLES: bool = true
+const DOOR_SCRIPT := "door_house_room.gd"
+
 const HOUSE_DIR := "res://scenes/levels/abandoned_house/"
 const DOOR_TEX_A := "res://assets/art/props/abandoned_house/door_room_a.png"
 const DOOR_TEX_B := "res://assets/art/props/abandoned_house/door_room_b.png"
@@ -101,7 +107,7 @@ const ENTRIES: Dictionary = {
 func _ready() -> void:
 	_build_background()
 	_spawn_entries()
-	if room_key == "C":
+	if room_key == "C" and not ART_SANDBOX_HIDE_PUZZLES:
 		var marker := Marker2D.new()
 		marker.name = "passage_exit_house"
 		marker.position = Vector2(80, 290)
@@ -122,6 +128,9 @@ func _build_background() -> void:
 func _spawn_entries() -> void:
 	var entries: Array = ENTRIES.get(room_key, [])
 	for entry in entries:
+		# 调试分支：只有通用门脚本出场，其余（饰品/照片/容器/木盒/日历/壁橱暗门等）一律不生成
+		if ART_SANDBOX_HIDE_PUZZLES and String(entry["path"]) != DOOR_SCRIPT:
+			continue
 		_spawn_entry(entry)
 
 
@@ -151,13 +160,13 @@ func _spawn_entry(entry: Dictionary) -> void:
 			node.set("locked_prompt_id", String(d["locked_prompt_id"]))
 		if d.has("locked_dialogue_id"):
 			node.set("locked_dialogue_id", String(d["locked_dialogue_id"]))
-		if d.has("condition"):
+		if d.has("condition") and not ART_SANDBOX_HIDE_PUZZLES:
 			node.set("condition", String(d["condition"]))
 		if d.has("target_room"):
 			node.set("target_room", String(d["target_room"]))
 		if d.has("target_position"):
 			node.set("target_position", d["target_position"])
-		if d.has("enter_flag"):
+		if d.has("enter_flag") and not ART_SANDBOX_HIDE_PUZZLES:
 			node.set("enter_flag", String(d["enter_flag"]))
 		if d.has("action"):
 			node.set("action", String(d["action"]))
