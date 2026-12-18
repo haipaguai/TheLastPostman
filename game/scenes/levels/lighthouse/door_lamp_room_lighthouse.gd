@@ -1,7 +1,7 @@
 extends Interactable
 ## door_lamp_room_lighthouse：L1 ↔ L2 灯室楼梯门（door）。
-## 方向由导出 target_room / target_position 配置（L1 实例 → L2，L2 实例 → L1）；
-## 未点油灯（lamp_lit 为 false）时提示楼梯太黑，不切房。
+## 方向由导出 target_room / target_position 配置（L1 实例 → L2，L2 实例 → L1）。
+## 场景开发期：已去掉「未点油灯（lamp_lit）不能上楼」的门禁，直接切房；点灯谜题重构时再恢复判断。
 ## 契约：节点不存状态；文案只走 StoryDB。
 
 const TEX_DOOR := "res://assets/art/props/abandoned_house/door_room_a.png"
@@ -43,8 +43,6 @@ func _ready() -> void:
 
 
 func get_prompt() -> String:
-	if not GameState.lamp_lit:
-		return StoryDB.get_prompt("door_lamp_room_lighthouse_dark")
 	if target_room == "L1":
 		return StoryDB.get_prompt("door_lamp_room_lighthouse_down")
 	return StoryDB.get_prompt("door_lamp_room_lighthouse")
@@ -55,9 +53,6 @@ func can_interact() -> bool:
 
 
 func _do_interact() -> void:
-	if not GameState.lamp_lit:
-		dialogue_requested.emit("lighthouse_lamp_room_dark")
-		return
 	var controller := get_tree().get_first_node_in_group("level_controller")
 	if controller != null and controller.has_method("switch_room"):
 		controller.call("switch_room", target_room, target_position)

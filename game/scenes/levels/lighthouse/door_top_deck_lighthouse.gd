@@ -1,7 +1,8 @@
 extends Interactable
 ## door_top_deck：L2 最右吊梯口（door，主线 #13 收尾），同一脚本在 L3 塔顶左侧作为"下楼"返回门。
-## 方向由 level_controller.get_current_room() 判断：L3 → 下楼回 L2；L2 → 上塔顶（需 weight_on）。
-## 契约：节点不存状态，状态只读写 GameState.weight_on；文案只走 StoryDB。
+## 方向由 level_controller.get_current_room() 判断：L3 → 下楼回 L2；L2 → 上塔顶。
+## 场景开发期：已去掉「压板配重（weight_on）才能上塔顶」的门禁，吊梯始终显示放下；谜题重构时再恢复判断。
+## 契约：节点不存状态；文案只走 StoryDB。
 
 const TEX_LADDER_RAISED := "res://assets/art/props/lighthouse/ladder_raised.png"
 const TEX_LADDER_LOWERED := "res://assets/art/props/lighthouse/ladder_lowered.png"
@@ -64,9 +65,7 @@ func _do_interact() -> void:
 		if controller != null and controller.has_method("switch_room"):
 			controller.call("switch_room", "L2", Vector2(580, 300))
 		return
-	if not GameState.weight_on:
-		dialogue_requested.emit("lighthouse_top_deck_locked")
-		return
+	# 场景开发期：已去掉「压板配重（weight_on）才能上塔顶」的门禁，直接切到 L3；谜题重构时再恢复判断
 	if controller != null and controller.has_method("switch_room"):
 		controller.call("switch_room", "L3", Vector2(90, 300))
 
@@ -88,7 +87,8 @@ func _build_visual() -> void:
 
 
 func _on_state_changed() -> void:
-	var on := GameState.weight_on
+	# 场景开发期无压板谜题，吊梯始终按已放下显示
+	var on := true
 	for c in get_children():
 		if c is Sprite2D:
 			(c as Sprite2D).texture = _tex_lowered if on else _tex_raised

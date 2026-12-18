@@ -32,8 +32,8 @@ const ROOM_SCENES: Dictionary = {
 
 const SPOT_TEXTURE_PATH := "res://assets/art/fx/light_spot.png"
 const BEAM_TEXTURE_PATH := "res://assets/art/fx/lamp_beam.png"
-const LAMP_OFF_TEXTURE_PATH := "res://assets/art/props/lighthouse/lamp_off.png"
-const LAMP_ON_TEXTURE_PATH := "res://assets/art/props/lighthouse/lamp_on.png"
+## 场景开发期：L2 透镜中心不再叠 lamp_off/lamp_on 小灯贴图（与背景自带的灯室重叠），
+## 原 LAMP_OFF/LAMP_ON_TEXTURE_PATH 与 _lamp 精灵已移除；通电谜题重构时如需再挂回。
 
 var _player: Node = null
 var _hud: Node = null
@@ -42,10 +42,6 @@ var _current_room: String = "L1"
 var _room: Node2D = null
 var _light_spot: CanvasItem = null
 var _lamp_beam: CanvasItem = null
-var _lamp: Sprite2D = null
-
-var _lamp_off_tex: Texture2D = null
-var _lamp_on_tex: Texture2D = null
 
 var _result_shown_at: int = 0
 var _result_open: bool = false
@@ -62,9 +58,6 @@ func _ready() -> void:
 		LevelManager.elapsed_time = 0.0
 		LevelManager.timer_paused = false
 		LevelManager.set_process(true)
-
-	_lamp_off_tex = load(LAMP_OFF_TEXTURE_PATH)
-	_lamp_on_tex = load(LAMP_ON_TEXTURE_PATH)
 
 	# 角色比例适配灯塔背景，并保证放大后仍绘制在楼层道具之上
 	if _player != null:
@@ -110,7 +103,6 @@ func _swap_room(key: String, pos: Vector2) -> void:
 	_room = null
 	_light_spot = null
 	_lamp_beam = null
-	_lamp = null
 
 	var packed: PackedScene = load(ROOM_SCENES[key])
 	if packed == null:
@@ -183,12 +175,7 @@ func _attach_fx(key: String) -> void:
 		_lamp_beam = beam
 		_room.add_child(beam)
 
-	# L2 塔灯本体（通电切 lamp_on，否则 lamp_off）
-	_lamp = Sprite2D.new()
-	_lamp.texture = _lamp_off_tex
-	_lamp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_lamp.position = Vector2(320, 36)
-	_room.add_child(_lamp)
+	# 场景开发期：原挂在透镜中心的 _lamp 精灵已移除，避免与背景灯室重叠
 
 
 ## 兼容 "L1" / "L2" / "L3" / "lighthouse_l1" 等写法
@@ -345,9 +332,6 @@ func _sync_from_state() -> void:
 			(_lamp_beam as TextureRect).modulate = beam_color
 		elif _lamp_beam is ColorRect:
 			(_lamp_beam as ColorRect).color = beam_color
-
-	if _lamp != null:
-		_lamp.texture = _lamp_on_tex if powered else _lamp_off_tex
 
 	if _player != null and _player.has_method("refresh_prompt"):
 		_player.call("refresh_prompt")
