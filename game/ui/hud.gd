@@ -16,7 +16,6 @@ signal modal_changed(is_open: bool)
 @onready var result_detail: Label = $ResultBox/RatingDetail
 @onready var result_hint: Label = $ResultBox/ResultHint
 @onready var controls: Control = $Controls
-@onready var interact_button: TextureRect = $Controls/InteractButton
 @onready var menu_button: Button = $MenuButton
 @onready var pause_menu: Control = $PauseMenu
 @onready var pause_title: Label = $PauseMenu/MenuPanel/Title
@@ -52,7 +51,6 @@ func _ready() -> void:
 	pause_skip_btn.pressed.connect(_on_pause_skip)
 	pause_main_btn.pressed.connect(_on_pause_main_menu)
 	pause_dev_btn.pressed.connect(_on_pause_dev)
-	interact_button.gui_input.connect(_on_interact_button_gui_input)
 	pause_menu.visible = false
 	_pause_open = false
 	_refresh_controls()
@@ -195,21 +193,6 @@ func _on_world_click(screen_pos: Vector2) -> void:
 		return
 	var world: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * screen_pos
 	p.call("try_interact_at", world)
-
-
-# ── 交互按钮（触屏/鼠标）─────────────────────────────────────────
-
-func _on_interact_button_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			interact_button.modulate = Color(0.8, 0.8, 0.8, 1)
-			if _pause_open or _is_modal_open() or LevelManager.is_input_blocked():
-				return
-			var p: Node = _get_player()
-			if p != null and p.has_method("trigger_interact"):
-				p.call("trigger_interact")
-		else:
-			interact_button.modulate = Color(1, 1, 1, 1)
 
 
 # ── 暂停菜单 ────────────────────────────────────────────────────

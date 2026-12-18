@@ -1,10 +1,9 @@
-[gd_scene load_steps=9 format=3 uid="uid://b8hud1ab2c3d4"]
+[gd_scene format=3 uid="uid://b8hud1ab2c3d4"]
 
 [ext_resource type="Script" uid="uid://dumbr5mdg1occ" path="res://ui/hud.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/art/ui/dialogue_panel.png" id="2_dialogue_panel"]
-[ext_resource type="Texture2D" path="res://assets/art/ui/letter_paper.png" id="3_letter_paper"]
-[ext_resource type="Texture2D" path="res://assets/art/ui/envelope_icon.png" id="4_envelope_icon"]
-[ext_resource type="Texture2D" path="res://assets/art/ui/button_interact.png" id="8_button_interact"]
+[ext_resource type="Texture2D" uid="uid://wd74omb8oxw7" path="res://assets/art/ui/dialogue_panel.png" id="2_dialogue_panel"]
+[ext_resource type="Texture2D" uid="uid://bs2m3qebi224t" path="res://assets/art/ui/letter_paper.png" id="3_letter_paper"]
+[ext_resource type="Texture2D" uid="uid://cw5i5a17v71mf" path="res://assets/art/ui/envelope_icon.png" id="4_envelope_icon"]
 
 [sub_resource type="StyleBoxTexture" id="panel_dialogue"]
 content_margin_left = 16.0
@@ -32,20 +31,16 @@ region_rect = Rect2(58, 42, 204, 164)
 
 [sub_resource type="StyleBoxFlat" id="panel_pause"]
 bg_color = Color(0.11, 0.12, 0.14, 0.96)
-border_color = Color(0.72, 0.64, 0.48, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-corner_radius_left_top = 6
-corner_radius_right_top = 6
-corner_radius_left_bottom = 6
-corner_radius_right_bottom = 6
+border_color = Color(0.72, 0.64, 0.48, 1)
 
-[node name="HUD" type="CanvasLayer"]
+[node name="HUD" type="CanvasLayer" unique_id=49443203]
 script = ExtResource("1")
 
-[node name="EnvelopeIcon" type="TextureRect" parent="."]
+[node name="EnvelopeIcon" type="TextureRect" parent="." unique_id=1191197072]
 texture_filter = 1
 offset_left = 8.0
 offset_top = 5.0
@@ -55,7 +50,7 @@ texture = ExtResource("4_envelope_icon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="LetterCount" type="Label" parent="."]
+[node name="LetterCount" type="Label" parent="." unique_id=731132559]
 offset_left = 38.0
 offset_top = 8.0
 offset_right = 200.0
@@ -65,7 +60,7 @@ theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.9)
 theme_override_constants/outline_size = 4
 text = "信 0/0"
 
-[node name="Prompt" type="Label" parent="."]
+[node name="Prompt" type="Label" parent="." unique_id=117611537]
 visible = false
 offset_left = 20.0
 offset_top = 262.0
@@ -76,38 +71,14 @@ theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.9)
 theme_override_constants/outline_size = 4
 horizontal_alignment = 1
 
-[node name="Controls" type="Control" parent="."]
+[node name="Controls" type="Control" parent="." unique_id=914717983]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 640.0
 offset_bottom = 360.0
 mouse_filter = 2
 
-[node name="InteractButton" type="TextureRect" parent="Controls"]
-texture_filter = 1
-offset_left = 566.0
-offset_top = 288.0
-offset_right = 634.0
-offset_bottom = 356.0
-texture = ExtResource("8_button_interact")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="KeyHint" type="Label" parent="Controls/InteractButton"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 16.0
-offset_right = 68.0
-offset_bottom = 44.0
-theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.03, 0.95)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 18
-text = "E"
-horizontal_alignment = 1
-mouse_filter = 2
-
-[node name="MenuButton" type="Button" parent="."]
+[node name="MenuButton" type="Button" parent="." unique_id=1556226054]
 offset_left = 566.0
 offset_top = 4.0
 offset_right = 636.0
@@ -116,7 +87,7 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 12
 text = "菜单"
 
-[node name="DialogueBox" type="Panel" parent="."]
+[node name="DialogueBox" type="Panel" parent="." unique_id=1540488829]
 visible = false
 offset_left = 20.0
 offset_top = 252.0
@@ -124,16 +95,17 @@ offset_right = 620.0
 offset_bottom = 348.0
 theme_override_styles/panel = SubResource("panel_dialogue")
 
-[node name="DialogueLabel" type="Label" parent="DialogueBox"]
+[node name="DialogueLabel" type="Label" parent="DialogueBox" unique_id=1094655133]
+layout_mode = 0
 offset_left = 18.0
 offset_top = 12.0
 offset_right = 582.0
 offset_bottom = 68.0
 theme_override_colors/font_color = Color(0.18, 0.11, 0.06, 1)
 autowrap_mode = 2
-vertical_alignment = 0
 
-[node name="ContinueHint" type="Label" parent="DialogueBox"]
+[node name="ContinueHint" type="Label" parent="DialogueBox" unique_id=1867697464]
+layout_mode = 0
 offset_left = 18.0
 offset_top = 72.0
 offset_right = 582.0
@@ -141,7 +113,7 @@ offset_bottom = 88.0
 theme_override_colors/font_color = Color(0.36, 0.24, 0.14, 1)
 horizontal_alignment = 2
 
-[node name="LetterBox" type="Panel" parent="."]
+[node name="LetterBox" type="Panel" parent="." unique_id=1671768135]
 visible = false
 offset_left = 80.0
 offset_top = 50.0
@@ -149,7 +121,8 @@ offset_right = 560.0
 offset_bottom = 310.0
 theme_override_styles/panel = SubResource("panel_letter")
 
-[node name="LetterTitle" type="Label" parent="LetterBox"]
+[node name="LetterTitle" type="Label" parent="LetterBox" unique_id=933028795]
+layout_mode = 0
 offset_left = 28.0
 offset_top = 20.0
 offset_right = 452.0
@@ -157,16 +130,17 @@ offset_bottom = 44.0
 theme_override_colors/font_color = Color(0.18, 0.11, 0.06, 1)
 autowrap_mode = 2
 
-[node name="Body" type="Label" parent="LetterBox"]
+[node name="Body" type="Label" parent="LetterBox" unique_id=949382267]
+layout_mode = 0
 offset_left = 28.0
 offset_top = 50.0
 offset_right = 452.0
 offset_bottom = 226.0
 theme_override_colors/font_color = Color(0.18, 0.11, 0.06, 1)
 autowrap_mode = 2
-vertical_alignment = 0
 
-[node name="ContinueHint" type="Label" parent="LetterBox"]
+[node name="ContinueHint" type="Label" parent="LetterBox" unique_id=691197731]
+layout_mode = 0
 offset_left = 28.0
 offset_top = 236.0
 offset_right = 452.0
@@ -174,7 +148,7 @@ offset_bottom = 252.0
 theme_override_colors/font_color = Color(0.36, 0.24, 0.14, 1)
 horizontal_alignment = 2
 
-[node name="ResultBox" type="Panel" parent="."]
+[node name="ResultBox" type="Panel" parent="." unique_id=1360865906]
 visible = false
 offset_left = 160.0
 offset_top = 100.0
@@ -182,7 +156,8 @@ offset_right = 480.0
 offset_bottom = 260.0
 theme_override_styles/panel = SubResource("panel_dialogue")
 
-[node name="RatingTitle" type="Label" parent="ResultBox"]
+[node name="RatingTitle" type="Label" parent="ResultBox" unique_id=1971340293]
+layout_mode = 0
 offset_left = 18.0
 offset_top = 26.0
 offset_right = 302.0
@@ -190,7 +165,8 @@ offset_bottom = 54.0
 theme_override_colors/font_color = Color(0.18, 0.11, 0.06, 1)
 horizontal_alignment = 1
 
-[node name="RatingDetail" type="Label" parent="ResultBox"]
+[node name="RatingDetail" type="Label" parent="ResultBox" unique_id=1521900539]
+layout_mode = 0
 offset_left = 18.0
 offset_top = 74.0
 offset_right = 302.0
@@ -198,7 +174,8 @@ offset_bottom = 98.0
 theme_override_colors/font_color = Color(0.18, 0.11, 0.06, 1)
 horizontal_alignment = 1
 
-[node name="ResultHint" type="Label" parent="ResultBox"]
+[node name="ResultHint" type="Label" parent="ResultBox" unique_id=1864719510]
+layout_mode = 0
 offset_left = 18.0
 offset_top = 122.0
 offset_right = 302.0
@@ -206,27 +183,29 @@ offset_bottom = 146.0
 theme_override_colors/font_color = Color(0.36, 0.24, 0.14, 1)
 horizontal_alignment = 1
 
-[node name="PauseMenu" type="Control" parent="."]
+[node name="PauseMenu" type="Control" parent="." unique_id=1768816418]
 visible = false
 layout_mode = 3
 anchors_preset = 0
 offset_right = 640.0
 offset_bottom = 360.0
 
-[node name="Dim" type="ColorRect" parent="PauseMenu"]
+[node name="Dim" type="ColorRect" parent="PauseMenu" unique_id=517935912]
+layout_mode = 0
 offset_right = 640.0
 offset_bottom = 360.0
-mouse_filter = 0
 color = Color(0.02, 0.02, 0.03, 0.62)
 
-[node name="MenuPanel" type="Panel" parent="PauseMenu"]
+[node name="MenuPanel" type="Panel" parent="PauseMenu" unique_id=1670486025]
+layout_mode = 0
 offset_left = 170.0
 offset_top = 62.0
 offset_right = 470.0
 offset_bottom = 304.0
 theme_override_styles/panel = SubResource("panel_pause")
 
-[node name="Title" type="Label" parent="PauseMenu/MenuPanel"]
+[node name="Title" type="Label" parent="PauseMenu/MenuPanel" unique_id=1269653228]
+layout_mode = 0
 offset_left = 16.0
 offset_top = 12.0
 offset_right = 284.0
@@ -236,28 +215,32 @@ theme_override_font_sizes/font_size = 18
 text = "暂停 · 设置"
 horizontal_alignment = 1
 
-[node name="ResumeBtn" type="Button" parent="PauseMenu/MenuPanel"]
+[node name="ResumeBtn" type="Button" parent="PauseMenu/MenuPanel" unique_id=98573775]
+layout_mode = 0
 offset_left = 30.0
 offset_top = 44.0
 offset_right = 270.0
 offset_bottom = 76.0
 text = "继续游戏"
 
-[node name="PrevBtn" type="Button" parent="PauseMenu/MenuPanel"]
+[node name="PrevBtn" type="Button" parent="PauseMenu/MenuPanel" unique_id=1906480665]
+layout_mode = 0
 offset_left = 30.0
 offset_top = 80.0
 offset_right = 270.0
 offset_bottom = 112.0
 text = "回到上一关"
 
-[node name="SkipBtn" type="Button" parent="PauseMenu/MenuPanel"]
+[node name="SkipBtn" type="Button" parent="PauseMenu/MenuPanel" unique_id=1406696689]
+layout_mode = 0
 offset_left = 30.0
 offset_top = 116.0
 offset_right = 270.0
 offset_bottom = 148.0
 text = "跳过当前关卡"
 
-[node name="MainMenuBtn" type="Button" parent="PauseMenu/MenuPanel"]
+[node name="MainMenuBtn" type="Button" parent="PauseMenu/MenuPanel" unique_id=1090199750]
+layout_mode = 0
 offset_left = 30.0
 offset_top = 152.0
 offset_right = 270.0
@@ -265,6 +248,7 @@ offset_bottom = 184.0
 text = "返回主菜单"
 
 [node name="DevBtn" type="Button" parent="PauseMenu/MenuPanel"]
+layout_mode = 0
 offset_left = 30.0
 offset_top = 188.0
 offset_right = 270.0

@@ -18,7 +18,6 @@ var _drawer_letter_queue: Array[String] = []
 
 func _ready() -> void:
 	add_to_group("level_controller")
-	_hide_interact_button()
 	hud.set_letter_count(GameState.letters_taken.size(), 3)
 	for node in get_tree().get_nodes_in_group("interactables"):
 		if not is_ancestor_of(node):
@@ -32,13 +31,6 @@ func _ready() -> void:
 	player.prompt_changed.connect(hud.set_prompt)
 	hud.modal_changed.connect(_on_modal_changed)
 	hud.show_dialogue("prologue_intro")
-
-
-## 序章去掉屏幕右下角/左下角的「E」交互按钮（只隐藏本关，共享 HUD 不改结构）
-func _hide_interact_button() -> void:
-	var btn := hud.get_node_or_null("Controls/InteractButton") as CanvasItem
-	if btn != null:
-		btn.visible = false
 
 
 # ── 统一契约方法 ──────────────────────────────────────────────
