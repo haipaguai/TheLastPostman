@@ -21,6 +21,7 @@ GameState="*res://scripts/systems/game_state.gd"
 LevelManager="*res://scripts/systems/level_manager.gd"
 StoryDB="*res://scripts/systems/story_db.gd"
 DevPanel="*res://dev/dev_panel.gd"
+BgmManager="*res://scripts/systems/bgm_manager.gd"
 
 [display]
 
