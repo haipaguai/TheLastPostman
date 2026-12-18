@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://c7cyr7vifxdc1" path="res://assets/art/props/forest/forest_house.png" id="14_house"]
 
 [sub_resource type="RectangleShape2D" id="shape_npc"]
-size = Vector2(64, 80)
+size = Vector2(80, 96)
 
 [sub_resource type="RectangleShape2D" id="shape_stove"]
 size = Vector2(64, 72)
@@ -22,11 +22,12 @@ position = Vector2(320, 180)
 texture = ExtResource("5_bg")
 
 [node name="FarBank" type="Node2D" parent="." unique_id=24899624]
-position = Vector2(470, 300)
+position = Vector2(380, 300)
 
 [node name="HouseSprite" type="Sprite2D" parent="FarBank" unique_id=1946897791]
 texture_filter = 1
-position = Vector2(0, -64)
+position = Vector2(0, -96)
+scale = Vector2(1.5, 1.5)
 texture = ExtResource("14_house")
 
 [node name="NpcXiulan" type="Area2D" parent="FarBank" unique_id=558057727]
@@ -39,12 +40,13 @@ interact_type = "npc"
 
 [node name="Visual" type="Sprite2D" parent="FarBank/NpcXiulan" unique_id=82286647]
 texture_filter = 1
-position = Vector2(0, -24)
+position = Vector2(0, -36)
+scale = Vector2(1.5, 1.5)
 texture = ExtResource("10_npc")
 hframes = 2
 
 [node name="Shape" type="CollisionShape2D" parent="FarBank/NpcXiulan" unique_id=1483371998]
-position = Vector2(0, -25)
+position = Vector2(0, -38)
 shape = SubResource("shape_npc")
 
 [node name="Stove" type="Area2D" parent="FarBank" unique_id=873336825]

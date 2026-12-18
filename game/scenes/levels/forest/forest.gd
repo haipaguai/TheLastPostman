@@ -4,8 +4,8 @@ extends Node2D
 ## SegmentHolder；跨段走 LevelManager.transition_then 黑屏转场，回调里 free 旧段、实例化新段并重置边界/相机。
 ## 谜题重构期：旧谜题物件（木板/木箱/断桥/修理点/出口门等）已从两段场景移除；
 ##   · A 段向右走到 SEG_A_EXIT_X 即切到 B 段（不设条件）
-##   · B 段未完成谜题（GameState.forest_puzzle_done=false）时右侧是空气墙（max_x=SEG_B_AIRWALL_X）
-##   · B 段已完成谜题时右侧放行（max_x=SEG_B_MAX_X_DONE），走到 SEG_B_EXIT_X 向右进住宅
+##   · B 段未完成谜题（GameState.forest_puzzle_done=false）且未交信时右侧是空气墙（max_x=SEG_B_AIRWALL_X）
+##   · B 段已完成谜题或已把信交给秀兰（letter_1_delivered）时右侧放行（max_x=SEG_B_MAX_X_DONE），走到 SEG_B_EXIT_X 向右进住宅
 ## 松耦合对接（缺件时 push_warning 优雅跳过）：
 ##   Player：节点名 "Player"，信号 prompt_changed(text)，方法 set_input_enabled(bool) / refresh_prompt()。
 ##   HUD：节点名 "HUD"，方法 set_prompt(text) / show_dialogue(id) / show_result(rating, time, hits, total) /
@@ -135,13 +135,18 @@ func _load_segment(which: int) -> void:
 	_sync_from_state()
 
 
-## B 段右侧边界：未完成谜题 → 空气墙；已完成谜题 → 放宽到右边缘，可走到出口阈值进住宅
+## 右侧是否放行：完成谜题，或已完成秀兰交信（forest_delivered 流程走完即可继续向右进住宅）
+func _can_exit_right() -> bool:
+	return GameState.forest_puzzle_done or GameState.letter_1_delivered
+
+
+## B 段右侧边界：未解锁 → 空气墙；已解锁（完成谜题/已交信）→ 放宽到右边缘，可走到出口阈值进住宅
 func _apply_player_bounds() -> void:
 	if _player == null:
 		return
 	if _seg == SEG_A:
 		_player.max_x = 616.0
-	elif GameState.forest_puzzle_done:
+	elif _can_exit_right():
 		_player.max_x = SEG_B_MAX_X_DONE
 	else:
 		_player.max_x = SEG_B_AIRWALL_X
@@ -156,7 +161,7 @@ func _physics_process(_delta: float) -> void:
 	else:
 		if _player.position.x <= SEG_B_RETURN_X:
 			_request_segment_switch(SEG_A)
-		elif GameState.forest_puzzle_done and _player.position.x >= SEG_B_EXIT_X:
+		elif _can_exit_right() and _player.position.x >= SEG_B_EXIT_X:
 			_exit_to_house()
 
 
