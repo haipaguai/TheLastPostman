@@ -19,6 +19,8 @@ var bridge_crank: int = 0
 var bridge_repaired: bool = false
 var letter_1_delivered: bool = false
 var xiulan_talked: bool = false
+## 森林重构谜题的通关标记：false 时 B 段右侧为空气墙，true 时可向右走进住宅（旧谜题脚本已不接入场景，暂由调试面板/后续谜题写入）
+var forest_puzzle_done: bool = false
 
 # ── 住宅 AbandonedHouse ──
 var family_photo_found: bool = false
@@ -138,7 +140,7 @@ func trigger_hidden(key: String) -> bool:
 
 const BOOL_FIELDS: Array = [
 	"prologue_done", "has_lens", "office_sign_moved",
-	"sign_read", "has_wood", "bridge_repaired", "letter_1_delivered", "xiulan_talked",
+	"sign_read", "has_wood", "bridge_repaired", "letter_1_delivered", "xiulan_talked", "forest_puzzle_done",
 	"family_photo_found", "has_match", "candle_lit", "diary_found", "diary_dried",
 	"diary_complete", "correct_room_found", "chime_heard", "box_latch_open", "box_lid_open",
 	"house_passage_open", "letter_2_delivered",
@@ -204,6 +206,7 @@ func reset_level_fields(level_key: String) -> void:
 			bridge_repaired = false
 			letter_1_delivered = false
 			xiulan_talked = false
+			forest_puzzle_done = false
 			for c in ["forest_sign"]:
 				clues_found.erase(c)
 			for h in ["forest_notice", "forest_net", "forest_stove"]:
@@ -267,6 +270,7 @@ func apply_skip_state(level_key: String) -> void:
 			has_wood = true
 			bridge_crank = 3
 			bridge_repaired = true
+			forest_puzzle_done = true
 			letter_1_delivered = true
 		"abandoned_house":
 			letter_2_delivered = true

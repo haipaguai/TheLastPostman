@@ -1,7 +1,11 @@
 extends Node2D
-## 森林关控制器：入口 → 塌棚(推箱/看门牌/拆木板) → 断桥(修桥) → 对岸(秀兰/交信) → 评级 → 出口进住宅。
+## 森林关控制器：A 段（入口/告示牌）→ B 段（小屋/秀兰/灶台）→ 完成谜题后向右进住宅。
 ## 场景拆为两段独立分段（segments/forest_seg_a.tscn、forest_seg_b.tscn），控制器一次只实例化一段挂到
 ## SegmentHolder；跨段走 LevelManager.transition_then 黑屏转场，回调里 free 旧段、实例化新段并重置边界/相机。
+## 谜题重构期：旧谜题物件（木板/木箱/断桥/修理点/出口门等）已从两段场景移除；
+##   · A 段向右走到 SEG_A_EXIT_X 即切到 B 段（不设条件）
+##   · B 段未完成谜题（GameState.forest_puzzle_done=false）时右侧是空气墙（max_x=SEG_B_AIRWALL_X）
+##   · B 段已完成谜题时右侧放行（max_x=SEG_B_MAX_X_DONE），走到 SEG_B_EXIT_X 向右进住宅
 ## 松耦合对接（缺件时 push_warning 优雅跳过）：
 ##   Player：节点名 "Player"，信号 prompt_changed(text)，方法 set_input_enabled(bool) / refresh_prompt()。
 ##   HUD：节点名 "HUD"，方法 set_prompt(text) / show_dialogue(id) / show_result(rating, time, hits, total) /
@@ -18,13 +22,14 @@ const SEG_A_PATH: String = "res://scenes/levels/forest/segments/forest_seg_a.tsc
 const SEG_B_PATH: String = "res://scenes/levels/forest/segments/forest_seg_b.tscn"
 const SEG_A: int = 0
 const SEG_B: int = 1
-## A 段右边界触发阈值（修桥后可走到）；B 段左边界返回阈值
+## A 段右边界触发阈值（无条件下切到 B）
 const SEG_A_EXIT_X: float = 612.0
+## B 段左边界返回阈值
 const SEG_B_RETURN_X: float = 30.0
-
-const _TEX_BROKEN: Texture2D = preload("res://assets/art/props/forest/bridge_broken.png")
-const _TEX_PLANKED: Texture2D = preload("res://assets/art/props/forest/bridge_planked.png")
-const _TEX_REPAIRED: Texture2D = preload("res://assets/art/props/forest/bridge_repaired.png")
+## B 段右边界：未完成谜题时的空气墙位置 / 已完成谜题时的向右出口触发阈值
+const SEG_B_AIRWALL_X: float = 600.0
+const SEG_B_MAX_X_DONE: float = 640.0
+const SEG_B_EXIT_X: float = 612.0
 
 var _phase: int = FlowPhase.IDLE
 
@@ -32,9 +37,6 @@ var _player: Node = null
 var _hud: Node = null
 var _segment_root: Node = null
 var _seg: int = SEG_A
-var _sign_label: Label = null
-var _bridge_blocker: StaticBody2D = null
-var _bridge_sprite: Sprite2D = null
 var _npc: Node = null
 
 var _result_shown_at: int = 0
@@ -113,22 +115,15 @@ func _load_segment(which: int) -> void:
 	_seg = which
 
 	# 重解析本段内引用（旧段已 free，不能缓存）
-	_sign_label = seg.get_node_or_null("CollapsedShed/Sign") as Label
-	_bridge_blocker = seg.get_node_or_null("BrokenBridge/BridgeBlocker") as StaticBody2D
-	_bridge_sprite = seg.get_node_or_null("BrokenBridge/BridgeSprite") as Sprite2D
 	_npc = seg.get_node_or_null("FarBank/NpcXiulan")
 
-	# 门牌「渔港三号」：修桥前就可见，文本取 StoryDB
-	if _sign_label != null:
-		_sign_label.text = StoryDB.get_ui("forest_sign")
-
 	if _player != null:
-		# 落点：A 段入口；B 段桥右侧可走区域，避开 BridgeBlocker（世界 x 约 [22,78]）
+		# 落点：A 段入口；B 段左侧落脚点
 		var entry: Vector2 = Vector2(48, 300) if which == SEG_A else Vector2(110, 300)
 		_player.position = entry
-		# 世界宽度严格 640：角色半宽 16，左右各留 24；修桥前右行由 BridgeBlocker/塌棚阻挡件限制
+		# 世界宽度严格 640：角色半宽 16，左右各留 24
 		_player.min_x = 24.0
-		_player.max_x = 616.0
+		_apply_player_bounds()
 		var cam := _player.get_node_or_null("Camera2D")
 		if cam != null:
 			cam.limit_left = 0
@@ -140,15 +135,29 @@ func _load_segment(which: int) -> void:
 	_sync_from_state()
 
 
+## B 段右侧边界：未完成谜题 → 空气墙；已完成谜题 → 放宽到右边缘，可走到出口阈值进住宅
+func _apply_player_bounds() -> void:
+	if _player == null:
+		return
+	if _seg == SEG_A:
+		_player.max_x = 616.0
+	elif GameState.forest_puzzle_done:
+		_player.max_x = SEG_B_MAX_X_DONE
+	else:
+		_player.max_x = SEG_B_AIRWALL_X
+
+
 func _physics_process(_delta: float) -> void:
 	if LevelManager.transitioning or _player == null:
 		return
 	if _seg == SEG_A:
-		if GameState.bridge_repaired and _player.position.x >= SEG_A_EXIT_X:
+		if _player.position.x >= SEG_A_EXIT_X:
 			_request_segment_switch(SEG_B)
 	else:
 		if _player.position.x <= SEG_B_RETURN_X:
 			_request_segment_switch(SEG_A)
+		elif GameState.forest_puzzle_done and _player.position.x >= SEG_B_EXIT_X:
+			_exit_to_house()
 
 
 func _request_segment_switch(target: int) -> void:
@@ -160,6 +169,13 @@ func _request_segment_switch(target: int) -> void:
 
 func _apply_segment(target: int) -> void:
 	_load_segment(target)
+
+
+## B 段完成谜题后向右走通：黑屏转场进入住宅关
+func _exit_to_house() -> void:
+	if LevelManager.transitioning:
+		return
+	LevelManager.transit_to_level("abandoned_house")
 
 
 # ── 统一契约方法 ──────────────────────────────────────────────
@@ -260,7 +276,7 @@ func _show_rating() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# 结算面板不阻塞进程：按交互键关闭面板，继续走到出口进入住宅
+	# 结算面板不阻塞进程：按交互键关闭面板，继续向右走进入住宅
 	if _hud == null:
 		return
 	if not _hud.has_method("is_result_open") or not bool(_hud.call("is_result_open")):
@@ -277,37 +293,12 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-# ── 状态同步（桥视觉 + 提示刷新）──────────────────────────────
+# ── 状态同步（右侧空气墙/出口边界 + 提示刷新）──────────────────
 
 func _sync_from_state() -> void:
-	if GameState.bridge_repaired:
-		_apply_bridge_repaired()
-	elif GameState.bridge_crank >= 1:
-		_apply_bridge_planked()
-	else:
-		_apply_bridge_broken()
+	_apply_player_bounds()
 	if _player != null and _player.has_method("refresh_prompt"):
 		_player.call("refresh_prompt")
-
-
-func _apply_bridge_repaired() -> void:
-	if _bridge_blocker != null:
-		for child in _bridge_blocker.get_children():
-			if child is CollisionShape2D:
-				(child as CollisionShape2D).set_deferred("disabled", true)
-	if _bridge_sprite != null:
-		_bridge_sprite.texture = _TEX_REPAIRED
-
-
-func _apply_bridge_planked() -> void:
-	# 板卡上但还翘着
-	if _bridge_sprite != null:
-		_bridge_sprite.texture = _TEX_PLANKED
-
-
-func _apply_bridge_broken() -> void:
-	if _bridge_sprite != null:
-		_bridge_sprite.texture = _TEX_BROKEN
 
 
 # ── 提示刷新 ──────────────────────────────────────────────────
