@@ -1,10 +1,9 @@
-[gd_scene load_steps=10 format=3 uid="uid://b8hud1ab2c3d4"]
+[gd_scene load_steps=9 format=3 uid="uid://b8hud1ab2c3d4"]
 
 [ext_resource type="Script" uid="uid://dumbr5mdg1occ" path="res://ui/hud.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/dialogue_panel.png" id="2_dialogue_panel"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/letter_paper.png" id="3_letter_paper"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/envelope_icon.png" id="4_envelope_icon"]
-[ext_resource type="Texture2D" path="res://assets/art/ui/interact_hint.png" id="5_interact_hint"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/button_interact.png" id="8_button_interact"]
 
 [sub_resource type="StyleBoxTexture" id="panel_dialogue"]
@@ -65,16 +64,6 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 0.9)
 theme_override_constants/outline_size = 4
 text = "信 0/0"
-
-[node name="PromptIcon" type="TextureRect" parent="."]
-texture_filter = 1
-offset_left = 10.0
-offset_top = 296.0
-offset_right = 30.0
-offset_bottom = 316.0
-texture = ExtResource("5_interact_hint")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Prompt" type="Label" parent="."]
 visible = false
