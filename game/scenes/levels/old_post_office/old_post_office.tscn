@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3 uid="uid://b0office01pst00"]
+[gd_scene load_steps=26 format=3 uid="uid://b0office01pst00"]
 
 [ext_resource type="Script" path="res://scenes/levels/old_post_office/old_post_office.gd" id="1_office"]
 [ext_resource type="Script" path="res://components/item.gd" id="2_item"]
@@ -10,12 +10,8 @@
 [ext_resource type="Script" path="res://scenes/levels/old_post_office/item_rule_sign_office.gd" id="8_sign"]
 [ext_resource type="Script" path="res://scenes/levels/old_post_office/item_word_plate_office.gd" id="9_plate"]
 [ext_resource type="Texture2D" path="res://assets/art/props/old_post_office/counter.png" id="tex_counter"]
-[ext_resource type="Texture2D" path="res://assets/art/props/old_post_office/letter_01_envelope.png" id="tex_envelope"]
 [ext_resource type="Texture2D" path="res://assets/art/props/old_post_office/counter_drawer.png" id="tex_drawer"]
 [ext_resource type="Texture2D" path="res://assets/art/props/old_post_office/magnifying_glass.png" id="tex_lens"]
-[ext_resource type="Texture2D" path="res://assets/art/props/old_post_office/desk_note.png" id="tex_note"]
-[ext_resource type="Texture2D" path="res://assets/art/props/old_post_office/old_photo.png" id="tex_photo"]
-[ext_resource type="Texture2D" path="res://assets/art/props/old_post_office/duty_roster.png" id="tex_roster"]
 [ext_resource type="Texture2D" path="res://assets/art/props/old_post_office/route_map_lens.png" id="tex_lens_overlay"]
 [ext_resource type="Texture2D" path="res://assets/art/props/old_post_office/rule_sign.png" id="tex_rule_sign"]
 [ext_resource type="Texture2D" path="res://assets/art/props/old_post_office/word_plate.png" id="tex_word_plate"]
@@ -24,26 +20,17 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/lens_frame.png" id="tex_lens_frame"]
 [ext_resource type="Texture2D" path="res://assets/art/bg/old_post_office_bg.png" id="tex_bg_office"]
 
-[sub_resource type="RectangleShape2D" id="shape_letter01"]
-size = Vector2(32, 32)
-
-[sub_resource type="RectangleShape2D" id="shape_letter02"]
-size = Vector2(32, 32)
-
-[sub_resource type="RectangleShape2D" id="shape_letter03"]
-size = Vector2(32, 32)
-
 [sub_resource type="RectangleShape2D" id="shape_route_map"]
 size = Vector2(64, 48)
 
 [sub_resource type="RectangleShape2D" id="shape_door_front"]
-size = Vector2(32, 64)
+size = Vector2(64, 128)
 
 [sub_resource type="RectangleShape2D" id="shape_door_back"]
-size = Vector2(32, 64)
+size = Vector2(64, 128)
 
 [sub_resource type="RectangleShape2D" id="shape_drawer"]
-size = Vector2(32, 24)
+size = Vector2(64, 48)
 
 [sub_resource type="RectangleShape2D" id="shape_sign"]
 size = Vector2(48, 24)
@@ -64,87 +51,10 @@ texture = ExtResource("tex_bg_office")
 
 [node name="Table" type="Sprite2D" parent="Background"]
 texture_filter = 1
-position = Vector2(320, 270)
+position = Vector2(320, 261)
 texture = ExtResource("tex_counter")
 
-[node name="WallDecor" type="Node2D" parent="."]
-
-[node name="DeskNote" type="Sprite2D" parent="WallDecor"]
-texture_filter = 1
-position = Vector2(120, 120)
-texture = ExtResource("tex_note")
-
-[node name="OldPhoto" type="Sprite2D" parent="WallDecor"]
-texture_filter = 1
-position = Vector2(176, 112)
-texture = ExtResource("tex_photo")
-
-[node name="DutyRoster" type="Sprite2D" parent="WallDecor"]
-texture_filter = 1
-position = Vector2(560, 120)
-texture = ExtResource("tex_roster")
-
 [node name="Interactables" type="Node2D" parent="."]
-
-[node name="ItemLetter01Office" type="Area2D" parent="Interactables"]
-script = ExtResource("2_item")
-groups=["interactables"]
-collision_layer = 2
-collision_mask = 0
-monitorable = true
-position = Vector2(232, 236)
-object_id = "item_letter_01_office"
-interact_type = "item"
-prompt_id = "item_letter_01_office"
-letter_id = "letter_01"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/ItemLetter01Office"]
-position = Vector2(0, 0)
-shape = SubResource("shape_letter01")
-
-[node name="Visual" type="Sprite2D" parent="Interactables/ItemLetter01Office"]
-texture_filter = 1
-texture = ExtResource("tex_envelope")
-
-[node name="ItemLetter02Office" type="Area2D" parent="Interactables"]
-script = ExtResource("2_item")
-groups=["interactables"]
-collision_layer = 2
-collision_mask = 0
-monitorable = true
-position = Vector2(320, 236)
-object_id = "item_letter_02_office"
-interact_type = "item"
-prompt_id = "item_letter_02_office"
-letter_id = "letter_02"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/ItemLetter02Office"]
-position = Vector2(0, 0)
-shape = SubResource("shape_letter02")
-
-[node name="Visual" type="Sprite2D" parent="Interactables/ItemLetter02Office"]
-texture_filter = 1
-texture = ExtResource("tex_envelope")
-
-[node name="ItemLetter03Office" type="Area2D" parent="Interactables"]
-script = ExtResource("2_item")
-groups=["interactables"]
-collision_layer = 2
-collision_mask = 0
-monitorable = true
-position = Vector2(408, 236)
-object_id = "item_letter_03_office"
-interact_type = "item"
-prompt_id = "item_letter_03_office"
-letter_id = "letter_03"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/ItemLetter03Office"]
-position = Vector2(0, 0)
-shape = SubResource("shape_letter03")
-
-[node name="Visual" type="Sprite2D" parent="Interactables/ItemLetter03Office"]
-texture_filter = 1
-texture = ExtResource("tex_envelope")
 
 [node name="ContainerDeskDrawerOffice" type="Area2D" parent="Interactables"]
 script = ExtResource("6_drawer")
@@ -152,7 +62,7 @@ groups=["interactables"]
 collision_layer = 2
 collision_mask = 0
 monitorable = true
-position = Vector2(424, 272)
+position = Vector2(366, 270)
 object_id = "container_desk_drawer_office"
 interact_type = "container"
 
@@ -162,12 +72,14 @@ shape = SubResource("shape_drawer")
 
 [node name="Visual" type="Sprite2D" parent="Interactables/ContainerDeskDrawerOffice"]
 texture_filter = 1
+scale = Vector2(2, 2)
 texture = ExtResource("tex_drawer")
 
 [node name="LensHint" type="Sprite2D" parent="Interactables/ContainerDeskDrawerOffice"]
 texture_filter = 1
 visible = false
-position = Vector2(0, -10)
+position = Vector2(0, -20)
+scale = Vector2(2, 2)
 texture = ExtResource("tex_lens")
 
 [node name="ItemRouteMapOffice" type="Area2D" parent="Interactables"]
@@ -263,7 +175,7 @@ groups=["interactables"]
 collision_layer = 2
 collision_mask = 0
 monitorable = true
-position = Vector2(48, 256)
+position = Vector2(48, 224)
 object_id = "door_front_office"
 interact_type = "door"
 prompt_id = "door_front_office"
@@ -277,15 +189,16 @@ shape = SubResource("shape_door_front")
 
 [node name="Visual" type="Sprite2D" parent="Interactables/DoorFrontOffice"]
 texture_filter = 1
+scale = Vector2(2, 2)
 texture = ExtResource("tex_door_a")
 
 [node name="NailPlank" type="ColorRect" parent="Interactables/DoorFrontOffice"]
-offset_left = -14
-offset_top = -4
-offset_right = 14
-offset_bottom = 4
-color = Color(0.25, 0.17, 0.1, 1)
+offset_left = -28.0
+offset_top = -6.0
+offset_right = 28.0
+offset_bottom = 6.0
 rotation = -0.4
+color = Color(0.25, 0.17, 0.1, 1)
 mouse_filter = 2
 
 [node name="DoorBackOffice" type="Area2D" parent="Interactables"]
@@ -294,7 +207,7 @@ groups=["interactables"]
 collision_layer = 2
 collision_mask = 0
 monitorable = true
-position = Vector2(592, 256)
+position = Vector2(592, 224)
 object_id = "door_back_office"
 interact_type = "door"
 prompt_id = "door_back_office"
@@ -309,6 +222,7 @@ shape = SubResource("shape_door_back")
 
 [node name="Visual" type="Sprite2D" parent="Interactables/DoorBackOffice"]
 texture_filter = 1
+scale = Vector2(2, 2)
 texture = ExtResource("tex_door_c")
 
 [node name="LensFrameOverlay" type="Sprite2D" parent="."]
