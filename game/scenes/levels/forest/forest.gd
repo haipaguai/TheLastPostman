@@ -19,7 +19,7 @@ const SEG_B_PATH: String = "res://scenes/levels/forest/segments/forest_seg_b.tsc
 const SEG_A: int = 0
 const SEG_B: int = 1
 ## A 段右边界触发阈值（修桥后可走到）；B 段左边界返回阈值
-const SEG_A_EXIT_X: float = 770.0
+const SEG_A_EXIT_X: float = 612.0
 const SEG_B_RETURN_X: float = 30.0
 
 const _TEX_BROKEN: Texture2D = preload("res://assets/art/props/forest/bridge_broken.png")
@@ -126,16 +126,13 @@ func _load_segment(which: int) -> void:
 		# 落点：A 段入口；B 段桥右侧可走区域，避开 BridgeBlocker（世界 x 约 [22,78]）
 		var entry: Vector2 = Vector2(48, 300) if which == SEG_A else Vector2(110, 300)
 		_player.position = entry
-		if which == SEG_A:
-			_player.min_x = 24.0
-			_player.max_x = 720.0 if not GameState.bridge_repaired else 770.0
-		else:
-			_player.min_x = 24.0
-			_player.max_x = 760.0
+		# 世界宽度严格 640：角色半宽 16，左右各留 24；修桥前右行由 BridgeBlocker/塌棚阻挡件限制
+		_player.min_x = 24.0
+		_player.max_x = 616.0
 		var cam := _player.get_node_or_null("Camera2D")
 		if cam != null:
 			cam.limit_left = 0
-			cam.limit_right = 800
+			cam.limit_right = 640
 			cam.limit_top = 0
 			cam.limit_bottom = 360
 

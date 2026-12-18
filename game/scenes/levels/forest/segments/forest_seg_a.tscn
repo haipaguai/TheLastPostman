@@ -40,7 +40,7 @@ texture = ExtResource("6_bg")
 position = Vector2(48, 300)
 
 [node name="Notice" type="Area2D" parent="."]
-position = Vector2(128, 262)
+position = Vector2(170, 262)
 collision_layer = 2
 collision_mask = 0
 monitorable = true
@@ -56,7 +56,7 @@ texture = ExtResource("11_notice")
 shape = SubResource("shape_notice")
 
 [node name="CollapsedShed" type="Node2D" parent="."]
-position = Vector2(360, 300)
+position = Vector2(320, 300)
 
 [node name="ShedVisual" type="Sprite2D" parent="CollapsedShed"]
 texture_filter = 1
@@ -88,7 +88,7 @@ texture = ExtResource("9_plank")
 shape = SubResource("shape_plank")
 
 [node name="Crate" type="Area2D" parent="CollapsedShed"]
-position = Vector2(-128, -12)
+position = Vector2(80, -12)
 collision_layer = 2
 collision_mask = 0
 monitorable = true
@@ -121,7 +121,7 @@ position = Vector2(0, 90)
 shape = SubResource("shape_port_sign")
 
 [node name="FishingNet" type="Area2D" parent="CollapsedShed"]
-position = Vector2(66, -10)
+position = Vector2(136, -10)
 collision_layer = 2
 collision_mask = 0
 monitorable = true
@@ -138,5 +138,5 @@ shape = SubResource("shape_net")
 
 [node name="EdgeBridge" type="Sprite2D" parent="."]
 texture_filter = 1
-position = Vector2(760, 300)
+position = Vector2(600, 300)
 texture = ExtResource("13_edgebridge")
