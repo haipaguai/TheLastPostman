@@ -14,12 +14,14 @@ static func _entries() -> Dictionary:
 		"L1": [
 			{"script": "door_lamp_room_lighthouse.gd", "pos": Vector2(400, 268), "target": "L2", "target_pos": Vector2(90, 300), "hide_visual": true},
 		],
-		# L2：只保留背景右侧梯子的上行交互 → L3（左侧贴墙的占位下楼门已撤，谜题物件全撤）
+		# L2：只保留背景右侧木梯的交互（位置对齐背景梯子中段，hide_visual 不叠绳梯贴图）→ L3
 		"L2": [
-			{"script": "door_top_deck_lighthouse.gd", "pos": Vector2(610, 240)},
+			{"script": "door_top_deck_lighthouse.gd", "pos": Vector2(536, 244), "hide_visual": true},
 		],
-		# L3：纯背景，无物件（信箱等谜题物件已撤）
-		"L3": [],
+		# L3：信箱已放回 (320,240) 并放大到 2 倍
+		"L3": [
+			{"script": "container_top_mailbox_lighthouse.gd", "pos": Vector2(320, 240), "scale": 2.0},
+		],
 	}
 
 
@@ -41,4 +43,7 @@ func _build() -> void:
 			node.set("target_position", entry["target_pos"])
 		if entry.has("hide_visual"):
 			node.set("hide_visual", bool(entry["hide_visual"]))
+		if entry.has("scale"):
+			var sc: float = float(entry["scale"])
+			node.scale = Vector2(sc, sc)
 		add_child(node)

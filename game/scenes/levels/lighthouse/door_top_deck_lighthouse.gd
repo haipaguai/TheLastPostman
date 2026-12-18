@@ -11,6 +11,8 @@ const TEX_LADDER_LOWERED := "res://assets/art/props/lighthouse/ladder_lowered.pn
 @export var shape_offset: Vector2 = Vector2.ZERO
 @export var visual_size: Vector2 = Vector2(32, 64)
 @export var visual_color: Color = Color(0.5, 0.45, 0.35)
+## true 时只保留交互区、不生成梯子贴图（交互点对齐背景里已画好的木梯时用）
+@export var hide_visual: bool = false
 
 var _visual_color_locked: Color = Color(0.38, 0.35, 0.28)
 var _tex_raised: Texture2D = null
@@ -36,7 +38,7 @@ func _ready() -> void:
 		add_child(cs)
 	_tex_raised = load(TEX_LADDER_RAISED)
 	_tex_lowered = load(TEX_LADDER_LOWERED)
-	if not _has_visual():
+	if not hide_visual and not _has_visual():
 		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
