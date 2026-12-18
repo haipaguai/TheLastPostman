@@ -24,6 +24,7 @@ signal modal_changed(is_open: bool)
 @onready var pause_prev_btn: Button = $PauseMenu/MenuPanel/PrevBtn
 @onready var pause_skip_btn: Button = $PauseMenu/MenuPanel/SkipBtn
 @onready var pause_main_btn: Button = $PauseMenu/MenuPanel/MainMenuBtn
+@onready var pause_dev_btn: Button = $PauseMenu/MenuPanel/DevBtn
 
 var _dialogue_lines: Array = []
 var _dialogue_index: int = 0
@@ -44,11 +45,13 @@ func _ready() -> void:
 	pause_prev_btn.text = StoryDB.get_ui("menu_prev_level")
 	pause_skip_btn.text = StoryDB.get_ui("menu_skip_level")
 	pause_main_btn.text = StoryDB.get_ui("menu_main_menu")
+	pause_dev_btn.text = StoryDB.get_ui("menu_dev_mode")
 	menu_button.pressed.connect(open_pause)
 	pause_resume_btn.pressed.connect(_on_pause_resume)
 	pause_prev_btn.pressed.connect(_on_pause_prev)
 	pause_skip_btn.pressed.connect(_on_pause_skip)
 	pause_main_btn.pressed.connect(_on_pause_main_menu)
+	pause_dev_btn.pressed.connect(_on_pause_dev)
 	interact_button.gui_input.connect(_on_interact_button_gui_input)
 	pause_menu.visible = false
 	_pause_open = false
@@ -128,6 +131,8 @@ func dismiss_result() -> void:
 # ── 输入：Esc 暂停 / 键盘交互 / 鼠标点击场景物件 ──────────────────
 
 func _unhandled_input(event: InputEvent) -> void:
+	if DevPanel.is_open():
+		return
 	var esc: bool = event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE)
 	if esc:
 		if LevelManager.is_input_blocked():
@@ -246,6 +251,13 @@ func _on_pause_main_menu() -> void:
 		return
 	_force_close_pause()
 	LevelManager.transit_to_main_menu()
+
+
+func _on_pause_dev() -> void:
+	if LevelManager.is_input_blocked():
+		return
+	_force_close_pause()
+	DevPanel.open_panel()
 
 
 func _is_modal_open() -> bool:

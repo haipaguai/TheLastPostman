@@ -7,6 +7,7 @@ extends Control
 @onready var continue_btn: Button = $Menu/ContinueBtn
 @onready var start_btn: Button = $Menu/StartBtn
 @onready var settings_btn: Button = $Menu/SettingsBtn
+@onready var dev_btn: Button = $Menu/DevBtn
 @onready var settings_panel: Control = $SettingsPanel
 @onready var settings_title: Label = $SettingsPanel/Panel/Title
 @onready var level_info: Label = $SettingsPanel/Panel/LevelInfo
@@ -23,6 +24,7 @@ func _ready() -> void:
 	start_btn.text = StoryDB.get_ui("menu_start")
 	continue_btn.text = StoryDB.get_ui("menu_continue")
 	settings_btn.text = StoryDB.get_ui("menu_settings")
+	dev_btn.text = StoryDB.get_ui("menu_dev_mode")
 	settings_title.text = StoryDB.get_ui("settings_title")
 	prev_btn.text = StoryDB.get_ui("menu_prev_level")
 	skip_btn.text = StoryDB.get_ui("menu_skip_level")
@@ -30,6 +32,7 @@ func _ready() -> void:
 	start_btn.pressed.connect(_on_start)
 	continue_btn.pressed.connect(_on_continue)
 	settings_btn.pressed.connect(_open_settings)
+	dev_btn.pressed.connect(_on_dev)
 	prev_btn.pressed.connect(_on_prev)
 	skip_btn.pressed.connect(_on_skip)
 	back_btn.pressed.connect(_close_settings)
@@ -38,9 +41,17 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if DevPanel.is_open():
+		return
 	if event.is_action_pressed("ui_cancel") and settings_panel.visible:
 		_close_settings()
 		get_viewport().set_input_as_handled()
+
+
+func _on_dev() -> void:
+	if LevelManager.is_input_blocked():
+		return
+	DevPanel.open_panel()
 
 
 func _on_start() -> void:

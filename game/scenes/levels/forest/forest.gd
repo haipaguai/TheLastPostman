@@ -186,6 +186,11 @@ func get_current_room() -> String:
 	return "forest"
 
 
+## 开发者调试入口：直接切到指定分段（1=A，2=B），复用正常 _load_segment 初始化
+func debug_enter_segment(which: int) -> void:
+	_load_segment(SEG_A if which <= 1 else SEG_B)
+
+
 # ── 交互 / 对话 / 交付时序 ─────────────────────────────────────
 
 func _on_interacted(_object_id: String) -> void:

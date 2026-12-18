@@ -21,6 +21,8 @@ var current_level_key: String = ""
 var transitioning: bool = false
 
 var _saving_enabled: bool = false
+## 开发者调试：为 true 时抑制一切自动存档写入（不影响 save_progress() 手动调用），默认 false 不干扰正常游玩
+var save_suppressed: bool = false
 var _trans_layer: CanvasLayer = null
 var _trans_rect: ColorRect = null
 var _trans_label: Label = null
@@ -141,7 +143,8 @@ func goto(level_key: String, reset_timer: bool = true) -> void:
 	set_process(true)
 	get_tree().change_scene_to_file(LEVELS[level_key])
 	_saving_enabled = true
-	save_progress()
+	if not save_suppressed:
+		save_progress()
 
 
 ## 返回主菜单（直接切，不带转场；需要转场用 transit_to_main_menu）
@@ -169,6 +172,8 @@ func transit_to_main_menu(hold: float = 0.55, fade_in: float = 0.3, fade_out: fl
 # ── 存档 ──────────────────────────────────────────────────────
 
 func _on_state_changed() -> void:
+	if save_suppressed:
+		return
 	if _saving_enabled and not transitioning and LEVELS.has(current_level_key):
 		save_progress()
 
@@ -292,7 +297,8 @@ func skip_current_level(level_key: String = "") -> bool:
 	if idx + 1 >= LEVEL_ORDER.size():
 		# 灯塔：直接标记全篇完成并存档，回主菜单
 		current_level_key = "lighthouse"
-		save_progress()
+		if not save_suppressed:
+			save_progress()
 		_saving_enabled = false
 		await transit_to_main_menu()
 		return true
@@ -332,3 +338,11 @@ func compute_rating(hidden_keys: Array, hidden_total: int, t_a: float, t_b: floa
 
 func set_timer_paused(p: bool) -> void:
 	timer_paused = p
+
+
+func set_save_suppressed(v: bool) -> void:
+	save_suppressed = v
+
+
+func is_save_suppressed() -> bool:
+	return save_suppressed

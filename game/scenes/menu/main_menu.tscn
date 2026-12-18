@@ -83,6 +83,11 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 32)
 text = "设置"
 
+[node name="DevBtn" type="Button" parent="Menu"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 32)
+text = "开发者模式"
+
 [node name="SettingsPanel" type="Control" parent="."]
 visible = false
 layout_mode = 1

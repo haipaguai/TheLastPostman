@@ -238,28 +238,35 @@ horizontal_alignment = 1
 
 [node name="ResumeBtn" type="Button" parent="PauseMenu/MenuPanel"]
 offset_left = 30.0
-offset_top = 52.0
+offset_top = 44.0
 offset_right = 270.0
-offset_bottom = 88.0
+offset_bottom = 76.0
 text = "继续游戏"
 
 [node name="PrevBtn" type="Button" parent="PauseMenu/MenuPanel"]
 offset_left = 30.0
-offset_top = 96.0
+offset_top = 80.0
 offset_right = 270.0
-offset_bottom = 132.0
+offset_bottom = 112.0
 text = "回到上一关"
 
 [node name="SkipBtn" type="Button" parent="PauseMenu/MenuPanel"]
 offset_left = 30.0
-offset_top = 140.0
+offset_top = 116.0
 offset_right = 270.0
-offset_bottom = 176.0
+offset_bottom = 148.0
 text = "跳过当前关卡"
 
 [node name="MainMenuBtn" type="Button" parent="PauseMenu/MenuPanel"]
 offset_left = 30.0
-offset_top = 184.0
+offset_top = 152.0
+offset_right = 270.0
+offset_bottom = 184.0
+text = "返回主菜单"
+
+[node name="DevBtn" type="Button" parent="PauseMenu/MenuPanel"]
+offset_left = 30.0
+offset_top = 188.0
 offset_right = 270.0
 offset_bottom = 220.0
-text = "返回主菜单"
+text = "开发者模式"
