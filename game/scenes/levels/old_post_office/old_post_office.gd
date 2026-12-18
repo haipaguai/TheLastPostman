@@ -9,8 +9,11 @@ const DRAWER_LETTER_SEQUENCE: Array[String] = ["letter_01", "letter_02", "letter
 
 @onready var hud: CanvasLayer = $HUD
 @onready var player: CharacterBody2D = $Player
+@onready var photo_viewer: CanvasLayer = $PhotoViewer
 
 var _transitioning: bool = false
+## 公示板全家福放大展示是否打开
+var _photo_open: bool = false
 ## 抽屉取信展示流程：""（空闲）/ "intro"（抽屉对白）/ "letters"（依次展示三封信）/ "outro"（收尾独白）
 var _drawer_stage: String = ""
 var _drawer_letter_queue: Array[String] = []
@@ -55,6 +58,9 @@ func get_current_room() -> String:
 # ── 交互 / 对话回调 ───────────────────────────────────────────
 
 func _on_dialogue_requested(dialogue_id: String) -> void:
+	if dialogue_id == "photo:family_photo":
+		_open_photo_view()
+		return
 	if dialogue_id == "office_drawer_open":
 		_begin_drawer_sequence()
 		return
@@ -62,6 +68,41 @@ func _on_dialogue_requested(dialogue_id: String) -> void:
 		hud.show_letter(dialogue_id.substr(7))
 	else:
 		hud.show_dialogue(dialogue_id)
+
+
+# ── 公示板全家福：放大展示，交互键 / Esc / 点击 / 触屏关闭 ──────────
+
+func _input(event: InputEvent) -> void:
+	if not _photo_open:
+		return
+	var close_requested: bool = false
+	if event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel"):
+		close_requested = true
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		close_requested = true
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		close_requested = true
+	if event is InputEventScreenTouch and event.pressed:
+		close_requested = true
+	if close_requested:
+		get_viewport().set_input_as_handled()
+		_close_photo_view()
+
+
+func _open_photo_view() -> void:
+	if _photo_open:
+		return
+	_photo_open = true
+	photo_viewer.visible = true
+	set_modal_open(true)
+
+
+func _close_photo_view() -> void:
+	if not _photo_open:
+		return
+	_photo_open = false
+	photo_viewer.visible = false
+	set_modal_open(false)
 
 
 func _on_interacted(_object_id: String) -> void:
