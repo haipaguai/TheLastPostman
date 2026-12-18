@@ -1,25 +1,12 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene format=3 uid="uid://cv5tni0vdhu7a"]
 
-[ext_resource type="Script" path="res://scenes/levels/forest/bridge_repair_forest.gd" id="1_bridge"]
-[ext_resource type="Script" path="res://scenes/levels/forest/npc_xiulan_forest.gd" id="2_npc"]
-[ext_resource type="Script" path="res://scenes/levels/forest/container_stove_forest.gd" id="3_stove"]
-[ext_resource type="Script" path="res://scenes/levels/forest/door_forest_exit.gd" id="4_exit"]
-[ext_resource type="Texture2D" path="res://assets/art/bg/forest_seg_b_bg.png" id="5_bg"]
-[ext_resource type="Texture2D" path="res://assets/art/props/forest/bridge_broken.png" id="6_bridge_broken"]
-[ext_resource type="Texture2D" path="res://assets/art/props/forest/bridge_planked.png" id="7_bridge_planked"]
-[ext_resource type="Texture2D" path="res://assets/art/props/forest/bridge_repaired.png" id="8_bridge_repaired"]
-[ext_resource type="Texture2D" path="res://assets/art/props/forest/bridge_crank.png" id="9_crank"]
-[ext_resource type="Texture2D" path="res://assets/art/characters/npc/old_lady.png" id="10_npc"]
-[ext_resource type="Texture2D" path="res://assets/art/props/forest/stove.png" id="11_stove"]
-[ext_resource type="Texture2D" path="res://assets/art/props/forest/bowl.png" id="12_bowl"]
-[ext_resource type="Texture2D" path="res://assets/art/props/abandoned_house/door_room_a.png" id="13_door"]
-[ext_resource type="Texture2D" path="res://assets/art/props/forest/forest_house.png" id="14_house"]
-
-[sub_resource type="RectangleShape2D" id="shape_blocker"]
-size = Vector2(56, 240)
-
-[sub_resource type="RectangleShape2D" id="shape_bridge_point"]
-size = Vector2(96, 80)
+[ext_resource type="Script" uid="uid://8jwk3yqfqilk" path="res://scenes/levels/forest/npc_xiulan_forest.gd" id="2_npc"]
+[ext_resource type="Script" uid="uid://by3tfd08gqom0" path="res://scenes/levels/forest/container_stove_forest.gd" id="3_stove"]
+[ext_resource type="Texture2D" uid="uid://i7ojehny3pm0" path="res://assets/art/bg/forest_seg_b_bg.png" id="5_bg"]
+[ext_resource type="Texture2D" uid="uid://b4jj6r4oim81s" path="res://assets/art/characters/npc/old_lady.png" id="10_npc"]
+[ext_resource type="Texture2D" uid="uid://dni52meshovof" path="res://assets/art/props/forest/stove.png" id="11_stove"]
+[ext_resource type="Texture2D" uid="uid://damsg5p846j8d" path="res://assets/art/props/forest/bowl.png" id="12_bowl"]
+[ext_resource type="Texture2D" uid="uid://c7cyr7vifxdc1" path="res://assets/art/props/forest/forest_house.png" id="14_house"]
 
 [sub_resource type="RectangleShape2D" id="shape_npc"]
 size = Vector2(64, 80)
@@ -27,56 +14,22 @@ size = Vector2(64, 80)
 [sub_resource type="RectangleShape2D" id="shape_stove"]
 size = Vector2(64, 72)
 
-[sub_resource type="RectangleShape2D" id="shape_exit"]
-size = Vector2(64, 96)
+[node name="SegB" type="Node2D" unique_id=56024785]
 
-[node name="SegB" type="Node2D"]
-
-[node name="Background" type="Sprite2D" parent="."]
+[node name="Background" type="Sprite2D" parent="." unique_id=313770665]
 texture_filter = 1
 position = Vector2(320, 180)
 texture = ExtResource("5_bg")
 
-[node name="BrokenBridge" type="Node2D" parent="."]
-position = Vector2(50, 300)
-
-[node name="BridgeSprite" type="Sprite2D" parent="BrokenBridge"]
-texture_filter = 1
-texture = ExtResource("6_bridge_broken")
-
-[node name="BridgeBlocker" type="StaticBody2D" parent="BrokenBridge"]
-position = Vector2(0, -60)
-collision_layer = 1
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape2D" parent="BrokenBridge/BridgeBlocker"]
-shape = SubResource("shape_blocker")
-
-[node name="BridgeRepairPoint" type="Area2D" parent="BrokenBridge"]
-position = Vector2(0, -8)
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("1_bridge")
-object_id = "device_bridge_repair_forest"
-interact_type = "device"
-
-[node name="CrankVisual" type="Sprite2D" parent="BrokenBridge/BridgeRepairPoint"]
-texture_filter = 1
-position = Vector2(-68, -4)
-texture = ExtResource("9_crank")
-
-[node name="Shape" type="CollisionShape2D" parent="BrokenBridge/BridgeRepairPoint"]
-shape = SubResource("shape_bridge_point")
-
-[node name="FarBank" type="Node2D" parent="."]
+[node name="FarBank" type="Node2D" parent="." unique_id=24899624]
 position = Vector2(470, 300)
 
-[node name="HouseSprite" type="Sprite2D" parent="FarBank"]
+[node name="HouseSprite" type="Sprite2D" parent="FarBank" unique_id=1946897791]
 texture_filter = 1
 position = Vector2(0, -64)
 texture = ExtResource("14_house")
 
-[node name="NpcXiulan" type="Area2D" parent="FarBank"]
+[node name="NpcXiulan" type="Area2D" parent="FarBank" unique_id=558057727]
 position = Vector2(-90, 0)
 collision_layer = 2
 collision_mask = 0
@@ -84,55 +37,38 @@ script = ExtResource("2_npc")
 object_id = "npc_xiulan_forest"
 interact_type = "npc"
 
-[node name="Visual" type="Sprite2D" parent="FarBank/NpcXiulan"]
+[node name="Visual" type="Sprite2D" parent="FarBank/NpcXiulan" unique_id=82286647]
 texture_filter = 1
 position = Vector2(0, -24)
 texture = ExtResource("10_npc")
 hframes = 2
-vframes = 1
-frame = 0
 
-[node name="Shape" type="CollisionShape2D" parent="FarBank/NpcXiulan"]
+[node name="Shape" type="CollisionShape2D" parent="FarBank/NpcXiulan" unique_id=1483371998]
+position = Vector2(0, -25)
 shape = SubResource("shape_npc")
 
-[node name="Stove" type="Area2D" parent="FarBank"]
+[node name="Stove" type="Area2D" parent="FarBank" unique_id=873336825]
 position = Vector2(82, 0)
+scale = Vector2(2, 2)
 collision_layer = 2
 collision_mask = 0
-monitorable = true
 script = ExtResource("3_stove")
 object_id = "container_stove_forest"
 interact_type = "container"
 
-[node name="Visual" type="Sprite2D" parent="FarBank/Stove"]
+[node name="Visual" type="Sprite2D" parent="FarBank/Stove" unique_id=1697548784]
 texture_filter = 1
 texture = ExtResource("11_stove")
 
-[node name="Bowl1" type="Sprite2D" parent="FarBank/Stove"]
+[node name="Bowl1" type="Sprite2D" parent="FarBank/Stove" unique_id=96189333]
 texture_filter = 1
 position = Vector2(0, -16)
 texture = ExtResource("12_bowl")
 
-[node name="Bowl2" type="Sprite2D" parent="FarBank/Stove"]
+[node name="Bowl2" type="Sprite2D" parent="FarBank/Stove" unique_id=623207186]
 texture_filter = 1
 position = Vector2(8, -22)
 texture = ExtResource("12_bowl")
 
-[node name="Shape" type="CollisionShape2D" parent="FarBank/Stove"]
+[node name="Shape" type="CollisionShape2D" parent="FarBank/Stove" unique_id=1939443082]
 shape = SubResource("shape_stove")
-
-[node name="ExitDoor" type="Area2D" parent="."]
-position = Vector2(592, 290)
-collision_layer = 2
-collision_mask = 0
-monitorable = true
-script = ExtResource("4_exit")
-object_id = "door_forest_exit"
-interact_type = "door"
-
-[node name="Visual" type="Sprite2D" parent="ExitDoor"]
-texture_filter = 1
-texture = ExtResource("13_door")
-
-[node name="Shape" type="CollisionShape2D" parent="ExitDoor"]
-shape = SubResource("shape_exit")

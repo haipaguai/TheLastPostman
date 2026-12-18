@@ -1,142 +1,36 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene format=3 uid="uid://kje8js4nnx4b"]
 
-[ext_resource type="Script" path="res://scenes/levels/forest/item_plank_forest.gd" id="1_plank"]
-[ext_resource type="Script" path="res://scenes/levels/forest/device_crate_forest.gd" id="2_crate"]
-[ext_resource type="Script" path="res://scenes/levels/forest/item_port_sign_forest.gd" id="3_sign"]
-[ext_resource type="Script" path="res://scenes/levels/forest/item_notice_forest.gd" id="4_notice"]
-[ext_resource type="Script" path="res://scenes/levels/forest/item_fishing_net_forest.gd" id="5_net"]
-[ext_resource type="Texture2D" path="res://assets/art/bg/forest_seg_a_bg.png" id="6_bg"]
-[ext_resource type="Texture2D" path="res://assets/art/props/forest/shed_collapsed.png" id="7_shed"]
-[ext_resource type="Texture2D" path="res://assets/art/props/forest/crate.png" id="8_crate"]
-[ext_resource type="Texture2D" path="res://assets/art/props/forest/plank.png" id="9_plank"]
-[ext_resource type="Texture2D" path="res://assets/art/props/forest/port_sign.png" id="10_sign"]
-[ext_resource type="Texture2D" path="res://assets/art/props/forest/vine_notice.png" id="11_notice"]
-[ext_resource type="Texture2D" path="res://assets/art/props/forest/fishing_net.png" id="12_net"]
-[ext_resource type="Texture2D" path="res://assets/art/props/forest/bridge_broken.png" id="13_edgebridge"]
-
-[sub_resource type="RectangleShape2D" id="shape_plank"]
-size = Vector2(64, 72)
-
-[sub_resource type="RectangleShape2D" id="shape_crate"]
-size = Vector2(64, 64)
-
-[sub_resource type="RectangleShape2D" id="shape_port_sign"]
-size = Vector2(64, 90)
+[ext_resource type="Script" uid="uid://bcr5bqu65oaal" path="res://scenes/levels/forest/item_notice_forest.gd" id="4_notice"]
+[ext_resource type="Texture2D" uid="uid://bo1tfw4dlx451" path="res://assets/art/bg/forest_seg_a_bg.png" id="6_bg"]
+[ext_resource type="Texture2D" uid="uid://uy6wsla3psxp" path="res://assets/art/props/forest/vine_notice.png" id="11_notice"]
 
 [sub_resource type="RectangleShape2D" id="shape_notice"]
-size = Vector2(48, 32)
+size = Vector2(90.5, 69.5)
 
-[sub_resource type="RectangleShape2D" id="shape_net"]
-size = Vector2(48, 40)
+[node name="SegA" type="Node2D" unique_id=2124515892]
 
-[node name="SegA" type="Node2D"]
-
-[node name="Background" type="Sprite2D" parent="."]
+[node name="Background" type="Sprite2D" parent="." unique_id=210162483]
 texture_filter = 1
 position = Vector2(320, 180)
 texture = ExtResource("6_bg")
 
-[node name="Entrance" type="Marker2D" parent="."]
+[node name="Entrance" type="Marker2D" parent="." unique_id=830084950]
 position = Vector2(48, 300)
 
-[node name="Notice" type="Area2D" parent="."]
+[node name="Notice" type="Area2D" parent="." unique_id=1036290551]
 position = Vector2(170, 262)
 collision_layer = 2
 collision_mask = 0
-monitorable = true
 script = ExtResource("4_notice")
 object_id = "item_notice_forest"
 interact_type = "item"
 
-[node name="Visual" type="Sprite2D" parent="Notice"]
+[node name="Visual" type="Sprite2D" parent="Notice" unique_id=1154982247]
 texture_filter = 1
+position = Vector2(-22.999996, -8.000002)
+scale = Vector2(2.3541667, 2.53125)
 texture = ExtResource("11_notice")
 
-[node name="Shape" type="CollisionShape2D" parent="Notice"]
+[node name="Shape" type="CollisionShape2D" parent="Notice" unique_id=225334916]
+position = Vector2(-22.25, -5.75)
 shape = SubResource("shape_notice")
-
-[node name="CollapsedShed" type="Node2D" parent="."]
-position = Vector2(320, 300)
-
-[node name="ShedVisual" type="Sprite2D" parent="CollapsedShed"]
-texture_filter = 1
-position = Vector2(0, -32)
-texture = ExtResource("7_shed")
-
-[node name="Sign" type="Label" parent="CollapsedShed"]
-offset_left = -80.0
-offset_top = -176.0
-offset_right = 80.0
-offset_bottom = -150.0
-theme_override_colors/font_color = Color(1, 0.92, 0.7, 1)
-text = ""
-horizontal_alignment = 1
-
-[node name="Plank" type="Area2D" parent="CollapsedShed"]
-position = Vector2(24, -34)
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("1_plank")
-object_id = "item_plank_forest"
-interact_type = "item"
-
-[node name="Visual" type="Sprite2D" parent="CollapsedShed/Plank"]
-texture_filter = 1
-texture = ExtResource("9_plank")
-
-[node name="Shape" type="CollisionShape2D" parent="CollapsedShed/Plank"]
-shape = SubResource("shape_plank")
-
-[node name="Crate" type="Area2D" parent="CollapsedShed"]
-position = Vector2(80, -12)
-collision_layer = 2
-collision_mask = 0
-monitorable = true
-script = ExtResource("2_crate")
-object_id = "device_crate_forest"
-interact_type = "device"
-
-[node name="Visual" type="Sprite2D" parent="CollapsedShed/Crate"]
-texture_filter = 1
-texture = ExtResource("8_crate")
-
-[node name="Shape" type="CollisionShape2D" parent="CollapsedShed/Crate"]
-shape = SubResource("shape_crate")
-
-[node name="PortSign" type="Area2D" parent="CollapsedShed"]
-position = Vector2(0, -150)
-collision_layer = 2
-collision_mask = 0
-monitorable = true
-script = ExtResource("3_sign")
-object_id = "item_port_sign_forest"
-interact_type = "item"
-
-[node name="Visual" type="Sprite2D" parent="CollapsedShed/PortSign"]
-texture_filter = 1
-texture = ExtResource("10_sign")
-
-[node name="Shape" type="CollisionShape2D" parent="CollapsedShed/PortSign"]
-position = Vector2(0, 90)
-shape = SubResource("shape_port_sign")
-
-[node name="FishingNet" type="Area2D" parent="CollapsedShed"]
-position = Vector2(136, -10)
-collision_layer = 2
-collision_mask = 0
-monitorable = true
-script = ExtResource("5_net")
-object_id = "item_fishing_net_forest"
-interact_type = "item"
-
-[node name="Visual" type="Sprite2D" parent="CollapsedShed/FishingNet"]
-texture_filter = 1
-texture = ExtResource("12_net")
-
-[node name="Shape" type="CollisionShape2D" parent="CollapsedShed/FishingNet"]
-shape = SubResource("shape_net")
-
-[node name="EdgeBridge" type="Sprite2D" parent="."]
-texture_filter = 1
-position = Vector2(600, 300)
-texture = ExtResource("13_edgebridge")
