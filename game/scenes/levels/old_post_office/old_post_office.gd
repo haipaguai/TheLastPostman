@@ -1,19 +1,24 @@
 extends Node2D
-## 序章控制器：开场独白 → 拿三封信 → 可选抽屉放大镜 / 邮路图 / 告示牌彩蛋 → 后门切森林。
+## 序章控制器：开场独白 → 拉开抽屉拿三封信并依次展示（顺带旧放大镜）→ 可选邮路图 / 告示牌彩蛋 → 后门切森林。
 ## 松耦合对接：Player 节点名 "Player"；HUD 节点名 "HUD"；契约方法 set_modal_open。
 
 const HIDDEN_KEYS: Array = ["office_front_door", "office_route_map", "office_rule_sign"]
 const PROLOGUE_T_A: float = 60.0
 const PROLOGUE_T_B: float = 120.0
+const DRAWER_LETTER_SEQUENCE: Array[String] = ["letter_01", "letter_02", "letter_03"]
 
 @onready var hud: CanvasLayer = $HUD
 @onready var player: CharacterBody2D = $Player
 
 var _transitioning: bool = false
+## 抽屉取信展示流程：""（空闲）/ "intro"（抽屉对白）/ "letters"（依次展示三封信）/ "outro"（收尾独白）
+var _drawer_stage: String = ""
+var _drawer_letter_queue: Array[String] = []
 
 
 func _ready() -> void:
 	add_to_group("level_controller")
+	_hide_interact_button()
 	hud.set_letter_count(GameState.letters_taken.size(), 3)
 	for node in get_tree().get_nodes_in_group("interactables"):
 		if not is_ancestor_of(node):
@@ -27,6 +32,13 @@ func _ready() -> void:
 	player.prompt_changed.connect(hud.set_prompt)
 	hud.modal_changed.connect(_on_modal_changed)
 	hud.show_dialogue("prologue_intro")
+
+
+## 序章去掉屏幕右下角/左下角的「E」交互按钮（只隐藏本关，共享 HUD 不改结构）
+func _hide_interact_button() -> void:
+	var btn := hud.get_node_or_null("Controls/InteractButton") as CanvasItem
+	if btn != null:
+		btn.visible = false
 
 
 # ── 统一契约方法 ──────────────────────────────────────────────
@@ -51,6 +63,9 @@ func get_current_room() -> String:
 # ── 交互 / 对话回调 ───────────────────────────────────────────
 
 func _on_dialogue_requested(dialogue_id: String) -> void:
+	if dialogue_id == "office_drawer_open":
+		_begin_drawer_sequence()
+		return
 	if dialogue_id.begins_with("letter:"):
 		hud.show_letter(dialogue_id.substr(7))
 	else:
@@ -65,6 +80,39 @@ func _on_interacted(_object_id: String) -> void:
 
 func _on_modal_changed(is_open: bool) -> void:
 	player.set_input_enabled(not is_open)
+	if not is_open:
+		_advance_drawer_sequence()
+
+
+# ── 抽屉取三封信：对白 → 依次展示 letter_01/02/03 → 收尾独白 ─────
+
+func _begin_drawer_sequence() -> void:
+	_drawer_stage = "intro"
+	_drawer_letter_queue = DRAWER_LETTER_SEQUENCE.duplicate()
+	hud.show_dialogue("office_drawer_open")
+
+
+func _advance_drawer_sequence() -> void:
+	if _drawer_stage.is_empty():
+		return
+	if _drawer_stage == "intro":
+		_drawer_stage = "letters"
+		_show_next_drawer_letter()
+	elif _drawer_stage == "letters":
+		if _drawer_letter_queue.is_empty():
+			_drawer_stage = "outro"
+			hud.show_dialogue("office_lens_found")
+		else:
+			_show_next_drawer_letter()
+	elif _drawer_stage == "outro":
+		_drawer_stage = ""
+
+
+func _show_next_drawer_letter() -> void:
+	if _drawer_letter_queue.is_empty():
+		return
+	var letter_id: String = _drawer_letter_queue.pop_front()
+	hud.show_letter(letter_id)
 
 
 func _on_door_opened(object_id: String) -> void:

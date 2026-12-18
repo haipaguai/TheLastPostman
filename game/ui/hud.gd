@@ -145,7 +145,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if _pause_open or _is_modal_open() or LevelManager.is_input_blocked():
+		if _pause_open or LevelManager.is_input_blocked():
+			return
+		# 没有屏幕交互按钮时，点击/触屏也可推进对白、关闭信件面板（与交互键等价）
+		if _dialogue_active:
+			get_viewport().set_input_as_handled()
+			_advance_dialogue()
+			return
+		if _letter_active:
+			get_viewport().set_input_as_handled()
+			_close_letter_box()
+			_sync_modal()
+			return
+		if _result_active:
 			return
 		_on_world_click(event.position)
 		return

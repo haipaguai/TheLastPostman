@@ -1,9 +1,12 @@
 extends Interactable
-## container_desk_drawer_office：柜台下方小抽屉（container，#8 目镜整合新增）。
-## 契约：节点不存状态，状态读写 GameState.has_lens；文案只走 StoryDB。
-## 首次交互拿到旧放大镜（线索 office_lens）；再交互提示抽屉已空，可重复重听。
+## container_desk_drawer_office：柜台正面小抽屉（container）。
+## 三封信收纳在抽屉里：首次拉开抽屉一次收齐三封信（随后由序章控制器依次展示），
+## 同时取得抽屉角落的旧放大镜（保留 #8 邮路图隐藏谜题）；再交互提示抽屉已空。
+## 契约：节点不存状态，状态读写 GameState；文案只走 StoryDB。
 
-@export var interact_size: Vector2 = Vector2(32, 24)
+const LETTER_IDS: Array[String] = ["letter_01", "letter_02", "letter_03"]
+
+@export var interact_size: Vector2 = Vector2(64, 48)
 @export var shape_offset: Vector2 = Vector2.ZERO
 
 
@@ -28,8 +31,19 @@ func _ready() -> void:
 	_on_state_changed()
 
 
+func _drawer_empty() -> bool:
+	return _all_letters_taken() and GameState.has_lens
+
+
+func _all_letters_taken() -> bool:
+	for id in LETTER_IDS:
+		if not GameState.has_letter(id):
+			return false
+	return true
+
+
 func get_prompt() -> String:
-	if not GameState.has_lens:
+	if not _drawer_empty():
 		return StoryDB.get_prompt("container_desk_drawer_office")
 	return StoryDB.get_prompt("container_desk_drawer_office_empty")
 
@@ -39,14 +53,18 @@ func can_interact() -> bool:
 
 
 func _do_interact() -> void:
+	if _drawer_empty():
+		dialogue_requested.emit("office_drawer_empty")
+		return
+	for id in LETTER_IDS:
+		GameState.take_letter(id)
 	if not GameState.has_lens:
 		GameState.has_lens = true
 		GameState.add_clue("office_lens")
-		GameState.notify_changed()
-		dialogue_requested.emit("office_lens_found")
-		_on_state_changed()
-	else:
-		dialogue_requested.emit("office_drawer_empty")
+	GameState.notify_changed()
+	_on_state_changed()
+	# 序章控制器收到后：先对白，再依次展示三封信，最后收尾独白
+	dialogue_requested.emit("office_drawer_open")
 
 
 func _on_state_changed() -> void:
