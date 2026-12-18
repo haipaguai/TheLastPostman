@@ -14,17 +14,18 @@ const INTRO_SLIDES: Array[String] = [
 	"res://assets/art/intro/office_intro_03_post_office.png",
 	"res://assets/art/intro/office_intro_04_push_door.png",
 ]
-## 片头每张：淡入 0.7s → 停留 3.2s → 淡出到黑 0.6s，全程缓慢推近（Ken Burns）
+## 片头每张：淡入 0.7s → 停留 3.2s → 淡出到黑 0.6s，全程极缓慢推近（Ken Burns，缓入缓出）
 const INTRO_FADE_IN: float = 0.7
 const INTRO_HOLD: float = 3.2
 const INTRO_FADE_OUT: float = 0.6
-const INTRO_ZOOM: float = 1.08
+const INTRO_ZOOM: float = 1.06
 
 @onready var hud: CanvasLayer = $HUD
 @onready var player: CharacterBody2D = $Player
 @onready var photo_viewer: CanvasLayer = $PhotoViewer
 @onready var intro_slides: CanvasLayer = $IntroSlides
 @onready var intro_slide: TextureRect = $IntroSlides/Slide
+@onready var intro_film: ColorRect = $IntroSlides/FilmOverlay
 
 var _transitioning: bool = false
 ## 片头照片轮播
@@ -71,6 +72,8 @@ func _load_intro_slide(index: int) -> void:
 	intro_slide.modulate = Color(1, 1, 1, 0)
 	intro_slide.scale = Vector2.ONE
 	intro_slide.pivot_offset = Vector2(320, 180)
+	# 老胶片叠加层（颗粒/雪花/扫描线/暗角）随照片一起淡入淡出，转场之间回到纯黑
+	intro_film.modulate = Color(1, 1, 1, 0)
 
 
 func _process(delta: float) -> void:
@@ -83,8 +86,12 @@ func _process(delta: float) -> void:
 		alpha = _intro_time / INTRO_FADE_IN
 	elif _intro_time > INTRO_FADE_IN + INTRO_HOLD:
 		alpha = 1.0 - clampf((_intro_time - INTRO_FADE_IN - INTRO_HOLD) / INTRO_FADE_OUT, 0.0, 1.0)
-	intro_slide.modulate = Color(1, 1, 1, clampf(alpha, 0.0, 1.0))
-	var zoom_t: float = clampf(_intro_time / total, 0.0, 1.0)
+	alpha = clampf(alpha, 0.0, 1.0)
+	var eased_alpha: float = smoothstep(0.0, 1.0, alpha)
+	intro_slide.modulate = Color(1, 1, 1, eased_alpha)
+	intro_film.modulate = Color(1, 1, 1, eased_alpha)
+	# 缓入缓出的极缓慢推近，避免画面边缘出现突兀位移/抖动
+	var zoom_t: float = smoothstep(0.0, 1.0, clampf(_intro_time / total, 0.0, 1.0))
 	var z: float = 1.0 + (INTRO_ZOOM - 1.0) * zoom_t
 	intro_slide.scale = Vector2(z, z)
 	if _intro_time >= total:

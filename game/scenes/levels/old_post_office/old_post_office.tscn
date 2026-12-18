@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3 uid="uid://b0office01pst00"]
+[gd_scene load_steps=36 format=3 uid="uid://b0office01pst00"]
 
 [ext_resource type="Script" path="res://scenes/levels/old_post_office/old_post_office.gd" id="1_office"]
 [ext_resource type="Script" path="res://components/item.gd" id="2_item"]
@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/intro/office_intro_02_town.png" id="tex_intro_2"]
 [ext_resource type="Texture2D" path="res://assets/art/intro/office_intro_03_post_office.png" id="tex_intro_3"]
 [ext_resource type="Texture2D" path="res://assets/art/intro/office_intro_04_push_door.png" id="tex_intro_4"]
+[ext_resource type="Shader" path="res://assets/shaders/old_film_overlay.gdshader" id="shader_film"]
 
 [sub_resource type="RectangleShape2D" id="shape_route_map"]
 size = Vector2(64, 48)
@@ -47,6 +48,9 @@ size = Vector2(24, 20)
 
 [sub_resource type="RectangleShape2D" id="shape_photo"]
 size = Vector2(100, 40)
+
+[sub_resource type="ShaderMaterial" id="mat_film"]
+shader = ExtResource("shader_film")
 
 [node name="OldPostOffice" type="Node2D"]
 script = ExtResource("1_office")
@@ -126,6 +130,7 @@ position = Vector2(0, 0)
 shape = SubResource("shape_route_map")
 
 [node name="Visual" type="ColorRect" parent="Interactables/ItemRouteMapOffice"]
+visible = false
 offset_left = -32
 offset_top = -24
 offset_right = 32
@@ -275,6 +280,13 @@ pivot_offset = Vector2(320, 180)
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
+
+[node name="FilmOverlay" type="ColorRect" parent="IntroSlides"]
+material = SubResource("mat_film")
+modulate = Color(1, 1, 1, 0)
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
 position = Vector2(160, 264)
