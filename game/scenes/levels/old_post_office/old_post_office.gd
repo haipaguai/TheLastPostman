@@ -1,5 +1,6 @@
 extends Node2D
-## 序章控制器：开场独白 → 拉开抽屉拿三封信并依次展示（顺带旧放大镜）→ 可选邮路图 / 告示牌彩蛋 → 后门切森林。
+## 序章控制器：片头黑白照片轮播 → 开场独白 → 公示板全家福可看 → 拉开抽屉拿三封信并依次展示（顺带旧放大镜）
+## → 可选邮路图 / 告示牌彩蛋 → 后门切森林。
 ## 松耦合对接：Player 节点名 "Player"；HUD 节点名 "HUD"；契约方法 set_modal_open。
 
 const HIDDEN_KEYS: Array = ["office_front_door", "office_route_map", "office_rule_sign"]
@@ -7,12 +8,30 @@ const PROLOGUE_T_A: float = 60.0
 const PROLOGUE_T_B: float = 120.0
 const DRAWER_LETTER_SEQUENCE: Array[String] = ["letter_01", "letter_02", "letter_03"]
 
+const INTRO_SLIDES: Array[String] = [
+	"res://assets/art/intro/office_intro_01_return.png",
+	"res://assets/art/intro/office_intro_02_town.png",
+	"res://assets/art/intro/office_intro_03_post_office.png",
+	"res://assets/art/intro/office_intro_04_push_door.png",
+]
+## 片头每张：淡入 0.7s → 停留 3.2s → 淡出到黑 0.6s，全程缓慢推近（Ken Burns）
+const INTRO_FADE_IN: float = 0.7
+const INTRO_HOLD: float = 3.2
+const INTRO_FADE_OUT: float = 0.6
+const INTRO_ZOOM: float = 1.08
+
 @onready var hud: CanvasLayer = $HUD
 @onready var player: CharacterBody2D = $Player
 @onready var photo_viewer: CanvasLayer = $PhotoViewer
+@onready var intro_slides: CanvasLayer = $IntroSlides
+@onready var intro_slide: TextureRect = $IntroSlides/Slide
 
 var _transitioning: bool = false
-## 公示板全家福放大展示是否打开
+## 片头照片轮播
+var _intro_playing: bool = false
+var _intro_index: int = 0
+var _intro_time: float = 0.0
+## 公示板全家福放大展示
 var _photo_open: bool = false
 ## 抽屉取信展示流程：""（空闲）/ "intro"（抽屉对白）/ "letters"（依次展示三封信）/ "outro"（收尾独白）
 var _drawer_stage: String = ""
@@ -33,7 +52,68 @@ func _ready() -> void:
 			node.opened.connect(_on_door_opened)
 	player.prompt_changed.connect(hud.set_prompt)
 	hud.modal_changed.connect(_on_modal_changed)
+	_start_intro_slides()
+
+
+# ── 片头黑白照片轮播（黑底淡入淡出 + 缓慢推近，交互键/点击可跳过） ──────
+
+func _start_intro_slides() -> void:
+	_intro_playing = true
+	_intro_index = 0
+	_intro_time = 0.0
+	intro_slides.visible = true
+	set_modal_open(true)
+	_load_intro_slide(0)
+
+
+func _load_intro_slide(index: int) -> void:
+	intro_slide.texture = load(INTRO_SLIDES[index]) as Texture2D
+	intro_slide.modulate = Color(1, 1, 1, 0)
+	intro_slide.scale = Vector2.ONE
+	intro_slide.pivot_offset = Vector2(320, 180)
+
+
+func _process(delta: float) -> void:
+	if not _intro_playing:
+		return
+	_intro_time += delta
+	var total: float = INTRO_FADE_IN + INTRO_HOLD + INTRO_FADE_OUT
+	var alpha: float = 1.0
+	if _intro_time <= INTRO_FADE_IN:
+		alpha = _intro_time / INTRO_FADE_IN
+	elif _intro_time > INTRO_FADE_IN + INTRO_HOLD:
+		alpha = 1.0 - clampf((_intro_time - INTRO_FADE_IN - INTRO_HOLD) / INTRO_FADE_OUT, 0.0, 1.0)
+	intro_slide.modulate = Color(1, 1, 1, clampf(alpha, 0.0, 1.0))
+	var zoom_t: float = clampf(_intro_time / total, 0.0, 1.0)
+	var z: float = 1.0 + (INTRO_ZOOM - 1.0) * zoom_t
+	intro_slide.scale = Vector2(z, z)
+	if _intro_time >= total:
+		_intro_index += 1
+		_intro_time = 0.0
+		if _intro_index >= INTRO_SLIDES.size():
+			_finish_intro_slides()
+		else:
+			_load_intro_slide(_intro_index)
+
+
+func _finish_intro_slides() -> void:
+	if not _intro_playing:
+		return
+	_intro_playing = false
+	intro_slides.visible = false
+	set_modal_open(false)
 	hud.show_dialogue("prologue_intro")
+
+
+func _is_advance_event(event: InputEvent) -> bool:
+	var hit: bool = event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel")
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		hit = true
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		hit = true
+	if event is InputEventScreenTouch and event.pressed:
+		hit = true
+	return hit
 
 
 # ── 统一契约方法 ──────────────────────────────────────────────
@@ -55,6 +135,21 @@ func get_current_room() -> String:
 	return "old_post_office"
 
 
+# ── 输入拦截：片头跳过 / 全家福关闭 ──────────────────────────────
+
+func _input(event: InputEvent) -> void:
+	if _intro_playing:
+		if _is_advance_event(event):
+			get_viewport().set_input_as_handled()
+			_finish_intro_slides()
+		return
+	if not _photo_open:
+		return
+	if _is_advance_event(event):
+		get_viewport().set_input_as_handled()
+		_close_photo_view()
+
+
 # ── 交互 / 对话回调 ───────────────────────────────────────────
 
 func _on_dialogue_requested(dialogue_id: String) -> void:
@@ -70,24 +165,19 @@ func _on_dialogue_requested(dialogue_id: String) -> void:
 		hud.show_dialogue(dialogue_id)
 
 
+func _on_interacted(_object_id: String) -> void:
+	hud.set_letter_count(GameState.letters_taken.size(), 3)
+	if player != null and player.has_method("refresh_prompt"):
+		player.call("refresh_prompt")
+
+
+func _on_modal_changed(is_open: bool) -> void:
+	player.set_input_enabled(not is_open)
+	if not is_open:
+		_advance_drawer_sequence()
+
+
 # ── 公示板全家福：放大展示，交互键 / Esc / 点击 / 触屏关闭 ──────────
-
-func _input(event: InputEvent) -> void:
-	if not _photo_open:
-		return
-	var close_requested: bool = false
-	if event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel"):
-		close_requested = true
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		close_requested = true
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		close_requested = true
-	if event is InputEventScreenTouch and event.pressed:
-		close_requested = true
-	if close_requested:
-		get_viewport().set_input_as_handled()
-		_close_photo_view()
-
 
 func _open_photo_view() -> void:
 	if _photo_open:
@@ -103,18 +193,6 @@ func _close_photo_view() -> void:
 	_photo_open = false
 	photo_viewer.visible = false
 	set_modal_open(false)
-
-
-func _on_interacted(_object_id: String) -> void:
-	hud.set_letter_count(GameState.letters_taken.size(), 3)
-	if player != null and player.has_method("refresh_prompt"):
-		player.call("refresh_prompt")
-
-
-func _on_modal_changed(is_open: bool) -> void:
-	player.set_input_enabled(not is_open)
-	if not is_open:
-		_advance_drawer_sequence()
 
 
 # ── 抽屉取三封信：对白 → 依次展示 letter_01/02/03 → 收尾独白 ─────

@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3 uid="uid://b0office01pst00"]
+[gd_scene load_steps=34 format=3 uid="uid://b0office01pst00"]
 
 [ext_resource type="Script" path="res://scenes/levels/old_post_office/old_post_office.gd" id="1_office"]
 [ext_resource type="Script" path="res://components/item.gd" id="2_item"]
@@ -22,12 +22,16 @@
 [ext_resource type="Texture2D" path="res://assets/art/bg/old_post_office_bg.png" id="tex_bg_office"]
 [ext_resource type="Texture2D" path="res://assets/art/props/old_post_office/family_photo.png" id="tex_family_photo"]
 [ext_resource type="Texture2D" path="res://assets/art/props/old_post_office/family_photo_thumb.png" id="tex_family_photo_thumb"]
+[ext_resource type="Texture2D" path="res://assets/art/intro/office_intro_01_return.png" id="tex_intro_1"]
+[ext_resource type="Texture2D" path="res://assets/art/intro/office_intro_02_town.png" id="tex_intro_2"]
+[ext_resource type="Texture2D" path="res://assets/art/intro/office_intro_03_post_office.png" id="tex_intro_3"]
+[ext_resource type="Texture2D" path="res://assets/art/intro/office_intro_04_push_door.png" id="tex_intro_4"]
 
 [sub_resource type="RectangleShape2D" id="shape_route_map"]
 size = Vector2(64, 48)
 
 [sub_resource type="RectangleShape2D" id="shape_door_front"]
-size = Vector2(72, 128)
+size = Vector2(82, 140)
 
 [sub_resource type="RectangleShape2D" id="shape_door_back"]
 size = Vector2(64, 128)
@@ -42,7 +46,7 @@ size = Vector2(48, 24)
 size = Vector2(24, 20)
 
 [sub_resource type="RectangleShape2D" id="shape_photo"]
-size = Vector2(48, 40)
+size = Vector2(100, 40)
 
 [node name="OldPostOffice" type="Node2D"]
 script = ExtResource("1_office")
@@ -94,7 +98,7 @@ groups=["interactables"]
 collision_layer = 2
 collision_mask = 0
 monitorable = true
-position = Vector2(515, 232)
+position = Vector2(504, 232)
 object_id = "item_family_photo_office"
 interact_type = "item"
 
@@ -104,8 +108,7 @@ shape = SubResource("shape_photo")
 
 [node name="Visual" type="Sprite2D" parent="Interactables/ItemFamilyPhotoOffice"]
 texture_filter = 1
-position = Vector2(23, -132)
-scale = Vector2(0.75, 0.75)
+position = Vector2(0, -121)
 texture = ExtResource("tex_family_photo_thumb")
 
 [node name="ItemRouteMapOffice" type="Area2D" parent="Interactables"]
@@ -177,7 +180,7 @@ groups=["interactables"]
 collision_layer = 2
 collision_mask = 0
 monitorable = true
-position = Vector2(48, 225)
+position = Vector2(48, 215)
 object_id = "door_front_office"
 interact_type = "door"
 prompt_id = "door_front_office"
@@ -191,13 +194,13 @@ shape = SubResource("shape_door_front")
 
 [node name="Visual" type="Sprite2D" parent="Interactables/DoorFrontOffice"]
 texture_filter = 1
-scale = Vector2(2.375, 2.375)
+scale = Vector2(2.8, 2.8)
 texture = ExtResource("tex_door_a")
 
 [node name="NailPlank" type="ColorRect" parent="Interactables/DoorFrontOffice"]
-offset_left = -32.0
+offset_left = -36.0
 offset_top = -6.0
-offset_right = 32.0
+offset_right = 36.0
 offset_bottom = 6.0
 rotation = -0.4
 color = Color(0.25, 0.17, 0.1, 1)
@@ -251,6 +254,25 @@ offset_right = 512.0
 offset_bottom = 324.0
 mouse_filter = 2
 texture = ExtResource("tex_family_photo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="IntroSlides" type="CanvasLayer" parent="."]
+layer = 7
+
+[node name="Bg" type="ColorRect" parent="IntroSlides"]
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0, 0, 0, 1)
+mouse_filter = 0
+
+[node name="Slide" type="TextureRect" parent="IntroSlides"]
+texture_filter = 2
+modulate = Color(1, 1, 1, 0)
+offset_right = 640.0
+offset_bottom = 360.0
+pivot_offset = Vector2(320, 180)
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
