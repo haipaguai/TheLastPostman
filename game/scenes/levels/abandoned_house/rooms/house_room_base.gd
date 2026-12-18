@@ -98,14 +98,18 @@ const ENTRIES: Dictionary = {
 			"door": {"prompt_id": "door_stairs_2f_up", "target_room": "F", "target_position": Vector2(110, 300)}},
 	],
 	"D": [
-		{"path": "door_house_room.gd", "pos": Vector2(40, 280), "id": "door_room_2f_left_out",
-			"visual": {"offset": Vector2(0, -56), "scale": Vector2(1.12, 1.06)},
+		# 回 C：门扇 door_room_a 嵌入背景后墙门洞 [171,131]-[219,246]（raw 原斜门洞已抹平为墙）
+		{"path": "door_house_room.gd", "pos": Vector2(196.143, 280), "id": "door_room_2f_left_out",
+			"visual": {"offset": Vector2(0.0, -87.667), "scale": Vector2(2.2857, 2.5556)},
+			"extras": {"interact_size": Vector2(48, 115), "shape_offset": Vector2(-1.143, -91.5)},
 			"door": {"prompt_id": "door_room_2f_left_out", "target_room": "C", "target_position": Vector2(160, 300)}},
 		{"path": "item_quilt_house.gd", "pos": Vector2(300, 250), "id": "item_quilt_house"},
 	],
 	"E": [
-		{"path": "door_house_room.gd", "pos": Vector2(40, 280), "id": "door_room_2f_right_out",
-			"visual": {"offset": Vector2(0, -30), "scale": Vector2(1.12, 1.06)},
+		# 出门回 C：门扇 door_room_b 嵌入背景左墙门洞 [48,174]-[103,299]（门框比门洞外扩约 7px）
+		{"path": "door_house_room.gd", "pos": Vector2(76.6, 285), "id": "door_room_2f_right_out",
+			"visual": {"offset": Vector2(0.0, -47.404), "scale": Vector2(2.2, 2.193)},
+			"extras": {"interact_size": Vector2(55, 125), "shape_offset": Vector2(-1.1, -48.5)},
 			"door": {"prompt_id": "door_room_2f_right_out", "target_room": "C", "target_position": Vector2(485, 300)}},
 		{"path": "item_pillow_house.gd", "pos": Vector2(300, 245), "id": "item_pillow_house"},
 	],
@@ -126,8 +130,10 @@ const ENTRIES: Dictionary = {
 			"extras": {"shape_offset": Vector2(64, 70), "interact_size": Vector2(56, 80)}},
 	],
 	"G": [
-		{"path": "door_house_room.gd", "pos": Vector2(40, 280), "id": "door_room_3f_out",
-			"visual": {"offset": Vector2(0, -26), "scale": Vector2(1.12, 1.06)},
+		# 出门回 F：门扇 door_room_c 嵌入背景左墙门洞 [50,178]-[110,310]（门框比门洞外扩约 7px）
+		{"path": "door_house_room.gd", "pos": Vector2(78.889, 285), "id": "door_room_3f_out",
+			"visual": {"offset": Vector2(0.0, -39.842), "scale": Vector2(2.2222, 2.3158)},
+			"extras": {"interact_size": Vector2(60, 132), "shape_offset": Vector2(1.111, -41)},
 			"door": {"prompt_id": "door_room_3f_out", "target_room": "F", "target_position": Vector2(525, 300)}},
 		{"path": "container_wooden_box_house.gd", "pos": Vector2(404, 246), "id": "container_wooden_box_house"},
 	],
