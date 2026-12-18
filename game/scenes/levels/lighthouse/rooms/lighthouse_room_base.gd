@@ -14,13 +14,12 @@ static func _entries() -> Dictionary:
 			{"script": "device_power_box_lighthouse.gd", "pos": Vector2(240, 240)},
 			{"script": "container_drawer_lighthouse.gd", "pos": Vector2(470, 272)},
 			{"script": "item_notice_lighthouse.gd", "pos": Vector2(560, 170)},
-			{"script": "door_tower_entrance_lighthouse.gd", "pos": Vector2(48, 280)},
-			{"script": "door_lamp_room_lighthouse.gd", "pos": Vector2(612, 280), "target": "L2", "target_pos": Vector2(90, 300)},
+			# L1→L2 楼梯口：交互点放在背景楼梯底部（x≈400 台阶前），hide_visual 不叠门贴图；
+			# 原 (48,280) 塔门与 (612,280) 楼梯门贴图与背景不符，已撤掉
+			{"script": "door_lamp_room_lighthouse.gd", "pos": Vector2(400, 268), "target": "L2", "target_pos": Vector2(90, 300), "hide_visual": true},
 		],
 		"L2": [
-			{"script": "item_painting_sun_lighthouse.gd", "pos": Vector2(200, 140)},
-			{"script": "item_painting_wave_lighthouse.gd", "pos": Vector2(244, 140)},
-			{"script": "item_painting_boat_lighthouse.gd", "pos": Vector2(288, 140)},
+			# 原 (200/244/288,140) 三幅墙上小画与背景自带的相框不符，已撤掉
 			{"script": "device_mirror_lighthouse.gd", "pos": Vector2(300, 280)},
 			{"script": "item_duty_log_lighthouse.gd", "pos": Vector2(420, 262)},
 			{"script": "item_telescope_lighthouse.gd", "pos": Vector2(560, 250)},
@@ -30,8 +29,8 @@ static func _entries() -> Dictionary:
 			{"script": "door_lamp_room_lighthouse.gd", "pos": Vector2(40, 280), "target": "L1", "target_pos": Vector2(580, 300)},
 		],
 		"L3": [
+			# 原 (48,280) 的 door_top_deck 梯子与背景左下自带的梯子开口重叠，已撤掉
 			{"script": "container_top_mailbox_lighthouse.gd", "pos": Vector2(320, 240)},
-			{"script": "door_top_deck_lighthouse.gd", "pos": Vector2(48, 280)},
 		],
 	}
 
@@ -52,4 +51,6 @@ func _build() -> void:
 		if entry.has("target"):
 			node.set("target_room", String(entry["target"]))
 			node.set("target_position", entry["target_pos"])
+		if entry.has("hide_visual"):
+			node.set("hide_visual", bool(entry["hide_visual"]))
 		add_child(node)

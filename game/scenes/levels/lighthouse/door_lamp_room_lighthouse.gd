@@ -12,6 +12,8 @@ const TEX_DOOR := "res://assets/art/props/abandoned_house/door_room_a.png"
 @export var shape_offset: Vector2 = Vector2.ZERO
 @export var visual_size: Vector2 = Vector2(40, 72)
 @export var visual_color: Color = Color(0.32, 0.28, 0.22)
+## true 时只保留交互区、不生成门贴图（用于把交互点挪到背景里已画好的楼梯口等位置）
+@export var hide_visual: bool = false
 
 var _tex_door: Texture2D = null
 
@@ -34,7 +36,7 @@ func _ready() -> void:
 		cs.position = shape_offset
 		add_child(cs)
 	_tex_door = load(TEX_DOOR)
-	if not _has_visual():
+	if not hide_visual and not _has_visual():
 		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
