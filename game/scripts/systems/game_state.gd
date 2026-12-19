@@ -19,9 +19,9 @@ var bridge_crank: int = 0
 var bridge_repaired: bool = false
 var letter_1_delivered: bool = false
 var xiulan_talked: bool = false
-## 森林重构谜题的通关标记：false 时 B 段右侧为空气墙，true 时可向右走进住宅（屋顶 3 处漏补完时置 true）
+## 森林重构谜题的通关标记：false 时 B 段右侧为空气墙，true 时可向右走进住宅（屋顶唯一最右侧漏点补好时置 true）
 var forest_puzzle_done: bool = false
-# ── 森林重构谜题：木箱数字锁 9173 → 木板 → 交信得修屋顶请求 → 木板拨草找梯子 → 上屋顶补 3 处漏 ──
+# ── 森林重构谜题：木箱数字锁 9173 → 木板 → 交信得修屋顶请求 → 木板拨草找梯子 → 上屋顶补右侧唯一漏点 ──
 var forest_box_opened: bool = false
 var has_plank_forest: bool = false
 var forest_roof_requested: bool = false
@@ -29,9 +29,8 @@ var forest_ladder_found: bool = false
 var forest_ladder_placed: bool = false
 var forest_on_roof: bool = false
 var forest_roof_repaired: bool = false
+## 屋顶唯一（最右侧）漏点；补好即 forest_puzzle_done
 var forest_leak_1: bool = false
-var forest_leak_2: bool = false
-var forest_leak_3: bool = false
 
 # ── 住宅 AbandonedHouse ──
 var family_photo_found: bool = false
@@ -174,31 +173,21 @@ func set_forest_on_roof(v: bool) -> void:
 	state_changed.emit()
 
 
-func is_forest_leak_patched(idx: int) -> bool:
-	match idx:
-		1:
-			return forest_leak_1
-		2:
-			return forest_leak_2
-		3:
-			return forest_leak_3
-	return true
+## 屋顶唯一漏点是否已补好
+func is_forest_leak_patched() -> bool:
+	return forest_leak_1
 
 
-## 用木板补屋顶漏雨处（idx = 1..3）；返回 true 表示 3 处已全部补好（本次完成后同时置 forest_puzzle_done）
-func patch_forest_leak(idx: int) -> bool:
-	match idx:
-		1:
-			forest_leak_1 = true
-		2:
-			forest_leak_2 = true
-		3:
-			forest_leak_3 = true
-	if forest_leak_1 and forest_leak_2 and forest_leak_3:
-		forest_roof_repaired = true
-		forest_puzzle_done = true
+## 用木板补屋顶唯一（最右侧）漏点；若已补过直接返回 forest_roof_repaired；
+## 本次补好后同时置 forest_roof_repaired / forest_puzzle_done，返回 true
+func patch_forest_leak() -> bool:
+	if forest_roof_repaired:
+		return forest_roof_repaired
+	forest_leak_1 = true
+	forest_roof_repaired = true
+	forest_puzzle_done = true
 	state_changed.emit()
-	return forest_roof_repaired
+	return true
 
 
 func take_letter(id: String) -> bool:
@@ -227,7 +216,7 @@ const BOOL_FIELDS: Array = [
 	"prologue_done", "has_lens", "office_sign_moved",
 	"sign_read", "has_wood", "bridge_repaired", "letter_1_delivered", "xiulan_talked", "forest_puzzle_done",
 	"forest_box_opened", "has_plank_forest", "forest_roof_requested", "forest_ladder_found", "forest_ladder_placed",
-	"forest_on_roof", "forest_roof_repaired", "forest_leak_1", "forest_leak_2", "forest_leak_3",
+	"forest_on_roof", "forest_roof_repaired", "forest_leak_1",
 	"family_photo_found", "has_match", "candle_lit", "diary_found", "diary_dried",
 	"diary_complete", "correct_room_found", "chime_heard", "box_latch_open", "box_lid_open",
 	"house_passage_open", "letter_2_delivered",
@@ -302,8 +291,6 @@ func reset_level_fields(level_key: String) -> void:
 			forest_on_roof = false
 			forest_roof_repaired = false
 			forest_leak_1 = false
-			forest_leak_2 = false
-			forest_leak_3 = false
 			for c in ["forest_sign"]:
 				clues_found.erase(c)
 			for h in ["forest_notice", "forest_net", "forest_stove"]:
@@ -377,8 +364,6 @@ func apply_skip_state(level_key: String) -> void:
 			forest_on_roof = false
 			forest_roof_repaired = true
 			forest_leak_1 = true
-			forest_leak_2 = true
-			forest_leak_3 = true
 		"abandoned_house":
 			letter_2_delivered = true
 		"lighthouse":

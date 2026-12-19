@@ -12,7 +12,7 @@
 size = Vector2(90.5, 69.5)
 
 [sub_resource type="RectangleShape2D" id="shape_lockbox"]
-size = Vector2(80, 72)
+size = Vector2(120, 108)
 
 [node name="SegA" type="Node2D" unique_id=2124515892]
 
@@ -54,13 +54,13 @@ sprite_open = ExtResource("31_box_open")
 
 [node name="Visual" type="Sprite2D" parent="Lockbox"]
 texture_filter = 1
-scale = Vector2(2, 2)
+scale = Vector2(3, 3)
 texture = ExtResource("30_box_locked")
 
 [node name="LockIcon" type="Sprite2D" parent="Lockbox"]
 texture_filter = 1
 position = Vector2(0, 2)
-scale = Vector2(1.8, 1.8)
+scale = Vector2(2.7, 2.7)
 texture = ExtResource("32_dial_lock")
 
 [node name="Shape" type="CollisionShape2D" parent="Lockbox"]

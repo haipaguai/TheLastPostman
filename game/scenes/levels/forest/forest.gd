@@ -4,12 +4,12 @@ extends Node2D
 ## SegmentHolder；跨段走 LevelManager.transition_then 黑屏转场，回调里 free 旧段、实例化新段并重置边界/相机。
 ##
 ## 重构后的森林谜题链（状态全在 GameState）：
-##   1) A 段公告板（forest_notice_lines，可重复读）读出四个数字：9 户→1 户、7 旬、屋顶漏 3 处 → 9173
+##   1) A 段公告板（forest_notice_lines，可重复读）读出四个数字：9 户→1 户、7 旬、连下 3 天雨 → 9173
 ##   2) A 段路边的木箱（Lockbox，四位转盘锁 9173）：对上 → forest_box_opened + has_plank_forest（木板）
 ##   3) 进 B 段与秀兰说话 → 交信 → 她拜托修屋顶（forest_roof_requested）
 ##   4) 屋右侧荒草（Grass）：有木板 → 拨开荒草，露出倒伏在草里的旧木梯（forest_ladder_found）
 ##   5) 木梯（LadderBottom）：扶起梯子靠到屋檐（forest_ladder_placed，朝屋顶漏水一侧斜靠）→ 爬上梯子（forest_on_roof，主角切换为背面视角）
-##   6) 屋顶 3 处漏（Leak1/2/3）：必须走到对应漏点旁、按 1→2→3 顺序用木板补好（主角需移动三次）→ forest_roof_repaired + forest_puzzle_done
+##   6) 屋顶唯一最右侧漏点（LeakRight）：走到漏点旁用木板补好 → forest_roof_repaired + forest_puzzle_done
 ##   7) 从屋檐边（LadderTop）顺梯子下去 → 恢复侧面视角，B 段右侧空气墙解除，向右走进住宅，结算评级
 ##
 ## 边界：A 段向右到 SEG_A_EXIT_X 无条件下切 B 段；B 段左侧 SEG_B_RETURN_X 回 A 段，回 A 时落在 A 段右侧（SEG_A_RETURN_X）朝左；
