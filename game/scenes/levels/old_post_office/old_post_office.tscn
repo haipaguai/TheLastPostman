@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=3 uid="uid://b0office01pst00"]
+[gd_scene load_steps=37 format=3 uid="uid://b0office01pst00"]
 
 [ext_resource type="Script" path="res://scenes/levels/old_post_office/old_post_office.gd" id="1_office"]
 [ext_resource type="Script" path="res://components/item.gd" id="2_item"]
@@ -27,6 +27,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/intro/office_intro_03_post_office.png" id="tex_intro_3"]
 [ext_resource type="Texture2D" path="res://assets/art/intro/office_intro_04_push_door.png" id="tex_intro_4"]
 [ext_resource type="Shader" path="res://assets/shaders/old_film_overlay.gdshader" id="shader_film"]
+[ext_resource type="PackedScene" path="res://scenes/levels/old_post_office/drawer_digit_lock.tscn" id="scene_drawer_lock"]
 
 [sub_resource type="RectangleShape2D" id="shape_route_map"]
 size = Vector2(64, 48)
@@ -287,6 +288,12 @@ modulate = Color(1, 1, 1, 0)
 offset_right = 640.0
 offset_bottom = 360.0
 mouse_filter = 2
+
+[node name="DrawerLock" parent="." instance=ExtResource("scene_drawer_lock")]
+
+[node name="SfxUnlock" type="AudioStreamPlayer" parent="."]
+
+[node name="SfxTick" type="AudioStreamPlayer" parent="."]
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
 position = Vector2(160, 264)

@@ -194,7 +194,7 @@ func reset_level_fields(level_key: String) -> void:
 			prologue_done = false
 			has_lens = false
 			office_sign_moved = false
-			for c in ["office_lens", "office_route_map", "office_word_plate", "office_rule_sign"]:
+			for c in ["office_lens", "office_route_map", "office_word_plate", "office_rule_sign", "office_drawer_unlocked"]:
 				clues_found.erase(c)
 			for h in ["office_front_door", "office_route_map", "office_rule_sign"]:
 				hidden_found.erase(h)

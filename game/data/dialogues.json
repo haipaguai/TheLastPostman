@@ -4,6 +4,7 @@
 		"item_letter_02_office": "拿起这封信",
 		"item_letter_03_office": "拿起这封信",
 		"container_desk_drawer_office": "拉开抽屉",
+		"container_desk_drawer_office_locked": "看看抽屉上的锁",
 		"container_desk_drawer_office_empty": "抽屉空了",
 		"item_rule_sign_office": "看告示牌",
 		"item_rule_sign_office_move": "把木牌挪到告示上",
@@ -636,6 +637,10 @@
 		"dev_save_done": "已手动写入 save.json",
 		"dev_save_no_level": "当前不在关卡中，未写入存档",
 		"dev_scroll_up": "▲ 上翻",
-		"dev_scroll_down": "▼ 下翻"
+		"dev_scroll_down": "▼ 下翻",
+		"office_lock_title": "抽屉上的数字锁",
+		"office_lock_hint": "拨动滚轮，对准四位数字",
+		"office_lock_key_hint": "← → 选位 · ↑ ↓ 拨动 · 也可点滚轮",
+		"office_lock_close": "先不开了"
 	}
 }

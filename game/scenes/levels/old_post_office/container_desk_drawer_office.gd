@@ -1,10 +1,13 @@
 extends Interactable
 ## container_desk_drawer_office：柜台正面小抽屉（container）。
-## 三封信收纳在抽屉里：首次拉开抽屉一次收齐三封信（随后由序章控制器依次展示），
-## 同时取得抽屉角落的旧放大镜（保留 #8 邮路图隐藏谜题）；再交互提示抽屉已空。
+## 谜题：抽屉上了四位数字滚轮锁（密码 0910，来自公示板全家福空白处的白色散乱数字）；
+## 未解锁时交互只请求打开数字锁界面（由序章控制器弹出 DrawerLock），不解锁不取信。
+## 解锁后（GameState 线索 office_drawer_unlocked）再交互一次拿齐三封信（控制器依次展示）
+## 与抽屉角落的旧放大镜（保留 #8 邮路图隐藏谜题）；之后提示抽屉已空。
 ## 契约：节点不存状态，状态读写 GameState；文案只走 StoryDB。
 
 const LETTER_IDS: Array[String] = ["letter_01", "letter_02", "letter_03"]
+const UNLOCK_CLUE: String = "office_drawer_unlocked"
 
 @export var interact_size: Vector2 = Vector2(64, 48)
 @export var shape_offset: Vector2 = Vector2.ZERO
@@ -43,9 +46,15 @@ func _all_letters_taken() -> bool:
 
 
 func get_prompt() -> String:
-	if not _drawer_empty():
-		return StoryDB.get_prompt("container_desk_drawer_office")
-	return StoryDB.get_prompt("container_desk_drawer_office_empty")
+	if _drawer_empty():
+		return StoryDB.get_prompt("container_desk_drawer_office_empty")
+	if is_locked():
+		return StoryDB.get_prompt("container_desk_drawer_office_locked")
+	return StoryDB.get_prompt("container_desk_drawer_office")
+
+
+func is_locked() -> bool:
+	return not GameState.has_clue(UNLOCK_CLUE)
 
 
 func can_interact() -> bool:
@@ -56,6 +65,21 @@ func _do_interact() -> void:
 	if _drawer_empty():
 		dialogue_requested.emit("office_drawer_empty")
 		return
+	if is_locked():
+		# 抽屉上了锁：请求序章控制器弹出四位数字滚轮锁界面
+		dialogue_requested.emit("drawer:locked")
+		return
+	_take_letters_and_report()
+
+
+## 数字锁对出 0910 后由序章控制器调用：直接取信并进入展示流程
+func unlock_and_open() -> void:
+	if _drawer_empty():
+		return
+	_take_letters_and_report()
+
+
+func _take_letters_and_report() -> void:
 	for id in LETTER_IDS:
 		GameState.take_letter(id)
 	if not GameState.has_lens:

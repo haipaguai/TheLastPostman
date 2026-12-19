@@ -19,6 +19,9 @@ const INTRO_FADE_IN: float = 0.7
 const INTRO_HOLD: float = 3.2
 const INTRO_FADE_OUT: float = 0.6
 const INTRO_ZOOM: float = 1.035
+## 抽屉数字锁（密码 0910）与开锁音效
+const DRAWER_UNLOCK_SFX: String = "res://assets/audio/sfx/drawer_lock_unlock.wav"
+const DRAWER_TICK_SFX: String = "res://assets/audio/sfx/drawer_lock_tick.wav"
 
 @onready var hud: CanvasLayer = $HUD
 @onready var player: CharacterBody2D = $Player
@@ -26,12 +29,18 @@ const INTRO_ZOOM: float = 1.035
 @onready var intro_slides: CanvasLayer = $IntroSlides
 @onready var intro_slide: TextureRect = $IntroSlides/Slide
 @onready var intro_film: ColorRect = $IntroSlides/FilmOverlay
+@onready var drawer_lock: CanvasLayer = $DrawerLock
+@onready var drawer: Interactable = $Interactables/ContainerDeskDrawerOffice
+@onready var sfx_unlock: AudioStreamPlayer = $SfxUnlock
+@onready var sfx_tick: AudioStreamPlayer = $SfxTick
 
 var _transitioning: bool = false
 ## 片头照片轮播
 var _intro_playing: bool = false
 var _intro_index: int = 0
 var _intro_time: float = 0.0
+## 抽屉数字锁界面是否打开
+var _lock_open: bool = false
 ## 公示板全家福放大展示
 var _photo_open: bool = false
 ## 抽屉取信展示流程：""（空闲）/ "intro"（抽屉对白）/ "letters"（依次展示三封信）/ "outro"（收尾独白）
@@ -53,7 +62,18 @@ func _ready() -> void:
 			node.opened.connect(_on_door_opened)
 	player.prompt_changed.connect(hud.set_prompt)
 	hud.modal_changed.connect(_on_modal_changed)
+	_setup_sfx()
+	drawer_lock.connect("unlocked", _on_drawer_unlocked)
+	drawer_lock.connect("canceled", _on_drawer_lock_canceled)
+	drawer_lock.connect("digit_changed", _on_lock_digit_changed)
 	_start_intro_slides()
+
+
+func _setup_sfx() -> void:
+	if ResourceLoader.exists(DRAWER_UNLOCK_SFX):
+		sfx_unlock.stream = load(DRAWER_UNLOCK_SFX) as AudioStream
+	if ResourceLoader.exists(DRAWER_TICK_SFX):
+		sfx_tick.stream = load(DRAWER_TICK_SFX) as AudioStream
 
 
 # ── 片头黑白照片轮播（黑底淡入淡出 + 缓慢推近，交互键/点击可跳过） ──────
@@ -150,6 +170,9 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_finish_intro_slides()
 		return
+	# 数字锁打开时输入交给 DrawerLock 自己处理（Esc/方向键/数字键/按钮），这里不抢
+	if _lock_open:
+		return
 	if not _photo_open:
 		return
 	if _is_advance_event(event):
@@ -162,6 +185,9 @@ func _input(event: InputEvent) -> void:
 func _on_dialogue_requested(dialogue_id: String) -> void:
 	if dialogue_id == "photo:family_photo":
 		_open_photo_view()
+		return
+	if dialogue_id == "drawer:locked":
+		_open_drawer_lock()
 		return
 	if dialogue_id == "office_drawer_open":
 		_begin_drawer_sequence()
@@ -200,6 +226,46 @@ func _close_photo_view() -> void:
 	_photo_open = false
 	photo_viewer.visible = false
 	set_modal_open(false)
+
+
+# ── 抽屉四位数字锁（0910）：对上即开并直接取信 ────────────────────
+
+func _open_drawer_lock() -> void:
+	if _lock_open:
+		return
+	_lock_open = true
+	drawer_lock.visible = true
+	drawer_lock.call("open_lock")
+	set_modal_open(true)
+
+
+func _on_drawer_lock_canceled() -> void:
+	if not _lock_open:
+		return
+	_lock_open = false
+	drawer_lock.call("close_lock")
+	set_modal_open(false)
+
+
+func _on_lock_digit_changed() -> void:
+	if sfx_tick.stream != null:
+		sfx_tick.play()
+
+
+func _on_drawer_unlocked() -> void:
+	if not _lock_open:
+		return
+	_lock_open = false
+	drawer_lock.call("close_lock")
+	# 记住抽屉已解锁（回到本关/读档都不再上锁），并播出开锁音效
+	GameState.add_clue("office_drawer_unlocked")
+	GameState.notify_changed()
+	if sfx_unlock.stream != null:
+		sfx_unlock.play()
+	set_modal_open(false)
+	# 数字对了直接打开抽屉并取信：由抽屉脚本发 office_drawer_open 进入取信展示流程
+	drawer.call("unlock_and_open")
+	hud.set_letter_count(GameState.letters_taken.size(), 3)
 
 
 # ── 抽屉取三封信：对白 → 依次展示 letter_01/02/03 → 收尾独白 ─────
