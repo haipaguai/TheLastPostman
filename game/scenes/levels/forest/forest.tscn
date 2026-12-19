@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://b0forest001fst0"]
+[gd_scene load_steps=5 format=3 uid="uid://b0forest001fst0"]
 
 [ext_resource type="Script" path="res://scenes/levels/forest/forest.gd" id="1_forest"]
 [ext_resource type="PackedScene" path="res://components/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/levels/forest/forest_digit_lock.tscn" id="4_lock"]
 
 [node name="Forest" type="Node2D"]
 script = ExtResource("1_forest")
@@ -24,3 +25,5 @@ limit_bottom = 360
 position_smoothing_enabled = false
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="ForestLock" parent="." instance=ExtResource("4_lock")]

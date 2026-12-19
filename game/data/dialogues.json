@@ -32,6 +32,14 @@
 		"item_notice_forest": "拨开藤蔓",
 		"item_fishing_net_forest": "看旧渔网",
 		"container_stove_forest": "看看灶上",
+		"device_lockbox_forest_locked": "查看木箱",
+		"device_lockbox_forest_open": "打开的木箱",
+		"item_grass_forest": "拨开荒草",
+		"item_grass_forest_plank": "用木板拨开荒草",
+		"device_ladder_forest_place": "把梯子靠到屋檐",
+		"device_ladder_forest_climb": "爬上梯子",
+		"device_ladder_forest_down": "顺着梯子下去",
+		"roof_leak_forest": "用木板补漏",
 		"item_photo_1_group_house": "看照片",
 		"item_photo_1_group_house_done": "照片收好了",
 		"item_photo_2_portrait_house": "看照片",
@@ -169,7 +177,9 @@
 			"我等他回来。"
 		],
 		"forest_delivered": [
-			"信……是阿念写来的。他平安就好。"
+			"信……是阿念写来的。他平安就好。",
+			"屋顶漏了 3 处，一到雨天，屋里没一块干地方……",
+			"你要是能帮我修修屋顶，就太好了。"
 		],
 		"forest_crate_settled": [
 			"木箱卡稳了，踩上去刚好够得着棚檐。"
@@ -209,8 +219,37 @@
 		],
 		"forest_notice_lines": [
 			"拨开藤蔓，后面钉着一张褪色的告示。",
-			"「全镇撤离，渔港封闭。」",
-			"落款的日期，是那年冬月。"
+			"「渔港战后清点：战乱前 9 户人家，如今只剩 1 户。」",
+			"「仅剩的老太太已 7 旬，孩子外出打工，孤苦伶仃。」",
+			"「她家屋顶漏了 3 处，一到雨天，屋里没有一块干处。」",
+			"「望路过的好心人搭把手，帮她补补屋顶。」",
+			"落款：镇公所，冬月。"
+		],
+		"forest_box_open": [
+			"咔哒一声，锁开了。",
+			"箱子里只放着一块磨得发亮的木板。",
+			"我把木板收了起来。"
+		],
+		"forest_box_empty": [
+			"木箱已经空了。"
+		],
+		"forest_grass_plain": [
+			"一丛半人高的荒草。",
+			"草根底下好像藏着什么，徒手拨不开。"
+		],
+		"forest_ladder_found": [
+			"拿木板拨开荒草，墙根下斜靠着一架旧木梯。",
+			"梯子还结实，够得着屋檐。"
+		],
+		"forest_ladder_place": [
+			"我把梯子扶起来，稳稳靠在了屋檐上。"
+		],
+		"forest_roof_leak_pat": [
+			"用木板把漏雨的地方盖严实了。"
+		],
+		"forest_roof_fixed": [
+			"屋顶上漏雨的 3 处都补好了。",
+			"（屋里传来秀兰的声音）这下下雨也不怕了……谢谢你，孩子。"
 		],
 		"forest_net_lines": [
 			"棚角挂着一张破旧的渔网，补丁摞着补丁。",
@@ -545,6 +584,10 @@
 		"office_sign_text_open": "前门 从外面能开",
 		"office_plate_text": "能开",
 		"result_forest_done": "［交互键］继续赶路",
+		"forest_lock_title": "木箱上的数字锁",
+		"forest_lock_hint": "拨动滚轮，对准四位数字",
+		"forest_lock_key_hint": "← → 选位 · ↑ ↓ 拨动 · 也可点滚轮",
+		"forest_lock_close": "先不开了",
 		"result_house_done": "［交互键］离开陈宅",
 		"result_lighthouse_done": "全篇完",
 		"result_hint_wait": "［交互键］继续",

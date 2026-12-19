@@ -7,12 +7,38 @@
 [ext_resource type="Texture2D" uid="uid://dni52meshovof" path="res://assets/art/props/forest/stove.png" id="11_stove"]
 [ext_resource type="Texture2D" uid="uid://damsg5p846j8d" path="res://assets/art/props/forest/bowl.png" id="12_bowl"]
 [ext_resource type="Texture2D" uid="uid://c7cyr7vifxdc1" path="res://assets/art/props/forest/forest_house.png" id="14_house"]
+[ext_resource type="Script" path="res://scenes/levels/forest/device_lockbox_forest.gd" id="20_lockbox"]
+[ext_resource type="Script" path="res://scenes/levels/forest/item_grass_forest.gd" id="21_grass"]
+[ext_resource type="Script" path="res://scenes/levels/forest/device_ladder_forest.gd" id="22_ladder"]
+[ext_resource type="Script" path="res://scenes/levels/forest/roof_leak_forest.gd" id="23_leak"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/box_locked.png" id="30_box_locked"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/box_open.png" id="31_box_open"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/dial_lock.png" id="32_dial_lock"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/grass_clump.png" id="33_grass"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/ladder_old.png" id="34_ladder"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/roof_leak.png" id="35_hole"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/plank.png" id="36_plank"]
 
 [sub_resource type="RectangleShape2D" id="shape_npc"]
 size = Vector2(80, 96)
 
 [sub_resource type="RectangleShape2D" id="shape_stove"]
 size = Vector2(64, 72)
+
+[sub_resource type="RectangleShape2D" id="shape_lockbox"]
+size = Vector2(44, 40)
+
+[sub_resource type="RectangleShape2D" id="shape_grass"]
+size = Vector2(54, 38)
+
+[sub_resource type="RectangleShape2D" id="shape_ladder_bottom"]
+size = Vector2(28, 100)
+
+[sub_resource type="RectangleShape2D" id="shape_ladder_top"]
+size = Vector2(34, 30)
+
+[sub_resource type="RectangleShape2D" id="shape_leak"]
+size = Vector2(24, 16)
 
 [node name="SegB" type="Node2D" unique_id=56024785]
 
@@ -74,3 +100,142 @@ texture = ExtResource("12_bowl")
 
 [node name="Shape" type="CollisionShape2D" parent="FarBank/Stove" unique_id=1939443082]
 shape = SubResource("shape_stove")
+
+[node name="Lockbox" type="Area2D" parent="."]
+position = Vector2(232, 284)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("20_lockbox")
+object_id = "device_lockbox_forest"
+interact_type = "device"
+sprite_locked = ExtResource("30_box_locked")
+sprite_open = ExtResource("31_box_open")
+
+[node name="Visual" type="Sprite2D" parent="Lockbox"]
+texture_filter = 1
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("30_box_locked")
+
+[node name="LockIcon" type="Sprite2D" parent="Lockbox"]
+texture_filter = 1
+position = Vector2(0, 1)
+scale = Vector2(0.95, 0.95)
+texture = ExtResource("32_dial_lock")
+
+[node name="Shape" type="CollisionShape2D" parent="Lockbox"]
+shape = SubResource("shape_lockbox")
+
+[node name="Grass" type="Area2D" parent="."]
+position = Vector2(552, 280)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("21_grass")
+object_id = "item_grass_forest"
+interact_type = "item"
+
+[node name="Visual" type="Sprite2D" parent="Grass"]
+texture_filter = 1
+texture = ExtResource("33_grass")
+
+[node name="Shape" type="CollisionShape2D" parent="Grass"]
+shape = SubResource("shape_grass")
+
+[node name="LadderBottom" type="Area2D" parent="."]
+position = Vector2(556, 300)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("22_ladder")
+object_id = "device_ladder_forest"
+interact_type = "device"
+role = "bottom"
+found_pos = Vector2(556, 300)
+placed_pos = Vector2(508, 300)
+
+[node name="Visual" type="Sprite2D" parent="LadderBottom"]
+texture_filter = 1
+position = Vector2(0, -75.60001)
+scale = Vector2(1, 1.35)
+texture = ExtResource("34_ladder")
+
+[node name="Shape" type="CollisionShape2D" parent="LadderBottom"]
+position = Vector2(0, -50)
+shape = SubResource("shape_ladder_bottom")
+
+[node name="LadderTop" type="Area2D" parent="."]
+visible = false
+position = Vector2(448, 156)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("22_ladder")
+object_id = "device_ladder_forest_top"
+interact_type = "device"
+role = "top"
+
+[node name="Shape" type="CollisionShape2D" parent="LadderTop"]
+shape = SubResource("shape_ladder_top")
+
+[node name="Leak1" type="Area2D" parent="."]
+position = Vector2(350, 176)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("23_leak")
+object_id = "roof_leak_forest_1"
+interact_type = "device"
+leak_index = 1
+
+[node name="HoleVisual" type="Sprite2D" parent="Leak1"]
+texture_filter = 1
+texture = ExtResource("35_hole")
+
+[node name="PatchVisual" type="Sprite2D" parent="Leak1"]
+visible = false
+texture_filter = 1
+scale = Vector2(0.72, 0.8)
+texture = ExtResource("36_plank")
+
+[node name="Shape" type="CollisionShape2D" parent="Leak1"]
+shape = SubResource("shape_leak")
+
+[node name="Leak2" type="Area2D" parent="."]
+position = Vector2(404, 152)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("23_leak")
+object_id = "roof_leak_forest_2"
+interact_type = "device"
+leak_index = 2
+
+[node name="HoleVisual" type="Sprite2D" parent="Leak2"]
+texture_filter = 1
+texture = ExtResource("35_hole")
+
+[node name="PatchVisual" type="Sprite2D" parent="Leak2"]
+visible = false
+texture_filter = 1
+scale = Vector2(0.72, 0.8)
+texture = ExtResource("36_plank")
+
+[node name="Shape" type="CollisionShape2D" parent="Leak2"]
+shape = SubResource("shape_leak")
+
+[node name="Leak3" type="Area2D" parent="."]
+position = Vector2(450, 182)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("23_leak")
+object_id = "roof_leak_forest_3"
+interact_type = "device"
+leak_index = 3
+
+[node name="HoleVisual" type="Sprite2D" parent="Leak3"]
+texture_filter = 1
+texture = ExtResource("35_hole")
+
+[node name="PatchVisual" type="Sprite2D" parent="Leak3"]
+visible = false
+texture_filter = 1
+scale = Vector2(0.72, 0.8)
+texture = ExtResource("36_plank")
+
+[node name="Shape" type="CollisionShape2D" parent="Leak3"]
+shape = SubResource("shape_leak")

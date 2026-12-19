@@ -1,18 +1,29 @@
 extends Node2D
-## 森林关控制器：A 段（入口/告示牌）→ B 段（小屋/秀兰/灶台）→ 完成谜题后向右进住宅。
+## 森林关控制器：A 段（入口/公告板）→ B 段（小屋/秀兰/灶台/木箱/荒草/木梯/屋顶）→ 修好屋顶后向右进住宅。
 ## 场景拆为两段独立分段（segments/forest_seg_a.tscn、forest_seg_b.tscn），控制器一次只实例化一段挂到
 ## SegmentHolder；跨段走 LevelManager.transition_then 黑屏转场，回调里 free 旧段、实例化新段并重置边界/相机。
-## 谜题重构期：旧谜题物件（木板/木箱/断桥/修理点/出口门等）已从两段场景移除；
-##   · A 段向右走到 SEG_A_EXIT_X 即切到 B 段（不设条件）
-##   · B 段未完成谜题（GameState.forest_puzzle_done=false）且未交信时右侧是空气墙（max_x=SEG_B_AIRWALL_X）
-##   · B 段已完成谜题或已把信交给秀兰（letter_1_delivered）时右侧放行（max_x=SEG_B_MAX_X_DONE），走到 SEG_B_EXIT_X 向右进住宅
+##
+## 重构后的森林谜题链（状态全在 GameState）：
+##   1) A 段公告板（forest_notice_lines）读出四个数字：9 户→1 户、7 旬、屋顶漏 3 处 → 9173
+##   2) B 段屋前木箱（Lockbox）四位转盘锁：对上 9173 → forest_box_opened + has_plank_forest（木板）
+##   3) 与秀兰说话 → 交信 → 她拜托修屋顶（forest_roof_requested）
+##   4) 屋右侧荒草（Grass）：有木板 → 拨开露出旧木梯（forest_ladder_found）
+##   5) 木梯（LadderBottom）：把梯子靠到屋檐（forest_ladder_placed）→ 爬上梯子（forest_on_roof）
+##   6) 屋顶 3 处漏（Leak1/2/3）：用木板依次补好 → forest_roof_repaired + forest_puzzle_done
+##   7) 从屋檐边（LadderTop）顺梯子下去 → B 段右侧空气墙解除，向右走进住宅，结算评级
+##
+## 边界：A 段向右到 SEG_A_EXIT_X 无条件下切 B 段；B 段左侧 SEG_B_RETURN_X 回 A 段；
+##       B 段未完成谜题时右侧是空气墙（max_x=SEG_B_AIRWALL_X），forest_puzzle_done 后放行走到 SEG_B_EXIT_X 进住宅；
+##       角色在屋顶时只允许在屋顶范围内行走（ROOF_MIN_X..ROOF_MAX_X）。
+##
 ## 松耦合对接（缺件时 push_warning 优雅跳过）：
-##   Player：节点名 "Player"，信号 prompt_changed(text)，方法 set_input_enabled(bool) / refresh_prompt()。
+##   Player：节点名 "Player"，信号 prompt_changed(text)，方法 set_input_enabled(bool) / refresh_prompt() /
+##           set_floor_y(y) / min_x / max_x。
 ##   HUD：节点名 "HUD"，方法 set_prompt(text) / show_dialogue(id) / show_result(rating, time, hits, total) /
 ##        set_result_hint(text) / is_result_open() / dismiss_result()，信号 modal_changed(is_open)。
 ## 契约方法：switch_room / set_modal_open / get_current_room；本关无房间切换。
 
-enum FlowPhase { IDLE, LETTER_OPEN, DELIVERED_LINE, DONE }
+enum FlowPhase { IDLE, LETTER_OPEN, DELIVERED_LINE, ROOF_FIXED_LINE, DONE }
 
 const HIDDEN_KEYS: Array = ["forest_notice", "forest_net", "forest_stove"]
 const FOREST_T_A: float = 150.0
@@ -30,6 +41,14 @@ const SEG_B_RETURN_X: float = 30.0
 const SEG_B_AIRWALL_X: float = 600.0
 const SEG_B_MAX_X_DONE: float = 640.0
 const SEG_B_EXIT_X: float = 612.0
+## 地面高度（B 段小屋地面线，也用于从屋顶下梯后的落点）
+const GROUND_Y: float = 300.0
+## 屋顶行走：站立 y、左右边界、上梯落点、下梯落点
+const ROOF_STAND_Y: float = 184.0
+const ROOF_MIN_X: float = 318.0
+const ROOF_MAX_X: float = 462.0
+const ROOF_ENTER_POS: Vector2 = Vector2(444.0, 184.0)
+const LADDER_DESCEND_POS: Vector2 = Vector2(504.0, 300.0)
 
 var _phase: int = FlowPhase.IDLE
 
@@ -38,6 +57,9 @@ var _hud: Node = null
 var _segment_root: Node = null
 var _seg: int = SEG_A
 var _npc: Node = null
+var _lockbox: Node = null
+var _lock_ui: CanvasLayer = null
+var _lock_open: bool = false
 
 var _result_shown_at: int = 0
 
@@ -47,6 +69,7 @@ func _ready() -> void:
 
 	_player = get_node_or_null("Player")
 	_hud = get_node_or_null("HUD")
+	_lock_ui = get_node_or_null("ForestLock")
 
 	# 直接以 forest 为启动场景运行时，确保计时器处于运行状态（走 LevelManager.goto 时已是运行态）
 	if not LevelManager.is_processing():
@@ -54,6 +77,7 @@ func _ready() -> void:
 		LevelManager.timer_paused = false
 		LevelManager.set_process(true)
 
+	_connect_lock_ui()
 	_load_segment(SEG_A)
 
 	_connect_player()
@@ -79,6 +103,16 @@ func _connect_hud() -> void:
 		_hud.connect("modal_changed", _on_modal_changed)
 
 
+func _connect_lock_ui() -> void:
+	if _lock_ui == null:
+		push_warning("Forest: 缺少 ForestLock 节点，木箱数字锁界面不可用")
+		return
+	if _lock_ui.has_signal("unlocked"):
+		_lock_ui.connect("unlocked", _on_lock_unlocked)
+	if _lock_ui.has_signal("canceled"):
+		_lock_ui.connect("canceled", _on_lock_canceled)
+
+
 func _connect_interactables() -> void:
 	for node in get_tree().get_nodes_in_group("interactables"):
 		if not is_ancestor_of(node):
@@ -90,6 +124,12 @@ func _connect_interactables() -> void:
 			node.connect("dialogue_requested", _on_dialogue_requested)
 		if node.has_signal("delivery_completed") and not node.is_connected("delivery_completed", _on_delivery_completed):
 			node.connect("delivery_completed", _on_delivery_completed)
+		if node.has_signal("lock_requested") and not node.is_connected("lock_requested", _on_lock_requested):
+			node.connect("lock_requested", _on_lock_requested)
+		if node.has_signal("climb_requested") and not node.is_connected("climb_requested", _on_climb_requested):
+			node.connect("climb_requested", _on_climb_requested)
+		if node.has_signal("descend_requested") and not node.is_connected("descend_requested", _on_descend_requested):
+			node.connect("descend_requested", _on_descend_requested)
 
 
 # ── 分段实例化 / 跨段切换 ────────────────────────────────────────
@@ -116,9 +156,14 @@ func _load_segment(which: int) -> void:
 
 	# 重解析本段内引用（旧段已 free，不能缓存）
 	_npc = seg.get_node_or_null("FarBank/NpcXiulan")
+	_lockbox = seg.get_node_or_null("Lockbox")
 
 	if _player != null:
-		# 落点：A 段入口；B 段左侧落脚点
+		# 落点：A 段入口；B 段左侧落脚点；一律回地面
+		if bool(GameState.forest_on_roof):
+			GameState.set_forest_on_roof(false)
+		if _player.has_method("set_floor_y"):
+			_player.call("set_floor_y", GROUND_Y)
 		var entry: Vector2 = Vector2(48, 300) if which == SEG_A else Vector2(110, 300)
 		_player.position = entry
 		# 世界宽度严格 640：角色半宽 16，左右各留 24
@@ -135,14 +180,18 @@ func _load_segment(which: int) -> void:
 	_sync_from_state()
 
 
-## 右侧是否放行：完成谜题，或已完成秀兰交信（forest_delivered 流程走完即可继续向右进住宅）
+## 右侧是否放行：只看森林谜题（修好屋顶）是否完成
 func _can_exit_right() -> bool:
-	return GameState.forest_puzzle_done or GameState.letter_1_delivered
+	return GameState.forest_puzzle_done
 
 
-## B 段右侧边界：未解锁 → 空气墙；已解锁（完成谜题/已交信）→ 放宽到右边缘，可走到出口阈值进住宅
+## 边界：屋顶模式只在屋顶范围走；地面按 A/B 段和通关状态设右边界
 func _apply_player_bounds() -> void:
 	if _player == null:
+		return
+	if GameState.forest_on_roof:
+		_player.min_x = ROOF_MIN_X
+		_player.max_x = ROOF_MAX_X
 		return
 	if _seg == SEG_A:
 		_player.max_x = 616.0
@@ -154,6 +203,8 @@ func _apply_player_bounds() -> void:
 
 func _physics_process(_delta: float) -> void:
 	if LevelManager.transitioning or _player == null:
+		return
+	if GameState.forest_on_roof or _lock_open:
 		return
 	if _seg == SEG_A:
 		if _player.position.x >= SEG_A_EXIT_X:
@@ -176,7 +227,7 @@ func _apply_segment(target: int) -> void:
 	_load_segment(target)
 
 
-## B 段完成谜题后向右走通：黑屏转场进入住宅关
+## B 段修好屋顶后向右走通：黑屏转场进入住宅关
 func _exit_to_house() -> void:
 	if LevelManager.transitioning:
 		return
@@ -212,6 +263,68 @@ func debug_enter_segment(which: int) -> void:
 	_load_segment(SEG_A if which <= 1 else SEG_B)
 
 
+# ── 木箱四位转盘锁（9173）──────────────────────────────────────
+
+func _on_lock_requested() -> void:
+	if _lock_open or _lock_ui == null:
+		return
+	if GameState.forest_box_opened:
+		return
+	_lock_open = true
+	_lock_ui.call("open_lock")
+	set_modal_open(true)
+
+
+func _on_lock_canceled() -> void:
+	if not _lock_open:
+		return
+	_lock_open = false
+	_lock_ui.call("close_lock")
+	set_modal_open(false)
+
+
+func _on_lock_unlocked() -> void:
+	if not _lock_open:
+		return
+	_lock_open = false
+	_lock_ui.call("close_lock")
+	# 开箱得木板：forest_box_opened + has_plank_forest
+	GameState.open_forest_box()
+	set_modal_open(false)
+	if _hud != null and _hud.has_method("show_dialogue"):
+		_hud.call("show_dialogue", "forest_box_open")
+	_refresh_prompt()
+
+
+# ── 梯子：上屋顶 / 下屋顶 ─────────────────────────────────────
+
+func _on_climb_requested() -> void:
+	if not GameState.forest_ladder_placed or GameState.forest_on_roof:
+		return
+	GameState.set_forest_on_roof(true)
+	if _player != null:
+		if _player.has_method("set_floor_y"):
+			_player.call("set_floor_y", ROOF_STAND_Y)
+		_player.position = ROOF_ENTER_POS
+		_apply_player_bounds()
+		if _player.has_method("refresh_prompt"):
+			_player.call("refresh_prompt")
+
+
+func _on_descend_requested() -> void:
+	if not GameState.forest_on_roof:
+		return
+	GameState.set_forest_on_roof(false)
+	if _player != null:
+		if _player.has_method("set_floor_y"):
+			_player.call("set_floor_y", GROUND_Y)
+		_player.position = LADDER_DESCEND_POS
+		_player.min_x = 24.0
+		_apply_player_bounds()
+		if _player.has_method("refresh_prompt"):
+			_player.call("refresh_prompt")
+
+
 # ── 交互 / 对话 / 交付时序 ─────────────────────────────────────
 
 func _on_interacted(_object_id: String) -> void:
@@ -223,12 +336,17 @@ func _on_interacted(_object_id: String) -> void:
 func _on_dialogue_requested(dialogue_id: String) -> void:
 	if dialogue_id.begins_with("letter:"):
 		_phase = FlowPhase.LETTER_OPEN
+	elif dialogue_id == "forest_roof_fixed":
+		_phase = FlowPhase.ROOF_FIXED_LINE
 	if _hud != null and _hud.has_method("show_dialogue"):
 		_hud.call("show_dialogue", dialogue_id)
 	else:
 		push_warning("Forest: HUD 不可用，无法显示 '%s'" % dialogue_id)
 		if _phase == FlowPhase.LETTER_OPEN:
 			_phase = FlowPhase.IDLE
+		elif _phase == FlowPhase.ROOF_FIXED_LINE:
+			_phase = FlowPhase.DONE
+			_show_rating()
 
 
 func _on_modal_changed(is_open: bool) -> void:
@@ -244,6 +362,10 @@ func _on_modal_changed(is_open: bool) -> void:
 			if _npc != null and _npc.has_method("notify_letter_panel_closed"):
 				_npc.call("notify_letter_panel_closed")
 		FlowPhase.DELIVERED_LINE:
+			# 交信后的叮嘱看完 → 秀兰拜托修屋顶（右侧仍然空气墙，等修好屋顶才放行）
+			_phase = FlowPhase.IDLE
+			GameState.request_roof_repair()
+		FlowPhase.ROOF_FIXED_LINE:
 			_phase = FlowPhase.DONE
 			_show_rating()
 		_:
@@ -257,8 +379,8 @@ func _on_delivery_completed() -> void:
 	if _hud != null and _hud.has_method("show_dialogue"):
 		_hud.call("show_dialogue", "forest_delivered")
 	else:
-		_phase = FlowPhase.DONE
-		_show_rating()
+		_phase = FlowPhase.IDLE
+		GameState.request_roof_repair()
 
 
 # ── 结算评级 ──────────────────────────────────────────────────
@@ -281,7 +403,7 @@ func _show_rating() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# 结算面板不阻塞进程：按交互键关闭面板，继续向右走进入住宅
+	# 结算面板不阻塞进程：按交互键关闭面板，下梯子后继续向右走进入住宅
 	if _hud == null:
 		return
 	if not _hud.has_method("is_result_open") or not bool(_hud.call("is_result_open")):
@@ -298,7 +420,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-# ── 状态同步（右侧空气墙/出口边界 + 提示刷新）──────────────────
+# ── 状态同步（边界 + 提示刷新）────────────────────────────────
 
 func _sync_from_state() -> void:
 	_apply_player_bounds()

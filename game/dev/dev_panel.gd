@@ -20,7 +20,10 @@ const LEVEL_FIELDS: Dictionary = {
 		"words": [],
 	},
 	"forest": {
-		"bools": ["sign_read", "has_wood", "bridge_repaired", "forest_puzzle_done", "letter_1_delivered", "xiulan_talked"],
+		"bools": ["forest_box_opened", "has_plank_forest", "forest_roof_requested", "forest_ladder_found",
+			"forest_ladder_placed", "forest_on_roof", "forest_roof_repaired", "forest_leak_1", "forest_leak_2",
+			"forest_leak_3", "forest_puzzle_done", "letter_1_delivered", "xiulan_talked",
+			"sign_read", "has_wood", "bridge_repaired"],
 		"letters": [],
 		"ints": {"crate_pushed": 2, "bridge_crank": 3},
 		"hidden": ["forest_notice", "forest_net", "forest_stove"],

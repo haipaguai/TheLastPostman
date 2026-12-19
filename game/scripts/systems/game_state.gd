@@ -19,8 +19,19 @@ var bridge_crank: int = 0
 var bridge_repaired: bool = false
 var letter_1_delivered: bool = false
 var xiulan_talked: bool = false
-## 森林重构谜题的通关标记：false 时 B 段右侧为空气墙，true 时可向右走进住宅（旧谜题脚本已不接入场景，暂由调试面板/后续谜题写入）
+## 森林重构谜题的通关标记：false 时 B 段右侧为空气墙，true 时可向右走进住宅（屋顶 3 处漏补完时置 true）
 var forest_puzzle_done: bool = false
+# ── 森林重构谜题：木箱数字锁 9173 → 木板 → 交信得修屋顶请求 → 木板拨草找梯子 → 上屋顶补 3 处漏 ──
+var forest_box_opened: bool = false
+var has_plank_forest: bool = false
+var forest_roof_requested: bool = false
+var forest_ladder_found: bool = false
+var forest_ladder_placed: bool = false
+var forest_on_roof: bool = false
+var forest_roof_repaired: bool = false
+var forest_leak_1: bool = false
+var forest_leak_2: bool = false
+var forest_leak_3: bool = false
 
 # ── 住宅 AbandonedHouse ──
 var family_photo_found: bool = false
@@ -116,6 +127,80 @@ func deliver_letter_1() -> bool:
 	return true
 
 
+# ── 森林重构谜题动作（均发 state_changed，节点脚本据此刷新视觉/提示）──
+
+## 木箱转盘锁对上 9173：开箱并拿到木板
+func open_forest_box() -> bool:
+	if forest_box_opened:
+		return false
+	forest_box_opened = true
+	has_plank_forest = true
+	state_changed.emit()
+	return true
+
+
+## 交信后秀兰拜托修屋顶
+func request_roof_repair() -> bool:
+	if forest_roof_requested:
+		return false
+	forest_roof_requested = true
+	state_changed.emit()
+	return true
+
+
+## 用木板拨开荒草，发现藏在里面的旧木梯
+func find_forest_ladder() -> bool:
+	if forest_ladder_found or not has_plank_forest:
+		return false
+	forest_ladder_found = true
+	state_changed.emit()
+	return true
+
+
+## 把梯子靠到屋檐
+func place_forest_ladder() -> bool:
+	if forest_ladder_placed or not forest_ladder_found:
+		return false
+	forest_ladder_placed = true
+	state_changed.emit()
+	return true
+
+
+## 角色是否在屋顶
+func set_forest_on_roof(v: bool) -> void:
+	if forest_on_roof == v:
+		return
+	forest_on_roof = v
+	state_changed.emit()
+
+
+func is_forest_leak_patched(idx: int) -> bool:
+	match idx:
+		1:
+			return forest_leak_1
+		2:
+			return forest_leak_2
+		3:
+			return forest_leak_3
+	return true
+
+
+## 用木板补屋顶漏雨处（idx = 1..3）；返回 true 表示 3 处已全部补好（本次完成后同时置 forest_puzzle_done）
+func patch_forest_leak(idx: int) -> bool:
+	match idx:
+		1:
+			forest_leak_1 = true
+		2:
+			forest_leak_2 = true
+		3:
+			forest_leak_3 = true
+	if forest_leak_1 and forest_leak_2 and forest_leak_3:
+		forest_roof_repaired = true
+		forest_puzzle_done = true
+	state_changed.emit()
+	return forest_roof_repaired
+
+
 func take_letter(id: String) -> bool:
 	if letters_taken.has(id):
 		return false
@@ -141,6 +226,8 @@ func trigger_hidden(key: String) -> bool:
 const BOOL_FIELDS: Array = [
 	"prologue_done", "has_lens", "office_sign_moved",
 	"sign_read", "has_wood", "bridge_repaired", "letter_1_delivered", "xiulan_talked", "forest_puzzle_done",
+	"forest_box_opened", "has_plank_forest", "forest_roof_requested", "forest_ladder_found", "forest_ladder_placed",
+	"forest_on_roof", "forest_roof_repaired", "forest_leak_1", "forest_leak_2", "forest_leak_3",
 	"family_photo_found", "has_match", "candle_lit", "diary_found", "diary_dried",
 	"diary_complete", "correct_room_found", "chime_heard", "box_latch_open", "box_lid_open",
 	"house_passage_open", "letter_2_delivered",
@@ -207,6 +294,16 @@ func reset_level_fields(level_key: String) -> void:
 			letter_1_delivered = false
 			xiulan_talked = false
 			forest_puzzle_done = false
+			forest_box_opened = false
+			has_plank_forest = false
+			forest_roof_requested = false
+			forest_ladder_found = false
+			forest_ladder_placed = false
+			forest_on_roof = false
+			forest_roof_repaired = false
+			forest_leak_1 = false
+			forest_leak_2 = false
+			forest_leak_3 = false
 			for c in ["forest_sign"]:
 				clues_found.erase(c)
 			for h in ["forest_notice", "forest_net", "forest_stove"]:
@@ -272,6 +369,16 @@ func apply_skip_state(level_key: String) -> void:
 			bridge_repaired = true
 			forest_puzzle_done = true
 			letter_1_delivered = true
+			forest_box_opened = true
+			has_plank_forest = true
+			forest_roof_requested = true
+			forest_ladder_found = true
+			forest_ladder_placed = true
+			forest_on_roof = false
+			forest_roof_repaired = true
+			forest_leak_1 = true
+			forest_leak_2 = true
+			forest_leak_3 = true
 		"abandoned_house":
 			letter_2_delivered = true
 		"lighthouse":
