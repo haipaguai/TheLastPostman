@@ -49,6 +49,7 @@
 		"device_candle_house": "点亮烛台",
 		"device_candle_house_dry": "把日记凑近烛火",
 		"device_candle_house_idle": "烛火轻轻晃着",
+		"device_stove_house": "看看灶台",
 		"item_ornament_2f_left_house": "拨一下挂饰",
 		"item_ornament_2f_right_house": "拨一下挂饰",
 		"item_ornament_3f_house": "拨一下挂饰",
@@ -56,8 +57,9 @@
 		"container_wooden_box_house_lid": "推开滑盖",
 		"container_wooden_box_house_put": "放进木盒",
 		"item_quilt_house": "看床铺",
-		"item_pillow_house": "看枕头",
+		"item_pillow_house": "捡起枕头",
 		"container_photo_frame_house": "看相框背后",
+		"item_wall_letter_house": "看墙上的信",
 		"item_diary_house": "读日记",
 		"item_diary_house_fill": "把词条按进日记空处",
 		"container_closet_kitchen_house": "推开壁橱",
@@ -96,16 +98,23 @@
 		"door_house_exit": "离开陈宅",
 		"door_house_exit_locked": "离开陈宅",
 		"door_kitchen_house": "走进厨房",
+		"door_kitchen_house_locked": "门锁着",
+		"door_kitchen_house_place": "把火柴盒放到门前",
 		"door_kitchen_back": "回到客厅",
 		"door_stairs_1f_up": "上楼",
 		"door_stairs_2f_down": "下楼",
 		"door_stairs_2f_up": "上三楼",
 		"door_stairs_3f_down": "下楼",
 		"door_room_2f_left": "推门",
+		"door_room_2f_left_locked": "门锁着",
+		"door_room_2f_left_place": "把火车票放到门前",
 		"door_room_2f_left_out": "出门",
 		"door_room_2f_right": "推门",
+		"door_room_2f_right_locked": "门锁着",
+		"door_room_2f_right_place": "把枕头放到门前",
 		"door_room_2f_right_out": "出门",
 		"door_room_3f": "推门",
+		"door_room_3f_locked": "门锁着",
 		"door_room_3f_out": "出门",
 		"door_tower_entrance_lighthouse": "推开塔门",
 		"door_lamp_room_lighthouse": "上楼去灯室",
@@ -234,7 +243,7 @@
 		"house_photo_1_lines": [
 			"一张三姐妹和母亲的老合影。",
 			"中间那个围着红围巾的，是二女儿。",
-			"红围巾很旧了，可她一直戴着。"
+			"照片背面写着一个字：晚——二女儿就是陈晚。"
 		],
 		"house_photo_1_done_lines": [
 			"合影收好了。"
@@ -346,7 +355,7 @@
 		"house_ticket_lines": [
 			"相框背后夹着一张南下的火车票。",
 			"日期在冬月初三之前。",
-			"（获得词条「相框」）"
+			"先收进邮包。"
 		],
 		"house_ticket_again": [
 			"相框背后只剩一层薄灰。"
@@ -519,8 +528,8 @@
 		],
 		"house_intro": [
 			"陈宅里静得出奇。",
-			"楼上三间卧室的门都长一个样——门牌全被摘了。",
-			"得靠屋里的东西，认出哪间是陈晚的房。"
+			"四扇门都锁着，像是专等回来的人。",
+			"先四处看看，找找开锁的线索。"
 		],
 		"house_after_letter": [
 			"信放进了木盒。",
@@ -530,6 +539,61 @@
 		"house_exit_locked": [
 			"还没把信放进木盒。",
 			"不能就这么离开。"
+		],
+		"house_door_kitchen_locked": [
+			"厨房门锁着。",
+			"门闩上留着一道小小的凹槽，像是要放什么东西上去。"
+		],
+		"house_door_kitchen_unlock": [
+			"把火柴盒放到门前——",
+			"咔哒一声，锁开了。"
+		],
+		"house_door_f2l_locked": [
+			"房门锁着。",
+			"门闩上留着一道小小的凹槽，像是要放什么东西上去。"
+		],
+		"house_door_f2l_unlock": [
+			"把火车票放到门前——",
+			"咔哒一声，锁开了。"
+		],
+		"house_door_f2r_locked": [
+			"房门锁着。",
+			"门闩上留着一道小小的凹槽，像是要放什么东西上去。"
+		],
+		"house_door_f2r_unlock": [
+			"把枕头放到门前——",
+			"咔哒一声，锁开了。"
+		],
+		"house_door_f3r_locked": [
+			"这扇门锁着。",
+			"门板上刻着一行小字：「把家里人都认全了，门就开了。」"
+		],
+		"house_f1k_enter": [
+			"厨房里冷锅冷灶。",
+			"灶膛里的火早就熄了，案板上落了一层薄灰。"
+		],
+		"house_stove_lines": [
+			"锅里还剩一点生米。"
+		],
+		"house_f2l_enter": [
+			"半边床板空着，被子只剩一床。",
+			"另一床，像是被人抱走了。"
+		],
+		"house_f2r_enter": [
+			"这是小妹的房间。",
+			"床头空着——她走到哪儿都要抱着她的枕头。"
+		],
+		"house_f3r_enter": [
+			"最里间的屋子。",
+			"五斗柜旁放着一只旧木盒。"
+		],
+		"house_pillow_pick": [
+			"走廊里落着一只枕头。",
+			"枕头上还留着浅浅的压痕。",
+			"先收进邮包。"
+		],
+		"house_photo_2_again": [
+			"单人照的背面，写着一个字：晚。"
 		],
 		"lighthouse_intro": [
 			"灯果然还黑着。",
@@ -544,6 +608,7 @@
 		"hud_letters": "信 {0}/{1}",
 		"prompt_format": "［交互键］{0}",
 		"dialogue_continue": "［交互键］继续",
+		"letter_page_hint": "［交互键］翻页　{0}/{1}",
 		"rating_title": "评级 {0}",
 		"rating_detail": "用时 {0} 秒 · 隐藏 {1}/{2}",
 		"result_switching": "正在前往森林……",

@@ -36,6 +36,16 @@ var box_latch_open: bool = false
 var box_lid_open: bool = false
 var house_passage_open: bool = false
 var letter_2_delivered: bool = false
+var has_ticket: bool = false        # 相框背后拿到的南下火车票（F2L 火车票锁）
+var has_pillow: bool = false        # F2 走廊捡到的枕头（F2R 枕头锁）
+var f1k_unlocked: bool = false      # F1K 厨房门（火柴盒）已开锁
+var f2l_unlocked: bool = false      # F2L 二楼左间门（火车票）已开锁
+var f2r_unlocked: bool = false      # F2R 二楼右间门（枕头）已开锁
+var f1k_entered: bool = false       # 进过 F1K
+var f2l_entered: bool = false       # 进过 F2L
+var f2r_entered: bool = false       # 进过 F2R
+var f3r_entered: bool = false       # 进过 F3R（只用于首次进门旁白）
+var wall_letter_read: bool = false  # 读过二楼走廊墙上的信
 
 # ── 灯塔 Lighthouse ──
 var lamp_lit: bool = false
@@ -144,6 +154,8 @@ const BOOL_FIELDS: Array = [
 	"family_photo_found", "has_match", "candle_lit", "diary_found", "diary_dried",
 	"diary_complete", "correct_room_found", "chime_heard", "box_latch_open", "box_lid_open",
 	"house_passage_open", "letter_2_delivered",
+	"has_ticket", "has_pillow", "f1k_unlocked", "f2l_unlocked", "f2r_unlocked",
+	"f1k_entered", "f2l_entered", "f2r_entered", "f3r_entered", "wall_letter_read",
 	"lamp_lit", "has_copper_wire", "has_fuse_tube", "has_fuse", "fuse_installed",
 	"wire_linked", "lighthouse_powered", "mirror_aimed", "log_page_folded",
 	"letter_3_found", "weight_on", "letter_3_delivered", "game_completed",
@@ -224,6 +236,16 @@ func reset_level_fields(level_key: String) -> void:
 			box_lid_open = false
 			house_passage_open = false
 			letter_2_delivered = false
+			has_ticket = false
+			has_pillow = false
+			f1k_unlocked = false
+			f2l_unlocked = false
+			f2r_unlocked = false
+			f1k_entered = false
+			f2l_entered = false
+			f2r_entered = false
+			f3r_entered = false
+			wall_letter_read = false
 			word_tokens.clear()
 			for c in ["house_photo_group", "house_photo_2", "house_overlay_scarf", "house_photo_3",
 					"house_overlay_room", "house_word_quilt", "house_word_pillow", "house_chime",
@@ -274,6 +296,20 @@ func apply_skip_state(level_key: String) -> void:
 			letter_1_delivered = true
 		"abandoned_house":
 			letter_2_delivered = true
+			has_match = true
+			has_ticket = true
+			has_pillow = true
+			f1k_unlocked = true
+			f2l_unlocked = true
+			f2r_unlocked = true
+			f1k_entered = true
+			f2l_entered = true
+			f2r_entered = true
+			f3r_entered = true
+			wall_letter_read = true
+			correct_room_found = true
+			box_latch_open = true
+			box_lid_open = true
 		"lighthouse":
 			lighthouse_powered = true
 			mirror_aimed = true
@@ -281,3 +317,8 @@ func apply_skip_state(level_key: String) -> void:
 			letter_3_delivered = true
 			game_completed = true
 	state_changed.emit()
+
+
+## F3R 认人锁条件：F1K/F2L/F2R 三间都进过
+func house_family_met() -> bool:
+	return f1k_entered and f2l_entered and f2r_entered
