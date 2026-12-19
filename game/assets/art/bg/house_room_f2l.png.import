@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbay6juof65db"
-path="res://.godot/imported/house_room_f.png-e5cc29e666c0994dc64a21f9f27f506b.ctex"
+uid="uid://dr3kmfxv3vqr"
+path="res://.godot/imported/house_room_f2l.png-b038dc58deb7e8a054559d042ea250d2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/bg/house_room_f.png"
-dest_files=["res://.godot/imported/house_room_f.png-e5cc29e666c0994dc64a21f9f27f506b.ctex"]
+source_file="res://assets/art/bg/house_room_f2l.png"
+dest_files=["res://.godot/imported/house_room_f2l.png-b038dc58deb7e8a054559d042ea250d2.ctex"]
 
 [params]
 

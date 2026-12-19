@@ -2,6 +2,6 @@
 
 [ext_resource type="Script" path="res://scenes/levels/abandoned_house/rooms/house_room_base.gd" id="1"]
 
-[node name="RoomF" type="Node2D"]
+[node name="RoomF2" type="Node2D"]
 script = ExtResource("1")
-room_key = "F"
+room_key = "F2"
