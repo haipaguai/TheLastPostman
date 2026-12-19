@@ -1,7 +1,7 @@
 extends Interactable
-## container_photo_frame_house：客厅墙上相框（container，隐藏点 house_ticket ＋ 词条「相框」）。
+## container_photo_frame_house：客厅墙上相框（container，背后取火车票，主线信物）。
 ## 契约：节点不存状态，成败一律读写 GameState；文案只走 StoryDB。
-## 首次交互触发隐藏点并获得词条；之后可重听。
+## 首次交互记下隐藏点 house_ticket 并获得火车票 has_ticket；保留旧彩蛋词条「相框」；之后可重听对白。
 
 @export var interact_size: Vector2 = Vector2(64, 80)
 ## 挂墙物件：交互碰撞体相对节点位置上移
@@ -44,10 +44,14 @@ func can_interact() -> bool:
 
 
 func _do_interact() -> void:
-	if not GameState.hidden_found.has("house_ticket"):
-		GameState.trigger_hidden("house_ticket")
-		GameState.add_word_token("相框")
+	if not GameState.has_ticket:
+		# 保留隐藏点记录；trigger_hidden 内部已防重复，这里先判断更明确
+		if not GameState.hidden_found.has("house_ticket"):
+			GameState.trigger_hidden("house_ticket")
+		# 旧彩蛋数据不破坏：保留线索 house_word_frame 与词条「相框」
 		GameState.add_clue("house_word_frame")
+		GameState.add_word_token("相框")
+		GameState.has_ticket = true
 		GameState.notify_changed()
 		dialogue_requested.emit("house_ticket_lines")
 		_on_state_changed()
@@ -56,7 +60,7 @@ func _do_interact() -> void:
 
 
 func _on_state_changed() -> void:
-	var found := GameState.hidden_found.has("house_ticket")
+	var found := GameState.has_ticket or GameState.hidden_found.has("house_ticket")
 	var tint := Color(1.06, 1.02, 0.92) if found else Color.WHITE
 	for c in get_children():
 		if c is Sprite2D or c is TextureRect:

@@ -1,13 +1,12 @@
 extends Interactable
-## item_pillow_house：小妹房枕头（item，干扰词条「枕头」）。
+## item_pillow_house：二楼走廊的枕头（item，可拾取物）。
 ## 契约：节点不存状态，成败一律读写 GameState；文案只走 StoryDB。
-## 首次交互获得词条；之后可重听。
+## 首次交互捡起枕头；捡起后隐藏自身并禁用碰撞体。
 
-@export var interact_size: Vector2 = Vector2(32, 24)
-@export var shape_offset: Vector2 = Vector2.ZERO
+@export var interact_size: Vector2 = Vector2(52, 40)
+@export var shape_offset: Vector2 = Vector2(0, -10)
 @export var visual_size: Vector2 = Vector2(24, 16)
 @export var visual_color: Color = Color(0.75, 0.72, 0.66)
-@export var visual_color_found: Color = Color(0.8, 0.77, 0.7)
 @export var texture_path: String = "res://assets/art/props/abandoned_house/pillow.png"
 
 
@@ -39,29 +38,25 @@ func get_prompt() -> String:
 
 
 func can_interact() -> bool:
-	return true
+	return not GameState.has_pillow
 
 
 func _do_interact() -> void:
-	if not GameState.has_word_token("枕头"):
-		GameState.add_word_token("枕头")
-		GameState.add_clue("house_word_pillow")
-		GameState.notify_changed()
-		dialogue_requested.emit("house_pillow_lines")
-		_on_state_changed()
-	else:
-		dialogue_requested.emit("house_pillow_again")
+	if GameState.has_pillow:
+		return
+	GameState.has_pillow = true
+	GameState.notify_changed()
+	dialogue_requested.emit("house_pillow_pick")
+	_on_state_changed()
 
 
 func _on_state_changed() -> void:
-	var found := GameState.has_word_token("枕头")
-	var tint := Color(1.06, 1.03, 0.96) if found else Color.WHITE
+	var picked := GameState.has_pillow
+	visible = not picked
+	monitorable = not picked
 	for c in get_children():
-		if c is Sprite2D or c is TextureRect:
-			c.modulate = tint
-		elif c is ColorRect:
-			c.color = visual_color_found if found else visual_color
-	monitorable = true
+		if c is CollisionShape2D:
+			c.set_deferred("disabled", picked)
 
 
 func _find_collision_shape() -> CollisionShape2D:

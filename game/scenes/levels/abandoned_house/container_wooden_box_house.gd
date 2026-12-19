@@ -1,7 +1,7 @@
 extends Interactable
-## container_wooden_box_house：G 陈晚房床头多层机械木盒（container，#9 多层机械盒 + #18 三证校验放信）。
+## container_wooden_box_house：G 陈晚房床头多层机械木盒（container，#9 多层机械盒放信）。
 ## 契约：节点不存状态，状态读写 GameState；文案只走 StoryDB。
-## 三态：搭扣未开 → 搭扣开/滑盖合 → 盖开空盒；三证齐（合影 + 红围巾叠放 + 日记烤干）才放信。
+## 三态：搭扣未开 → 搭扣开/滑盖合 → 盖开放信；不再做三证校验，滑盖推开后即可放信。
 
 @export var interact_size: Vector2 = Vector2(32, 32)
 @export var shape_offset: Vector2 = Vector2.ZERO
@@ -74,13 +74,7 @@ func _do_interact() -> void:
 		dialogue_requested.emit("house_box_lid")
 		_on_state_changed()
 		return
-	# 第三步：三证校验（认人 family_photo_found ＋ 对名 house_overlay_scarf ＋ 对房 diary_dried）
-	var three_proofs: bool = GameState.family_photo_found \
-		and GameState.has_clue("house_overlay_scarf") \
-		and GameState.diary_dried
-	if not three_proofs:
-		dialogue_requested.emit("house_box_need_three")
-		return
+	# 第三步：直接把信放进木盒（不再检查合影 / 红围巾叠放 / 日记烤干，也不再发 house_box_need_three）
 	GameState.letter_2_delivered = true
 	GameState.notify_changed()
 	dialogue_requested.emit("letter:letter_02")

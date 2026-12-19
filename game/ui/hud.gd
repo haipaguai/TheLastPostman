@@ -29,6 +29,9 @@ var _dialogue_lines: Array = []
 var _dialogue_index: int = 0
 var _dialogue_active: bool = false
 var _letter_active: bool = false
+var _letter_pages: Array = []
+var _letter_page_index: int = 0
+var _letter_font_size: int = 0
 var _result_active: bool = false
 var _pause_open: bool = false
 var _last_prompt: String = ""
@@ -92,10 +95,15 @@ func show_letter(letter_id: String) -> void:
 	_close_dialogue_box()
 	_close_result_box()
 	letter_title.text = String(letter.get("title", ""))
-	letter_body.text = String(letter.get("body", ""))
-	letter_hint.text = StoryDB.get_ui("dialogue_continue")
+	var body: String = String(letter.get("body", ""))
+	# 信纸正文固定用 14px：短信（letter_02 等）单页放得下，长信按此字号分页不溢出 424×176 正文区
+	_letter_font_size = mini(letter_body.get_theme_font_size("font_size"), 14)
+	letter_body.add_theme_font_size_override("font_size", _letter_font_size)
+	_letter_pages = _paginate_letter(body)
+	_letter_page_index = 0
 	letter_box.visible = true
 	_letter_active = true
+	_apply_letter_page()
 	_sync_modal()
 
 
@@ -152,8 +160,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _letter_active:
 			get_viewport().set_input_as_handled()
-			_close_letter_box()
-			_sync_modal()
+			_letter_next_or_close()
 			return
 		if _result_active:
 			return
@@ -173,8 +180,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_advance_dialogue()
 	elif _letter_active:
 		get_viewport().set_input_as_handled()
-		_close_letter_box()
-		_sync_modal()
+		_letter_next_or_close()
 
 
 func _get_player() -> Node:
@@ -278,6 +284,60 @@ func _close_dialogue_box() -> void:
 func _close_letter_box() -> void:
 	letter_box.visible = false
 	_letter_active = false
+	_letter_pages = []
+	_letter_page_index = 0
+
+
+## 按 "\n" 拆行，用信纸正文 Label 的主题字体/字号测量换行后高度，贪心装页；
+## 字体缺失时整段作为单页；空正文也保证页数组非空（[""]）。
+func _paginate_letter(body: String) -> Array:
+	var font: Font = letter_body.get_theme_font("font")
+	if font == null:
+		return [body]
+	var fs: int = _letter_font_size if _letter_font_size > 0 else letter_body.get_theme_font_size("font_size")
+	if fs <= 0:
+		fs = 14
+	var width: float = letter_body.size.x if letter_body.size.x > 0.0 else 424.0
+	var max_h: float = letter_body.size.y if letter_body.size.y > 0.0 else 176.0
+	var lines: PackedStringArray = body.split("\n")
+	var pages: Array = []
+	var current: String = ""
+	for line in lines:
+		var cand: String = current + "\n" + line if not current.is_empty() else line
+		var h: float = font.get_multiline_string_size(cand, HORIZONTAL_ALIGNMENT_LEFT, width, fs, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND).y
+		if current.is_empty():
+			current = cand
+			if h > max_h:
+				# 单行本身超高：至少单独成页，不死循环
+				pages.append(current)
+				current = ""
+			continue
+		if h > max_h:
+			pages.append(current)
+			current = line
+		else:
+			current = cand
+	if current != "" or pages.is_empty():
+		pages.append(current)
+	return pages
+
+
+func _apply_letter_page() -> void:
+	letter_body.text = String(_letter_pages[_letter_page_index])
+	if _letter_pages.size() <= 1 or _letter_page_index >= _letter_pages.size() - 1:
+		letter_hint.text = StoryDB.get_ui("dialogue_continue")
+	else:
+		letter_hint.text = StoryDB.get_ui("letter_page_hint").format([_letter_page_index + 1, _letter_pages.size()])
+
+
+## 还有下一页则翻页（保持模态，不重算 modal）；否则关闭信纸面板并同步模态。
+func _letter_next_or_close() -> void:
+	if _letter_page_index + 1 < _letter_pages.size():
+		_letter_page_index += 1
+		_apply_letter_page()
+		return
+	_close_letter_box()
+	_sync_modal()
 
 
 func _close_result_box() -> void:
