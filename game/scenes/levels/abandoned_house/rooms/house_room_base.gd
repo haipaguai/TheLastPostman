@@ -19,6 +19,8 @@ const DOOR_TEX_C := "res://assets/art/props/abandoned_house/door_room_c.png"
 ##   door_room_a: (5,8)-(26,53) 21×45 / door_room_b: (3,3)-(28,60) 25×57 / door_room_c: (3,3)-(30,60) 27×57
 ## 各门 visual.offset / visual.scale 由「门扇主体刚好填满背景门洞矩形」反算（scale = 门洞宽高 / 主体宽高，
 ## offset = 门洞内主体落位点 - 节点 pos），背景门框与门扇因此严丝合缝。
+## 透视墙上的门（F2R 左墙，门洞为斜透视四边形）改用 visual.quad + visual_uv_rect：
+## quad = 门扇主体四角（场景坐标 TL,TR,BR,BL），door_house_room.gd 用 Polygon2D 把贴图主体按 UV 透视贴合。
 ## visual.hidden=true：不生成门扇 Sprite2D，只保留交互热区（楼梯口等已直接画进背景美术的交互点）。
 const DOOR_TEX_BY_ID: Dictionary = {
 	"door_house_exit": DOOR_TEX_A,
@@ -27,7 +29,8 @@ const DOOR_TEX_BY_ID: Dictionary = {
 	"door_room_2f_left": DOOR_TEX_A,
 	"door_room_2f_left_out": DOOR_TEX_A,
 	"door_room_2f_right": DOOR_TEX_B,
-	"door_room_2f_right_out": DOOR_TEX_B,
+	# F2R 出门门（左墙透视门框）：改用通用门贴图 door_room_a，与 F1K / F2L / F3R 同款
+	"door_room_2f_right_out": DOOR_TEX_A,
 	"door_room_3f": DOOR_TEX_C,
 	"door_room_3f_out": DOOR_TEX_C,
 }
@@ -106,10 +109,13 @@ const ENTRIES: Dictionary = {
 		{"path": "item_quilt_house.gd", "pos": Vector2(300, 250), "id": "item_quilt_house"},
 	],
 	"F2R": [
-		# 出门回 F2：门扇 door_room_b 嵌入背景左墙门洞 [48,174]-[103,299]（门框比门洞外扩约 7px）
+		# 出门回 F2：左墙透视门洞（QUAD 见下），门扇 door_room_a 主体 (5,8)-(26,53) 用 Polygon2D 按 UV 贴合
+		# 门洞四角 TL(52,152) TR(104,170) BR(104,301) BL(52,329)：上/下沿沿左墙透视收拢，底边落在墙地交线
+		# uv = 贴图内门扇主体 bbox [x, y, w, h]（door_room_a.png：(5,8)-(26,53) → 21×45）
 		{"path": "door_house_room.gd", "pos": Vector2(76.6, 285), "id": "door_room_2f_right_out",
-			"visual": {"offset": Vector2(0.0, -47.404), "scale": Vector2(2.2, 2.193)},
-			"extras": {"interact_size": Vector2(55, 125), "shape_offset": Vector2(-1.1, -48.5)},
+			"visual": {"quad": [Vector2(52, 152), Vector2(104, 170), Vector2(104, 301), Vector2(52, 329)],
+				"uv": [5, 8, 21, 45]},
+			"extras": {"interact_size": Vector2(70, 186), "shape_offset": Vector2(1.4, -44.0)},
 			"door": {"prompt_id": "door_room_2f_right_out", "target_room": "F2", "target_position": Vector2(485, 300)}},
 		{"path": "item_pillow_house.gd", "pos": Vector2(300, 245), "id": "item_pillow_house"},
 	],
@@ -187,6 +193,11 @@ func _spawn_entry(entry: Dictionary) -> void:
 			node.set("visual_offset", v["offset"])
 		if v.has("scale"):
 			node.set("visual_scale", v["scale"])
+		if v.has("quad"):
+			node.set("visual_quad", PackedVector2Array(v["quad"]))
+		if v.has("uv"):
+			var uvv: Array = v["uv"]
+			node.set("visual_uv_rect", Rect2(float(uvv[0]), float(uvv[1]), float(uvv[2]), float(uvv[3])))
 		if v.get("hidden", false):
 			# 纯交互热区（楼梯口等）：门扇已画进背景美术，不再叠加 Sprite2D
 			node.set("show_visual", false)

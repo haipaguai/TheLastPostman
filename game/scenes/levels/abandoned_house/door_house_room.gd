@@ -21,6 +21,10 @@ extends Interactable
 @export var visual_scale: Vector2 = Vector2.ONE
 ## false = 不生成门扇贴图，只保留交互判定（用于直接嵌在背景美术里的楼梯口等热区）。
 @export var show_visual: bool = true
+## 透视门洞（可选）：visual_quad 为门扇主体四角（场景坐标 TL,TR,BR,BL），visual_uv_rect 为贴图内
+## 门扇主体 bbox（像素，右/下开区间）。非空时改用 Polygon2D 按 UV 透视贴合，忽略 visual_offset / visual_scale。
+@export var visual_quad: PackedVector2Array = PackedVector2Array()
+@export var visual_uv_rect: Rect2 = Rect2()
 
 
 func _ready() -> void:
@@ -83,6 +87,22 @@ func _ensure_visual() -> void:
 	if texture_path != "":
 		var tex: Texture2D = load(texture_path)
 		if tex != null:
+			# 透视贴合：门扇主体四角 → 背景门洞四边形（局部坐标 = 场景坐标 - 节点位置）
+			if visual_quad.size() == 4 and visual_uv_rect.size.x > 0.0 and visual_uv_rect.size.y > 0.0:
+				var poly := Polygon2D.new()
+				poly.texture = tex
+				poly.texture_filter = 1
+				poly.polygon = PackedVector2Array([
+					visual_quad[0] - position, visual_quad[1] - position,
+					visual_quad[2] - position, visual_quad[3] - position,
+				])
+				var u0: float = visual_uv_rect.position.x
+				var v0: float = visual_uv_rect.position.y
+				var u1: float = visual_uv_rect.end.x
+				var v1: float = visual_uv_rect.end.y
+				poly.uv = PackedVector2Array([Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v1)])
+				add_child(poly)
+				return
 			var sp := Sprite2D.new()
 			sp.texture = tex
 			sp.centered = true
@@ -101,7 +121,7 @@ func _ensure_visual() -> void:
 
 func _has_visual() -> bool:
 	for c in get_children():
-		if c is ColorRect or c is Label or c is Sprite2D or c is TextureRect:
+		if c is ColorRect or c is Label or c is Sprite2D or c is TextureRect or c is Polygon2D:
 			return true
 	return false
 
