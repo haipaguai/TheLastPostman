@@ -3,9 +3,16 @@
 [ext_resource type="Script" uid="uid://bcr5bqu65oaal" path="res://scenes/levels/forest/item_notice_forest.gd" id="4_notice"]
 [ext_resource type="Texture2D" uid="uid://bo1tfw4dlx451" path="res://assets/art/bg/forest_seg_a_bg.png" id="6_bg"]
 [ext_resource type="Texture2D" uid="uid://uy6wsla3psxp" path="res://assets/art/props/forest/vine_notice.png" id="11_notice"]
+[ext_resource type="Script" path="res://scenes/levels/forest/device_lockbox_forest.gd" id="20_lockbox"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/box_locked.png" id="30_box_locked"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/box_open.png" id="31_box_open"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/dial_lock.png" id="32_dial_lock"]
 
 [sub_resource type="RectangleShape2D" id="shape_notice"]
 size = Vector2(90.5, 69.5)
+
+[sub_resource type="RectangleShape2D" id="shape_lockbox"]
+size = Vector2(80, 72)
 
 [node name="SegA" type="Node2D" unique_id=2124515892]
 
@@ -34,3 +41,27 @@ texture = ExtResource("11_notice")
 [node name="Shape" type="CollisionShape2D" parent="Notice" unique_id=225334916]
 position = Vector2(-22.25, -5.75)
 shape = SubResource("shape_notice")
+
+[node name="Lockbox" type="Area2D" parent="."]
+position = Vector2(400, 284)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("20_lockbox")
+object_id = "device_lockbox_forest"
+interact_type = "device"
+sprite_locked = ExtResource("30_box_locked")
+sprite_open = ExtResource("31_box_open")
+
+[node name="Visual" type="Sprite2D" parent="Lockbox"]
+texture_filter = 1
+scale = Vector2(2, 2)
+texture = ExtResource("30_box_locked")
+
+[node name="LockIcon" type="Sprite2D" parent="Lockbox"]
+texture_filter = 1
+position = Vector2(0, 2)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("32_dial_lock")
+
+[node name="Shape" type="CollisionShape2D" parent="Lockbox"]
+shape = SubResource("shape_lockbox")

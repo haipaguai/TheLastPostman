@@ -4,15 +4,15 @@ extends Node2D
 ## SegmentHolder；跨段走 LevelManager.transition_then 黑屏转场，回调里 free 旧段、实例化新段并重置边界/相机。
 ##
 ## 重构后的森林谜题链（状态全在 GameState）：
-##   1) A 段公告板（forest_notice_lines）读出四个数字：9 户→1 户、7 旬、屋顶漏 3 处 → 9173
-##   2) B 段屋前木箱（Lockbox）四位转盘锁：对上 9173 → forest_box_opened + has_plank_forest（木板）
-##   3) 与秀兰说话 → 交信 → 她拜托修屋顶（forest_roof_requested）
-##   4) 屋右侧荒草（Grass）：有木板 → 拨开露出旧木梯（forest_ladder_found）
-##   5) 木梯（LadderBottom）：把梯子靠到屋檐（forest_ladder_placed）→ 爬上梯子（forest_on_roof）
-##   6) 屋顶 3 处漏（Leak1/2/3）：用木板依次补好 → forest_roof_repaired + forest_puzzle_done
-##   7) 从屋檐边（LadderTop）顺梯子下去 → B 段右侧空气墙解除，向右走进住宅，结算评级
+##   1) A 段公告板（forest_notice_lines，可重复读）读出四个数字：9 户→1 户、7 旬、屋顶漏 3 处 → 9173
+##   2) A 段路边的木箱（Lockbox，四位转盘锁 9173）：对上 → forest_box_opened + has_plank_forest（木板）
+##   3) 进 B 段与秀兰说话 → 交信 → 她拜托修屋顶（forest_roof_requested）
+##   4) 屋右侧荒草（Grass）：有木板 → 拨开荒草，露出倒伏在草里的旧木梯（forest_ladder_found）
+##   5) 木梯（LadderBottom）：扶起梯子靠到屋檐（forest_ladder_placed，朝屋顶漏水一侧斜靠）→ 爬上梯子（forest_on_roof，主角切换为背面视角）
+##   6) 屋顶 3 处漏（Leak1/2/3）：必须走到对应漏点旁、按 1→2→3 顺序用木板补好（主角需移动三次）→ forest_roof_repaired + forest_puzzle_done
+##   7) 从屋檐边（LadderTop）顺梯子下去 → 恢复侧面视角，B 段右侧空气墙解除，向右走进住宅，结算评级
 ##
-## 边界：A 段向右到 SEG_A_EXIT_X 无条件下切 B 段；B 段左侧 SEG_B_RETURN_X 回 A 段；
+## 边界：A 段向右到 SEG_A_EXIT_X 无条件下切 B 段；B 段左侧 SEG_B_RETURN_X 回 A 段，回 A 时落在 A 段右侧（SEG_A_RETURN_X）朝左；
 ##       B 段未完成谜题时右侧是空气墙（max_x=SEG_B_AIRWALL_X），forest_puzzle_done 后放行走到 SEG_B_EXIT_X 进住宅；
 ##       角色在屋顶时只允许在屋顶范围内行走（ROOF_MIN_X..ROOF_MAX_X）。
 ##
@@ -35,6 +35,8 @@ const SEG_A: int = 0
 const SEG_B: int = 1
 ## A 段右边界触发阈值（无条件下切到 B）
 const SEG_A_EXIT_X: float = 612.0
+## 从 B 段返回 A 段时的落点：A 段右侧（朝左，不从左边冒出来）
+const SEG_A_RETURN_X: float = 600.0
 ## B 段左边界返回阈值
 const SEG_B_RETURN_X: float = 30.0
 ## B 段右边界：未完成谜题时的空气墙位置 / 已完成谜题时的向右出口触发阈值
@@ -43,12 +45,14 @@ const SEG_B_MAX_X_DONE: float = 640.0
 const SEG_B_EXIT_X: float = 612.0
 ## 地面高度（B 段小屋地面线，也用于从屋顶下梯后的落点）
 const GROUND_Y: float = 300.0
+## 森林关角色比例：32×48 帧 → 57.6×86.4 px，高于 A 段告示板（48×32 × 2.53125 ≈ 81 px）
+const FOREST_PLAYER_SCALE: float = 1.8
 ## 屋顶行走：站立 y、左右边界、上梯落点、下梯落点
-const ROOF_STAND_Y: float = 184.0
-const ROOF_MIN_X: float = 318.0
-const ROOF_MAX_X: float = 462.0
-const ROOF_ENTER_POS: Vector2 = Vector2(444.0, 184.0)
-const LADDER_DESCEND_POS: Vector2 = Vector2(504.0, 300.0)
+const ROOF_STAND_Y: float = 178.0
+const ROOF_MIN_X: float = 330.0
+const ROOF_MAX_X: float = 452.0
+const ROOF_ENTER_POS: Vector2 = Vector2(448.0, 178.0)
+const LADDER_DESCEND_POS: Vector2 = Vector2(470.0, 300.0)
 
 var _phase: int = FlowPhase.IDLE
 
@@ -70,6 +74,12 @@ func _ready() -> void:
 	_player = get_node_or_null("Player")
 	_hud = get_node_or_null("HUD")
 	_lock_ui = get_node_or_null("ForestLock")
+
+	# 角色放大到至少与告示板同高（1.8× ≈ 86 px > 告示板 81 px）；入组供屋顶漏点判断主角横向位置
+	if _player != null:
+		_player.add_to_group("player")
+		if _player.has_method("set_body_scale"):
+			_player.call("set_body_scale", FOREST_PLAYER_SCALE)
 
 	# 直接以 forest 为启动场景运行时，确保计时器处于运行状态（走 LevelManager.goto 时已是运行态）
 	if not LevelManager.is_processing():
@@ -134,7 +144,7 @@ func _connect_interactables() -> void:
 
 # ── 分段实例化 / 跨段切换 ────────────────────────────────────────
 
-func _load_segment(which: int) -> void:
+func _load_segment(which: int, from_right: bool = false) -> void:
 	var holder := get_node_or_null("SegmentHolder")
 	if holder == null:
 		holder = Node2D.new()
@@ -159,14 +169,24 @@ func _load_segment(which: int) -> void:
 	_lockbox = seg.get_node_or_null("Lockbox")
 
 	if _player != null:
-		# 落点：A 段入口；B 段左侧落脚点；一律回地面
+		# 落点：A 段入口（首次/从左侧进入）；从 B 段返回 A 段时落在 A 段右侧（朝左）；
+		#       B 段一律从左侧落脚点进入；一律回地面并退出背面视角
 		if bool(GameState.forest_on_roof):
 			GameState.set_forest_on_roof(false)
+		if _player.has_method("set_back_view"):
+			_player.call("set_back_view", false)
 		if _player.has_method("set_floor_y"):
 			_player.call("set_floor_y", GROUND_Y)
-		var entry: Vector2 = Vector2(48, 300) if which == SEG_A else Vector2(110, 300)
+		var entry: Vector2 = Vector2(48, 300)
+		if which == SEG_A:
+			if from_right:
+				entry = Vector2(SEG_A_RETURN_X, 300)
+		else:
+			entry = Vector2(110, 300)
 		_player.position = entry
-		# 世界宽度严格 640：角色半宽 16，左右各留 24
+		if _player.has_method("set_facing_right"):
+			_player.call("set_facing_right", not (which == SEG_A and from_right))
+		# 世界宽度严格 640：角色左右各留边距
 		_player.min_x = 24.0
 		_apply_player_bounds()
 		var cam := _player.get_node_or_null("Camera2D")
@@ -224,7 +244,9 @@ func _request_segment_switch(target: int) -> void:
 
 
 func _apply_segment(target: int) -> void:
-	_load_segment(target)
+	# 从 B 段返回 A 段时，落点放在 A 段右侧（_seg 仍是旧段）
+	var from_right: bool = (target == SEG_A and _seg == SEG_B)
+	_load_segment(target, from_right)
 
 
 ## B 段修好屋顶后向右走通：黑屏转场进入住宅关
@@ -303,6 +325,8 @@ func _on_climb_requested() -> void:
 		return
 	GameState.set_forest_on_roof(true)
 	if _player != null:
+		if _player.has_method("set_back_view"):
+			_player.call("set_back_view", true)
 		if _player.has_method("set_floor_y"):
 			_player.call("set_floor_y", ROOF_STAND_Y)
 		_player.position = ROOF_ENTER_POS
@@ -316,6 +340,8 @@ func _on_descend_requested() -> void:
 		return
 	GameState.set_forest_on_roof(false)
 	if _player != null:
+		if _player.has_method("set_back_view"):
+			_player.call("set_back_view", false)
 		if _player.has_method("set_floor_y"):
 			_player.call("set_floor_y", GROUND_Y)
 		_player.position = LADDER_DESCEND_POS

@@ -16,6 +16,8 @@ signal prompt_changed(text: String)
 const SHEET_COLS: int = 5
 const ROW_LEFT: int = 0
 const ROW_RIGHT: int = 1
+## 背面视角贴图（5 列 × 1 行，每帧 32×48：第 0 格待机、1~4 格行走）；用于爬上屋顶后背对镜头补漏
+const TEX_BACK_PATH: String = "res://assets/art/characters/player/player_back_sheet.png"
 
 var _current_target: Area2D = null
 var _initial_y: float = 0.0
@@ -23,11 +25,51 @@ var _facing_right: bool = true
 var _anim_time: float = 0.0
 ## 角色相对场景背景的整体比例（由关卡控制器设置；只缩放 Visual 与 InteractArea）
 var body_scale: float = 1.0
+## 背面视角开关（屋顶修漏）：切到背面贴图，不随左右移动翻转
+var _back_view: bool = false
+var _normal_tex: Texture2D = null
+var _back_tex: Texture2D = null
 
 
 func _ready() -> void:
 	_initial_y = position.y
+	_normal_tex = _sprite.texture if _sprite != null else null
+	if ResourceLoader.exists(TEX_BACK_PATH):
+		_back_tex = load(TEX_BACK_PATH) as Texture2D
 	_apply_body_scale()
+	_update_sprite(true)
+
+
+## 背面视角：传 true 时使用 player_back_sheet.png（5×1 背面帧），false 恢复原左右朝向贴图。
+func set_back_view(on: bool) -> void:
+	if _back_view == on:
+		return
+	if on and _back_tex == null:
+		push_warning("Player: 缺少背面贴图 %s，退回原贴图" % TEX_BACK_PATH)
+		return
+	_back_view = on
+	if _sprite != null:
+		if on:
+			_sprite.texture = _back_tex
+			_sprite.vframes = 1
+			_sprite.hframes = SHEET_COLS
+		else:
+			if _normal_tex != null:
+				_sprite.texture = _normal_tex
+			_sprite.hframes = SHEET_COLS
+			_sprite.vframes = 2
+		_sprite.flip_h = false
+		_sprite.frame = 0
+	_update_sprite(true)
+
+
+func is_back_view() -> bool:
+	return _back_view
+
+
+## 直接设置朝向（切段落点用：从右侧返回 A 段时朝左）
+func set_facing_right(v: bool) -> void:
+	_facing_right = v
 	_update_sprite(true)
 
 
@@ -82,6 +124,17 @@ func _update_sprite(force: bool) -> void:
 	if _sprite == null:
 		return
 	var moving: bool = input_enabled and absf(velocity.x) > 1.0
+	if _back_view:
+		# 背面表只有 1 行：0 待机，1~4 行走；不翻转
+		var col_b: int = 0
+		if moving:
+			col_b = 1 + int(_anim_time / maxf(walk_frame_time, 0.01)) % 4
+		else:
+			_anim_time = 0.0
+		_sprite.flip_h = false
+		if force or _sprite.frame != col_b:
+			_sprite.frame = col_b
+		return
 	var row: int = ROW_RIGHT if _facing_right else ROW_LEFT
 	var col: int = 0
 	if moving:

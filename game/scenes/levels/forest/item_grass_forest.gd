@@ -1,7 +1,7 @@
 extends Interactable
-## item_grass_forest：小屋右侧墙根的荒草，遮住了藏着的旧木梯。
-## 有木板（has_plank_forest）时交互 → 用木板拨开荒草，露出梯子（forest_ladder_found=true）；
-## 没木板时只有徒手拨不开的独白。草丛拨开后节点隐藏、不再可交互。
+## item_grass_forest：小屋右侧墙根的荒草，倒伏的旧木梯就藏在草丛里（草层压在梯子上方做遮掩）。
+## 有木板（has_plank_forest）时交互 → 用木板拨开荒草，露出横躺在草里的旧梯子（forest_ladder_found=true）；
+## 没木板时只有徒手拨不开的独白。拨开后草丛仍留在原处遮住梯子中段，只是不再可交互。
 
 func _ready() -> void:
 	if object_id.is_empty():
@@ -39,6 +39,6 @@ func _do_interact() -> void:
 
 
 func _sync_from_state() -> void:
-	var hidden_now := GameState.forest_ladder_found
-	visible = not hidden_now
-	monitorable = not hidden_now
+	# 草丛始终可见：找梯子前遮蔽梯子，找梯子后仍压在倒伏的梯子中段做遮掩；仅切换是否可交互
+	visible = true
+	monitorable = not GameState.forest_ladder_found
