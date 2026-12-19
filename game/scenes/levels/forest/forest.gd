@@ -8,17 +8,17 @@ extends Node2D
 ##   2) A 段路边的木箱（Lockbox，四位转盘锁 9173）：对上 → forest_box_opened + has_plank_forest（木板）
 ##   3) 进 B 段与秀兰说话 → 交信 → 她拜托修屋顶（forest_roof_requested）
 ##   4) 屋右侧荒草（Grass）：有木板 → 拨开荒草，露出倒伏在草里的旧木梯（forest_ladder_found）
-##   5) 木梯（LadderBottom）：扶起梯子靠到屋檐（forest_ladder_placed，朝屋顶漏水一侧斜靠）→ 爬上梯子（forest_on_roof，主角切换为背面视角）
-##   6) 屋顶唯一最右侧漏点（LeakRight）：走到漏点旁用木板补好 → forest_roof_repaired + forest_puzzle_done
-##   7) 从屋檐边（LadderTop）顺梯子下去 → 恢复侧面视角，B 段右侧空气墙解除，向右走进住宅，结算评级
+##   5) 木梯（LadderBottom）：扶起梯子靠到屋檐（forest_ladder_placed，朝屋顶漏水一侧斜靠）→ 爬上梯子（forest_on_roof，主角切换为背面视角并固定在梯顶落点，禁止左右移动）
+##   6) 屋顶唯一最右侧漏点（LeakRight）：固定在梯顶落点即可用木板补好 → forest_roof_repaired + forest_puzzle_done
+##   7) 从屋檐边（LadderTop）顺梯子下去 → 恢复侧面视角与左右移动，B 段右侧空气墙解除，向右走进住宅，结算评级
 ##
 ## 边界：A 段向右到 SEG_A_EXIT_X 无条件下切 B 段；B 段左侧 SEG_B_RETURN_X 回 A 段，回 A 时落在 A 段右侧（SEG_A_RETURN_X）朝左；
 ##       B 段未完成谜题时右侧是空气墙（max_x=SEG_B_AIRWALL_X），forest_puzzle_done 后放行走到 SEG_B_EXIT_X 进住宅；
-##       角色在屋顶时只允许在屋顶范围内行走（ROOF_MIN_X..ROOF_MAX_X）。
+##       角色在屋顶时固定在梯顶落点（min_x=max_x=ROOF_FIXED_X）且屏蔽左右输入，只能补漏或顺梯下屋顶。
 ##
 ## 松耦合对接（缺件时 push_warning 优雅跳过）：
 ##   Player：节点名 "Player"，信号 prompt_changed(text)，方法 set_input_enabled(bool) / refresh_prompt() /
-##           set_floor_y(y) / min_x / max_x。
+##           set_floor_y(y) / set_horizontal_locked(bool) / min_x / max_x。
 ##   HUD：节点名 "HUD"，方法 set_prompt(text) / show_dialogue(id) / show_result(rating, time, hits, total) /
 ##        set_result_hint(text) / is_result_open() / dismiss_result()，信号 modal_changed(is_open)。
 ## 契约方法：switch_room / set_modal_open / get_current_room；本关无房间切换。
@@ -47,10 +47,9 @@ const SEG_B_EXIT_X: float = 612.0
 const GROUND_Y: float = 300.0
 ## 森林关角色比例：32×48 帧 → 57.6×86.4 px，高于 A 段告示板（48×32 × 2.53125 ≈ 81 px）
 const FOREST_PLAYER_SCALE: float = 1.8
-## 屋顶行走：站立 y、左右边界、上梯落点、下梯落点
+## 屋顶固定站位：站立 y、固定 x（爬梯后固定在梯顶落点，禁止左右移动）、上梯落点、下梯落点
 const ROOF_STAND_Y: float = 178.0
-const ROOF_MIN_X: float = 330.0
-const ROOF_MAX_X: float = 452.0
+const ROOF_FIXED_X: float = 448.0
 const ROOF_ENTER_POS: Vector2 = Vector2(448.0, 178.0)
 const LADDER_DESCEND_POS: Vector2 = Vector2(470.0, 300.0)
 
@@ -175,6 +174,8 @@ func _load_segment(which: int, from_right: bool = false) -> void:
 			GameState.set_forest_on_roof(false)
 		if _player.has_method("set_back_view"):
 			_player.call("set_back_view", false)
+		if _player.has_method("set_horizontal_locked"):
+			_player.call("set_horizontal_locked", false)
 		if _player.has_method("set_floor_y"):
 			_player.call("set_floor_y", GROUND_Y)
 		var entry: Vector2 = Vector2(48, 300)
@@ -205,13 +206,13 @@ func _can_exit_right() -> bool:
 	return GameState.forest_puzzle_done
 
 
-## 边界：屋顶模式只在屋顶范围走；地面按 A/B 段和通关状态设右边界
+## 边界：屋顶模式固定在梯顶落点（min_x=max_x=ROOF_FIXED_X，不能左右移动）；地面按 A/B 段和通关状态设右边界
 func _apply_player_bounds() -> void:
 	if _player == null:
 		return
 	if GameState.forest_on_roof:
-		_player.min_x = ROOF_MIN_X
-		_player.max_x = ROOF_MAX_X
+		_player.min_x = ROOF_FIXED_X
+		_player.max_x = ROOF_FIXED_X
 		return
 	if _seg == SEG_A:
 		_player.max_x = 616.0
@@ -330,6 +331,9 @@ func _on_climb_requested() -> void:
 		if _player.has_method("set_floor_y"):
 			_player.call("set_floor_y", ROOF_STAND_Y)
 		_player.position = ROOF_ENTER_POS
+		# 上梯/屋顶阶段：固定在梯顶落点并屏蔽左右输入（速度归零、背面待机帧），交互/提示保持可用
+		if _player.has_method("set_horizontal_locked"):
+			_player.call("set_horizontal_locked", true)
 		_apply_player_bounds()
 		if _player.has_method("refresh_prompt"):
 			_player.call("refresh_prompt")
@@ -345,6 +349,9 @@ func _on_descend_requested() -> void:
 		if _player.has_method("set_floor_y"):
 			_player.call("set_floor_y", GROUND_Y)
 		_player.position = LADDER_DESCEND_POS
+		# 下梯后解除水平移动锁，恢复正常左右移动
+		if _player.has_method("set_horizontal_locked"):
+			_player.call("set_horizontal_locked", false)
 		_player.min_x = 24.0
 		_apply_player_bounds()
 		if _player.has_method("refresh_prompt"):

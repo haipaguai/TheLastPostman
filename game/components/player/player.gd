@@ -27,6 +27,8 @@ var _anim_time: float = 0.0
 var body_scale: float = 1.0
 ## 背面视角开关（屋顶修漏）：切到背面贴图，不随左右移动翻转
 var _back_view: bool = false
+## 水平移动锁（森林关爬梯/屋顶阶段）：只屏蔽左右移动输入，交互/提示/待机动画保持正常
+var _horizontal_locked: bool = false
 var _normal_tex: Texture2D = null
 var _back_tex: Texture2D = null
 
@@ -73,6 +75,22 @@ func set_facing_right(v: bool) -> void:
 	_update_sprite(true)
 
 
+## 水平移动锁：锁定时忽略左右输入（速度归零、停在原地、保持待机帧与当前朝向），
+## 但不影响交互键/提示/背面视角；解锁定后恢复正常左右移动。
+func set_horizontal_locked(locked: bool) -> void:
+	if _horizontal_locked == locked:
+		return
+	_horizontal_locked = locked
+	if locked:
+		velocity.x = 0.0
+		_anim_time = 0.0
+		_update_sprite(true)
+
+
+func is_horizontal_locked() -> bool:
+	return _horizontal_locked
+
+
 ## 给角色设置整体比例：只缩放 Visual 与 InteractArea，不动 Player 节点本身（相机/坐标/边界不受影响）。
 ## 脚底始终锚定在原地面线（player.y + 32）：放大时身体向上长高，不悬空也不下陷。
 func set_body_scale(s: float) -> void:
@@ -99,7 +117,9 @@ func _can_control() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if _can_control():
-		var axis: float = Input.get_axis("move_left", "move_right")
+		var axis: float = 0.0
+		if not _horizontal_locked:
+			axis = Input.get_axis("move_left", "move_right")
 		velocity.x = axis * speed
 		if absf(axis) > 0.01:
 			_facing_right = axis > 0.0
@@ -123,7 +143,7 @@ func _physics_process(delta: float) -> void:
 func _update_sprite(force: bool) -> void:
 	if _sprite == null:
 		return
-	var moving: bool = input_enabled and absf(velocity.x) > 1.0
+	var moving: bool = input_enabled and not _horizontal_locked and absf(velocity.x) > 1.0
 	if _back_view:
 		# 背面表只有 1 行：0 待机，1~4 行走；不翻转
 		var col_b: int = 0

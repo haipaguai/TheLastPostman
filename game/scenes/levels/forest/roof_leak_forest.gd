@@ -1,11 +1,12 @@
 extends Interactable
 ## roof_leak_forest：小屋屋顶最右侧唯一漏雨点。
-## 角色在屋顶（forest_on_roof）且身上有木板（has_plank_forest）时，必须走到漏点旁（横向距离 <= reach_x）
-## 用木板盖住；补好后 GameState.patch_forest_leak() 会同时置 forest_roof_repaired / forest_puzzle_done，
+## 角色在屋顶（forest_on_roof，固定在梯顶落点不可左右移动）且身上有木板（has_plank_forest）时，
+## 横向距离 <= reach_x（固定点 x=448 与漏点 x=450 相距 2px，满足）即可用木板盖住并补好屋顶；
+## 补好后 GameState.patch_forest_leak() 会同时置 forest_roof_repaired / forest_puzzle_done，
 ## 本脚本随即请求对白 forest_roof_fixed（forest.gd 据此结算评级）。
 
 @export var leak_index: int = 1
-## 屋顶补漏的横向可达距离（px）：取 28 保证只有站到漏点旁才能够到，不能远距离补漏
+## 屋顶补漏的横向可达距离（px）：固定站位 x=448 距漏点 x=450 仅 2px，28 足够触发；不会误触及远处物件
 @export var reach_x: float = 28.0
 
 @onready var _hole: Sprite2D = get_node_or_null("HoleVisual")
@@ -35,7 +36,7 @@ func can_interact() -> bool:
 	return _is_ready_to_patch()
 
 
-## 主角是否已走到本漏点旁（取 Player 所在 "player" 组；无主角节点时不做距离限制，便于单元自检）
+## 主角是否在漏点旁（取 Player 所在 "player" 组；无主角节点时不做距离限制，便于单元自检）
 func _is_near_player() -> bool:
 	var p: Node = get_tree().get_first_node_in_group("player")
 	if p == null:

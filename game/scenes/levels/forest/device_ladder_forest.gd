@@ -4,7 +4,7 @@ extends Interactable
 ##                  交互「扶起木梯」→ 扶起并斜靠到屋檐漏水一侧（upright 姿态，placed_pos，梯顶搭在右侧屋面上、朝向右侧屋顶漏点）；
 ##                  已靠好时提示「爬上梯子」（交互即上屋顶，梯子本身不可行走）。
 ##   role="top"：梯子靠好且角色在屋顶（forest_on_roof）时出现在屋檐边，提示「顺着梯子下去」。
-## 状态只读 GameState；爬梯/下梯的坐标、背面视角与镜头由 forest.gd 统一处理。
+## 状态只读 GameState；爬梯/下梯的坐标、背面视角、屋顶固定站位与镜头由 forest.gd 统一处理。
 
 signal climb_requested
 signal descend_requested
