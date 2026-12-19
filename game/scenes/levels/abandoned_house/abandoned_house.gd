@@ -1,6 +1,6 @@
 extends Node2D
-## 住宅关控制器：A 客厅 → B 厨房 / C 二层走廊 → D/E 错房 / F 三层走廊 → G 陈晚房。
-## 重构：七个独立房间场景（rooms/room_a~g.tscn），控制器一次只实例化一个；
+## 住宅关控制器：F1 客厅 → F1K 厨房 / F2 二楼走廊 → F2L 左间(大姐房) / F2R 右间(小妹房) → F3 三楼走廊 → F3R 陈晚房。
+## 重构：七个独立房间场景（rooms/room_f1,f1k,f2,f2l,f2r,f3,f3r.tscn），控制器一次只实例化一个；
 ## 房间切换走 LevelManager.transition_then 黑屏转场，旧房间实例在切换时释放。
 ## 松耦合对接（缺件时 push_warning 优雅跳过）：
 ##   Player：节点名 "Player"，信号 prompt_changed(text)，方法 set_input_enabled(bool) / set_floor_y(y) / refresh_prompt()。
@@ -13,7 +13,11 @@ enum FlowPhase { IDLE, LETTER_OPEN, DELIVERED_LINE, DONE }
 const HIDDEN_KEYS: Array = ["house_quilt", "house_ticket", "house_calendar", "house_passage", "house_diary_complete"]
 const HOUSE_T_A: float = 240.0
 const HOUSE_T_B: float = 420.0
-const ROOM_NAMES: Array[String] = ["A", "B", "C", "D", "E", "F", "G"]
+const ROOM_NAMES: Array[String] = ["F1", "F1K", "F2", "F2L", "F2R", "F3", "F3R"]
+## 旧版单字母房间名 → 新楼层式房间名（兼容旧存档 / 旧调用方 / 调试脚本里残留的 "A".."G"）。
+const LEGACY_ROOM_ALIASES: Dictionary = {
+	"A": "F1", "B": "F1K", "C": "F2", "D": "F2L", "E": "F2R", "F": "F3", "G": "F3R",
+}
 const ROOM_SCENE_DIR := "res://scenes/levels/abandoned_house/rooms/"
 ## 角色相对房间背景的比例：背景里木门高约 130px（按 1.8m 门换算纯比例约需 2.4×），
 ## 但前景道具 sprite 仍按 48px 角色设计（枕头/被子/木盒约 32px），放太大道具会变成微缩模型，
@@ -23,7 +27,7 @@ const HOUSE_PLAYER_SCALE: float = 1.6
 var _player: Node = null
 var _hud: Node = null
 var _current_room: Node2D = null
-var _current_room_key: String = "A"
+var _current_room_key: String = "F1"
 var _modal_open: bool = false
 var _phase: int = FlowPhase.IDLE
 var _result_shown_at: int = 0
@@ -54,8 +58,8 @@ func _ready() -> void:
 			_player.set("max_x", 640.0 - half_w)
 
 	_connect_global_signals()
-	# 初始房间 A 直接实例化，不走转场
-	_swap_room("A", Vector2(120, 300))
+	# 初始房间 F1（客厅）直接实例化，不走转场
+	_swap_room("F1", Vector2(120, 300))
 
 	if _hud != null and _hud.has_method("set_letter_count"):
 		_hud.call("set_letter_count", GameState.letters_taken.size(), 3)
@@ -158,10 +162,16 @@ func get_current_room() -> String:
 	return _current_room_key
 
 
+## 规范房间 key：去空白 / 转大写 / 去 "ROOM_" 前缀；命中新 key 直接返回，
+## 否则按 LEGACY_ROOM_ALIASES 把旧单字母名（A..G，含旧存档残留）映射为新楼层式 key；未知值原样返回（调用方按 ROOM_NAMES 过滤，安全忽略不崩）。
 func _normalize_key(raw: String) -> String:
-	var s: String = raw.to_upper().trim_prefix("ROOM_")
-	if s.length() > 1:
-		s = s.substr(-1, 1)
+	var s: String = raw.strip_edges().to_upper()
+	if s.begins_with("ROOM_"):
+		s = s.trim_prefix("ROOM_")
+	if ROOM_NAMES.has(s):
+		return s
+	if LEGACY_ROOM_ALIASES.has(s):
+		return String(LEGACY_ROOM_ALIASES[s])
 	return s
 
 

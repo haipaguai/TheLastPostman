@@ -1,11 +1,11 @@
 extends Node2D
-## 住宅关单房间场景共享基类：A–G 七个独立房间各自挂本脚本，靠 room_key 决定物件清单与背景。
+## 住宅关单房间场景共享基类：F1 / F1K / F2 / F2L / F2R / F3 / F3R 七个独立房间各自挂本脚本，靠 room_key 决定物件清单与背景。
 ## 物件数据与旧版 abandoned_house.gd::_entries 逐字一致；物件脚本沿用原有交互契约。
 
-@export var room_key: String = "A"
+@export var room_key: String = "F1"
 
 ## 美术/交互调试开关（分支 art/house-no-puzzle 专用）：true = 隐藏住宅全部谜题物件，各房间只保留背景、门与可走动角色；
-## 同时把门锁全部放开（不读 condition / enter_flag），可直接到达 A–G 任意房间。
+## 同时把门锁全部放开（不读 condition / enter_flag），可直接到达全部 7 个房间（F1/F1K/F2/F2L/F2R/F3/F3R）。
 ## 回到正常玩法：把此常量改回 false，或切回 main 分支。
 const ART_SANDBOX_HIDE_PUZZLES: bool = true
 const DOOR_SCRIPT := "door_house_room.gd"
@@ -33,7 +33,7 @@ const DOOR_TEX_BY_ID: Dictionary = {
 }
 
 const ENTRIES: Dictionary = {
-	"A": [
+	"F1": [
 		# 出口门：嵌入背景 raw 左门框，门扇主体填满门洞 [46,134]-[108,251]
 		{"path": "door_house_room.gd", "pos": Vector2(77, 192.5), "id": "door_house_exit",
 			"visual": {"offset": Vector2(1.476, 3.9), "scale": Vector2(2.9524, 2.6)},
@@ -45,7 +45,7 @@ const ENTRIES: Dictionary = {
 		{"path": "door_house_room.gd", "pos": Vector2(177, 192.5), "id": "door_kitchen_house",
 			"visual": {"offset": Vector2(1.476, 3.9), "scale": Vector2(2.9524, 2.6)},
 			"extras": {"interact_size": Vector2(72, 127)},
-			"door": {"prompt_id": "door_kitchen_house", "target_room": "B", "target_position": Vector2(185, 300)}},
+			"door": {"prompt_id": "door_kitchen_house", "target_room": "F1K", "target_position": Vector2(185, 300)}},
 		{"path": "item_calendar_house.gd", "pos": Vector2(86, 140), "id": "item_calendar_house"},
 		{"path": "item_photo_1_group_house.gd", "pos": Vector2(270, 250), "id": "item_photo_1_group_house"},
 		{"path": "container_drawer_living_house.gd", "pos": Vector2(300, 270), "id": "container_drawer_living_house"},
@@ -57,29 +57,29 @@ const ENTRIES: Dictionary = {
 		{"path": "door_house_room.gd", "pos": Vector2(380, 235), "id": "door_stairs_1f_up",
 			"visual": {"hidden": true},
 			"extras": {"interact_size": Vector2(120, 80)},
-			"door": {"prompt_id": "door_stairs_1f_up", "target_room": "C", "target_position": Vector2(100, 300)}},
+			"door": {"prompt_id": "door_stairs_1f_up", "target_room": "F2", "target_position": Vector2(100, 300)}},
 	],
-	"B": [
+	"F1K": [
 		# 回客厅门：左墙重画的木门框，门洞 [106,152]-[162,268]
 		{"path": "door_house_room.gd", "pos": Vector2(134, 210), "id": "door_kitchen_back",
 			"visual": {"offset": Vector2(1.333, 3.867), "scale": Vector2(2.6667, 2.5778)},
 			"extras": {"interact_size": Vector2(66, 126)},
-			"door": {"prompt_id": "door_kitchen_back", "target_room": "A", "target_position": Vector2(230, 300)}},
+			"door": {"prompt_id": "door_kitchen_back", "target_room": "F1", "target_position": Vector2(230, 300)}},
 		{"path": "container_closet_kitchen_house.gd", "pos": Vector2(420, 260), "id": "container_closet_kitchen_house"},
 		{"path": "door_passage_house.gd", "pos": Vector2(420, 260), "id": "door_passage_house"},
 	],
-	"C": [
+	"F2": [
 		# 左端下楼楼梯口：不再画门，背景已重画为从楼下延伸上来的下行楼梯（热区 [15,215]-[98,315]）
 		# pos 用玩家脚边锚点(72,285)，与左房门(115,285)同 prio，重叠时按距离就近选择（x<93 选楼梯，x≥94 选门）
 		{"path": "door_house_room.gd", "pos": Vector2(72, 285), "id": "door_stairs_2f_down", "prio": 1,
 			"visual": {"hidden": true},
 			"extras": {"interact_size": Vector2(83, 100), "shape_offset": Vector2(-15.5, -20)},
-			"door": {"prompt_id": "door_stairs_2f_down", "target_room": "A", "target_position": Vector2(390, 300)}},
+			"door": {"prompt_id": "door_stairs_2f_down", "target_room": "F1", "target_position": Vector2(390, 300)}},
 		# 二层左房门：嵌入背景 raw 左内门洞 [102,152]-[128,282]
 		{"path": "door_house_room.gd", "pos": Vector2(115, 285), "id": "door_room_2f_left", "prio": 1,
 			"visual": {"offset": Vector2(0.619, -63.667), "scale": Vector2(1.2381, 2.8889)},
 			"extras": {"interact_size": Vector2(36, 140), "shape_offset": Vector2(0, -68)},
-			"door": {"prompt_id": "door_room_2f_left", "target_room": "D", "target_position": Vector2(100, 300)}},
+			"door": {"prompt_id": "door_room_2f_left", "target_room": "F2L", "target_position": Vector2(100, 300)}},
 		{"path": "item_ornament_2f_left_house.gd", "pos": Vector2(180, 210), "id": "item_ornament_2f_left_house",
 			"extras": {"shape_offset": Vector2(64, 70), "interact_size": Vector2(56, 80)}},
 		{"path": "item_photo_2_portrait_house.gd", "pos": Vector2(320, 250), "id": "item_photo_2_portrait_house"},
@@ -87,7 +87,7 @@ const ENTRIES: Dictionary = {
 		{"path": "door_house_room.gd", "pos": Vector2(526, 285), "id": "door_room_2f_right", "prio": 1,
 			"visual": {"offset": Vector2(1.0, -66.368), "scale": Vector2(1.0, 2.2632)},
 			"extras": {"interact_size": Vector2(36, 140), "shape_offset": Vector2(0, -67)},
-			"door": {"prompt_id": "door_room_2f_right", "target_room": "E", "target_position": Vector2(100, 300)}},
+			"door": {"prompt_id": "door_room_2f_right", "target_room": "F2R", "target_position": Vector2(100, 300)}},
 		{"path": "item_ornament_2f_right_house.gd", "pos": Vector2(460, 210), "id": "item_ornament_2f_right_house",
 			"extras": {"shape_offset": Vector2(64, 70), "interact_size": Vector2(56, 80)}},
 		# 右端上三楼楼梯口：不再画门，保留背景上行楼梯（热区 [564,215]-[640,315]）
@@ -95,46 +95,46 @@ const ENTRIES: Dictionary = {
 		{"path": "door_house_room.gd", "pos": Vector2(600, 285), "id": "door_stairs_2f_up", "prio": 1,
 			"visual": {"hidden": true},
 			"extras": {"interact_size": Vector2(76, 100), "shape_offset": Vector2(2, -20)},
-			"door": {"prompt_id": "door_stairs_2f_up", "target_room": "F", "target_position": Vector2(110, 300)}},
+			"door": {"prompt_id": "door_stairs_2f_up", "target_room": "F3", "target_position": Vector2(110, 300)}},
 	],
-	"D": [
-		# 回 C：门扇 door_room_a 嵌入背景后墙门洞 [171,131]-[219,246]（raw 原斜门洞已抹平为墙）
+	"F2L": [
+		# 回 F2：门扇 door_room_a 嵌入背景后墙门洞 [171,131]-[219,246]（raw 原斜门洞已抹平为墙）
 		{"path": "door_house_room.gd", "pos": Vector2(196.143, 280), "id": "door_room_2f_left_out",
 			"visual": {"offset": Vector2(0.0, -87.667), "scale": Vector2(2.2857, 2.5556)},
 			"extras": {"interact_size": Vector2(48, 115), "shape_offset": Vector2(-1.143, -91.5)},
-			"door": {"prompt_id": "door_room_2f_left_out", "target_room": "C", "target_position": Vector2(160, 300)}},
+			"door": {"prompt_id": "door_room_2f_left_out", "target_room": "F2", "target_position": Vector2(160, 300)}},
 		{"path": "item_quilt_house.gd", "pos": Vector2(300, 250), "id": "item_quilt_house"},
 	],
-	"E": [
-		# 出门回 C：门扇 door_room_b 嵌入背景左墙门洞 [48,174]-[103,299]（门框比门洞外扩约 7px）
+	"F2R": [
+		# 出门回 F2：门扇 door_room_b 嵌入背景左墙门洞 [48,174]-[103,299]（门框比门洞外扩约 7px）
 		{"path": "door_house_room.gd", "pos": Vector2(76.6, 285), "id": "door_room_2f_right_out",
 			"visual": {"offset": Vector2(0.0, -47.404), "scale": Vector2(2.2, 2.193)},
 			"extras": {"interact_size": Vector2(55, 125), "shape_offset": Vector2(-1.1, -48.5)},
-			"door": {"prompt_id": "door_room_2f_right_out", "target_room": "C", "target_position": Vector2(485, 300)}},
+			"door": {"prompt_id": "door_room_2f_right_out", "target_room": "F2", "target_position": Vector2(485, 300)}},
 		{"path": "item_pillow_house.gd", "pos": Vector2(300, 245), "id": "item_pillow_house"},
 	],
-	"F": [
+	"F3": [
 		# 左端下楼口：去掉多余门扇，门洞内改画向下楼梯井（热区 [24,180]-[86,312]）
 		{"path": "door_house_room.gd", "pos": Vector2(55, 246), "id": "door_stairs_3f_down",
 			"visual": {"hidden": true},
 			"extras": {"interact_size": Vector2(62, 132)},
-			"door": {"prompt_id": "door_stairs_3f_down", "target_room": "C", "target_position": Vector2(580, 300)}},
+			"door": {"prompt_id": "door_stairs_3f_down", "target_room": "F2", "target_position": Vector2(580, 300)}},
 		{"path": "item_photo_3_sisters_house.gd", "pos": Vector2(140, 160), "id": "item_photo_3_sisters_house"},
 		# 三层最里间门：嵌入背景 raw 右门洞 [563,158]-[598,310]
 		{"path": "door_house_room.gd", "pos": Vector2(580, 233), "id": "door_room_3f", "prio": 1,
 			"visual": {"offset": Vector2(-0.148, 2.333), "scale": Vector2(1.2963, 2.6667)},
 			"extras": {"interact_size": Vector2(45, 160)},
-			"door": {"prompt_id": "door_room_3f", "target_room": "G", "target_position": Vector2(100, 300),
+			"door": {"prompt_id": "door_room_3f", "target_room": "F3R", "target_position": Vector2(100, 300),
 				"enter_flag": "correct_room_found"}},
 		{"path": "item_ornament_3f_house.gd", "pos": Vector2(480, 205), "id": "item_ornament_3f_house",
 			"extras": {"shape_offset": Vector2(64, 70), "interact_size": Vector2(56, 80)}},
 	],
-	"G": [
-		# 出门回 F：门扇 door_room_c 嵌入背景左墙门洞 [50,178]-[110,310]（门框比门洞外扩约 7px）
+	"F3R": [
+		# 出门回 F3：门扇 door_room_c 嵌入背景左墙门洞 [50,178]-[110,310]（门框比门洞外扩约 7px）
 		{"path": "door_house_room.gd", "pos": Vector2(78.889, 285), "id": "door_room_3f_out",
 			"visual": {"offset": Vector2(0.0, -39.842), "scale": Vector2(2.2222, 2.3158)},
 			"extras": {"interact_size": Vector2(60, 132), "shape_offset": Vector2(1.111, -41)},
-			"door": {"prompt_id": "door_room_3f_out", "target_room": "F", "target_position": Vector2(525, 300)}},
+			"door": {"prompt_id": "door_room_3f_out", "target_room": "F3", "target_position": Vector2(525, 300)}},
 		{"path": "container_wooden_box_house.gd", "pos": Vector2(404, 246), "id": "container_wooden_box_house"},
 	],
 }
@@ -143,7 +143,7 @@ const ENTRIES: Dictionary = {
 func _ready() -> void:
 	_build_background()
 	_spawn_entries()
-	if room_key == "C" and not ART_SANDBOX_HIDE_PUZZLES:
+	if room_key == "F2" and not ART_SANDBOX_HIDE_PUZZLES:
 		var marker := Marker2D.new()
 		marker.name = "passage_exit_house"
 		marker.position = Vector2(80, 290)
@@ -151,6 +151,7 @@ func _ready() -> void:
 
 
 func _build_background() -> void:
+	# 背景文件名 = room_key 小写：house_room_f1 / f1k / f2 / f2l / f2r / f3 / f3r.png
 	var bg := Sprite2D.new()
 	bg.name = "Background"
 	bg.texture = load("res://assets/art/bg/house_room_%s.png" % room_key.to_lower())

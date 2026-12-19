@@ -1,6 +1,6 @@
 extends Interactable
-## door_passage_house：B 厨房壁橱后的暗门（door），与壁橱同位置 (420,260)。
-## 仅在 GameState.house_passage_open 后出现且可交互；交互后由控制器切到 C 二楼走廊 (80,290)。
+## door_passage_house：F1K 厨房壁橱后的暗门（door），与壁橱同位置 (420,260)。
+## 仅在 GameState.house_passage_open 后出现且可交互；交互后由控制器切到 F2 二楼走廊 (80,290)。
 ## 状态只读写 GameState；文案只走 StoryDB。
 
 @export var interact_size: Vector2 = Vector2(40, 56)
@@ -51,7 +51,7 @@ func _do_interact() -> void:
 		return
 	var controller := get_tree().get_first_node_in_group("level_controller")
 	if controller != null and controller.has_method("switch_room"):
-		controller.call("switch_room", "C", Vector2(80, 290))
+		controller.call("switch_room", "F2", Vector2(80, 290))
 
 
 func _on_state_changed() -> void:

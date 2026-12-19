@@ -5,7 +5,7 @@ extends Node
 ## 所有界面文字来自 StoryDB ui（dev_* key），不硬编码中文。
 
 const LEVEL_ORDER: Array[String] = ["old_post_office", "forest", "abandoned_house", "lighthouse"]
-const HOUSE_ROOMS: Array[String] = ["A", "B", "C", "D", "E", "F", "G"]
+const HOUSE_ROOMS: Array[String] = ["F1", "F1K", "F2", "F2L", "F2R", "F3", "F3R"]
 const LIGHTHOUSE_FLOORS: Array[String] = ["L1", "L2", "L3"]
 const TABS: Array[String] = ["jump", "level", "state", "player"]
 
@@ -861,8 +861,8 @@ func _do_jump(level_key: String, room: String, seg: int) -> void:
 			if seg == 1 and scene.has_method("debug_enter_segment"):
 				scene.call("debug_enter_segment", 2)
 		"abandoned_house":
-			if room != "" and room != "A" and scene.has_method("switch_room"):
-				var spawn: Vector2 = Vector2(120.0 if room == "A" else 100.0, 300.0)
+			if room != "" and room != "F1" and scene.has_method("switch_room"):
+				var spawn: Vector2 = Vector2(120.0 if room == "F1" else 100.0, 300.0)
 				scene.call("switch_room", room, spawn)
 				await _wait_transition_done()
 				_dismiss_dialogue(scene)
