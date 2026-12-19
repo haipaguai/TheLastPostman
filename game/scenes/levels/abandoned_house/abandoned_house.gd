@@ -7,10 +7,13 @@ extends Node2D
 ##   HUD：节点名 "HUD"，方法 set_prompt(text) / show_dialogue(id) / show_result(rating, time, hits, total) /
 ##        set_result_hint(text) / is_result_open() / dismiss_result()，信号 modal_changed(is_open)。
 ## 契约方法：switch_room / set_modal_open / get_current_room。
+## 新主线流程：四把门锁（厨房 / 左间 / 右间为 item 旧物锁，三层最里间为 family 认人锁）；首次进入
+## F1K / F2L / F2R / F3R 各弹一次进门旁白；墙上的信只展示对白、不触发结算，仅木盒放信 letter:letter_02
+## 进入「关信 → house_after_letter → 评级」流程。
 
 enum FlowPhase { IDLE, LETTER_OPEN, DELIVERED_LINE, DONE }
 
-const HIDDEN_KEYS: Array = ["house_quilt", "house_ticket", "house_calendar", "house_passage", "house_diary_complete"]
+const HIDDEN_KEYS: Array = ["house_ticket", "house_calendar"]
 const HOUSE_T_A: float = 240.0
 const HOUSE_T_B: float = 420.0
 const ROOM_NAMES: Array[String] = ["F1", "F1K", "F2", "F2L", "F2R", "F3", "F3R"]
@@ -134,6 +137,36 @@ func _swap_room(key: String, player_pos: Vector2) -> void:
 		if _hud.has_method("set_prompt"):
 			_hud.call("set_prompt", "")
 
+	_on_room_entered(key)
+
+
+# ── 首次进门旁白 ──────────────────────────────────────────────
+
+func _on_room_entered(key: String) -> void:
+	var narration_id: String = ""
+	var first_enter: bool = false
+	match key:
+		"F1K":
+			first_enter = not GameState.f1k_entered
+			GameState.f1k_entered = true
+			narration_id = "house_f1k_enter"
+		"F2L":
+			first_enter = not GameState.f2l_entered
+			GameState.f2l_entered = true
+			narration_id = "house_f2l_enter"
+		"F2R":
+			first_enter = not GameState.f2r_entered
+			GameState.f2r_entered = true
+			narration_id = "house_f2r_enter"
+		"F3R":
+			first_enter = not GameState.f3r_entered
+			GameState.f3r_entered = true
+			narration_id = "house_f3r_enter"
+	if first_enter:
+		GameState.notify_changed()
+		if narration_id != "" and _hud != null and _hud.has_method("show_dialogue"):
+			_hud.call("show_dialogue", narration_id)
+
 
 # ── 统一契约方法 ──────────────────────────────────────────────
 
@@ -182,7 +215,9 @@ func _on_interacted(_object_id: String) -> void:
 
 
 func _on_dialogue_requested(dialogue_id: String) -> void:
-	if dialogue_id.begins_with("letter:"):
+	# 只有木盒放信 letter:letter_02 进入「关信 → house_after_letter → 结算」流程；
+	# 其它 letter:xxx（如墙上的信 letter:house_wall_letter）只展示对白，不改 _phase、不触发评级。
+	if dialogue_id == "letter:letter_02":
 		_phase = FlowPhase.LETTER_OPEN
 	if _hud != null and _hud.has_method("show_dialogue"):
 		_hud.call("show_dialogue", dialogue_id)

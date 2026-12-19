@@ -1,6 +1,7 @@
 extends Interactable
 ## door_house_room：住宅通用门脚本（房间切换 / 出口跳灯塔）。
 ## 条件不满足时锁门：弹出 locked 对白；条件满足后切换房间。
+## 另支持新主线门锁："" 无锁 / "item" 旧物锁 / "family" 认人锁。
 ## 状态只读写 GameState；文案只走 StoryDB。
 
 @export var prompt_id: String = ""
@@ -26,6 +27,22 @@ extends Interactable
 @export var visual_quad: PackedVector2Array = PackedVector2Array()
 @export var visual_uv_rect: Rect2 = Rect2()
 
+## 新主线门锁："" 无锁；"item" 旧物锁（持有 item_flag 对应旧物即放入开门）；"family" 认人锁（F1K/F2L/F2R 三间都进过才开）
+@export var lock_kind: String = ""
+@export var unlock_flag: String = ""        # 开锁后置 true 的 GameState 布尔字段（f1k_unlocked / f2l_unlocked / f2r_unlocked / correct_room_found）
+@export var item_flag: String = ""          # item 锁需要的旧物字段（has_match / has_ticket / has_pillow）
+@export var lock_prompt_id: String = ""    # 锁着时提示（「门锁着」）
+@export var place_prompt_id: String = ""  # 持有旧物、未开锁时提示（「把火柴盒放到门前」）
+@export var lock_dialogue_id: String = "" # 锁着时交互弹出的对白（门锁着 / 刻字）
+@export var place_dialogue_id: String = "" # 放旧物开锁后弹出的对白
+## 门锁贴图（锁着时显示在门上的小挂锁，开锁后隐藏）
+@export var lock_visual: bool = false
+@export var lock_texture_path: String = "res://assets/art/props/abandoned_house/door_lock.png"
+@export var lock_offset: Vector2 = Vector2.ZERO
+@export var lock_scale: Vector2 = Vector2(1.5, 1.5)
+const UNLOCK_SFX: String = "res://assets/audio/sfx/drawer_lock_unlock.wav"
+var _lock_sprite: Sprite2D = null
+
 
 func _ready() -> void:
 	if object_id.is_empty():
@@ -46,6 +63,8 @@ func _ready() -> void:
 		add_child(cs)
 	if show_visual and not _has_visual():
 		_ensure_visual()
+	if lock_visual:
+		_setup_lock_visual()
 
 
 func _condition_met() -> bool:
@@ -57,10 +76,48 @@ func _condition_met() -> bool:
 	return value != null and bool(value)
 
 
+func _lock_unlocked() -> bool:
+	if lock_kind.is_empty():
+		return true
+	if unlock_flag.is_empty():
+		return false
+	var value: Variant = GameState.get(unlock_flag)
+	return value != null and bool(value)
+
+
+func _has_lock_item() -> bool:
+	if item_flag.is_empty():
+		return false
+	var value: Variant = GameState.get(item_flag)
+	return value != null and bool(value)
+
+
+func _lock_blocking() -> bool:
+	# 当前是否处于「锁着、不能进」状态
+	if lock_kind.is_empty():
+		return false
+	if lock_kind == "item":
+		return not _lock_unlocked()
+	if lock_kind == "family":
+		return not _lock_unlocked() and not GameState.house_family_met()
+	return false
+
+
 func get_prompt() -> String:
-	if _condition_met() or locked_prompt_id.is_empty():
-		return StoryDB.get_prompt(prompt_id)
-	return StoryDB.get_prompt(locked_prompt_id)
+	if not _condition_met():
+		# 条件不满足（如出口门 letter_2_delivered）优先返回 locked_prompt_id
+		if not locked_prompt_id.is_empty():
+			return StoryDB.get_prompt(locked_prompt_id)
+	elif lock_kind == "item" and not _lock_unlocked():
+		if _has_lock_item():
+			# 持有旧物、未开锁：提示放入门前（空则回退锁着提示）
+			if not place_prompt_id.is_empty():
+				return StoryDB.get_prompt(place_prompt_id)
+			return StoryDB.get_prompt(lock_prompt_id)
+		return StoryDB.get_prompt(lock_prompt_id)
+	elif lock_kind == "family" and _lock_blocking():
+		return StoryDB.get_prompt(lock_prompt_id)
+	return StoryDB.get_prompt(prompt_id)
 
 
 func can_interact() -> bool:
@@ -72,6 +129,22 @@ func _do_interact() -> void:
 		if locked_dialogue_id != "":
 			dialogue_requested.emit(locked_dialogue_id)
 		return
+	if lock_kind == "item" and not _lock_unlocked():
+		if not _has_lock_item():
+			if lock_dialogue_id != "":
+				dialogue_requested.emit(lock_dialogue_id)
+			return
+		_unlock_now()
+		if place_dialogue_id != "":
+			dialogue_requested.emit(place_dialogue_id)
+		return
+	if lock_kind == "family" and not _lock_unlocked():
+		if not GameState.house_family_met():
+			if lock_dialogue_id != "":
+				dialogue_requested.emit(lock_dialogue_id)
+			return
+		_unlock_now()
+		# 认人锁：推门即开锁进房，下面继续走正常切房（enter_flag 不再需要）
 	if enter_flag != "":
 		GameState.set(enter_flag, true)
 		GameState.notify_changed()
@@ -81,6 +154,50 @@ func _do_interact() -> void:
 	var controller := get_tree().get_first_node_in_group("level_controller")
 	if controller != null and controller.has_method("switch_room"):
 		controller.call("switch_room", target_room, target_position)
+
+
+func _unlock_now() -> void:
+	if unlock_flag != "":
+		GameState.set(unlock_flag, true)
+		GameState.notify_changed()
+	_play_unlock_sfx()
+	_refresh_lock_visual()
+
+
+func _play_unlock_sfx() -> void:
+	var stream: AudioStream = load(UNLOCK_SFX) as AudioStream
+	if stream == null:
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	# 挂到当前场景：换房释放门节点后声音不中断；场景为空时挂自身兜底
+	var parent := get_tree().current_scene
+	if parent == null:
+		parent = self
+	parent.add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+
+
+func _refresh_lock_visual() -> void:
+	if _lock_sprite != null:
+		_lock_sprite.visible = _lock_blocking()
+
+
+func _setup_lock_visual() -> void:
+	var tex: Texture2D = load(lock_texture_path)
+	if tex != null:
+		_lock_sprite = Sprite2D.new()
+		_lock_sprite.name = "Lock"
+		_lock_sprite.texture = tex
+		_lock_sprite.centered = true
+		_lock_sprite.texture_filter = 1
+		_lock_sprite.position = lock_offset
+		_lock_sprite.scale = lock_scale
+		add_child(_lock_sprite)
+		if not GameState.state_changed.is_connected(_refresh_lock_visual):
+			GameState.state_changed.connect(_refresh_lock_visual)
+	_refresh_lock_visual()
 
 
 func _ensure_visual() -> void:

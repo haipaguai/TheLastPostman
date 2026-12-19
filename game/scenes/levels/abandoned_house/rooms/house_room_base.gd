@@ -6,8 +6,8 @@ extends Node2D
 
 ## 美术/交互调试开关（分支 art/house-no-puzzle 专用）：true = 隐藏住宅全部谜题物件，各房间只保留背景、门与可走动角色；
 ## 同时把门锁全部放开（不读 condition / enter_flag），可直接到达全部 7 个房间（F1/F1K/F2/F2L/F2R/F3/F3R）。
-## 回到正常玩法：把此常量改回 false，或切回 main 分支。
-const ART_SANDBOX_HIDE_PUZZLES: bool = true
+## 现已恢复正式玩法：此常量固定为 false，按 ENTRIES 正常生成物件与门锁。
+const ART_SANDBOX_HIDE_PUZZLES: bool = false
 const DOOR_SCRIPT := "door_house_room.gd"
 
 const HOUSE_DIR := "res://scenes/levels/abandoned_house/"
@@ -44,20 +44,24 @@ const ENTRIES: Dictionary = {
 			"door": {"prompt_id": "door_house_exit", "condition": "letter_2_delivered",
 				"locked_dialogue_id": "house_exit_locked", "locked_prompt_id": "door_house_exit_locked",
 				"action": "goto_lighthouse"}},
-		# 厨房门：占用原黄色告示牌位置的木门框，门洞 [146,134]-[208,251]
+		# 厨房门：占用原黄色告示牌位置的木门框，门洞 [146,134]-[208,251]；item 锁（火柴盒）
 		{"path": "door_house_room.gd", "pos": Vector2(177, 192.5), "id": "door_kitchen_house",
 			"visual": {"offset": Vector2(1.476, 3.9), "scale": Vector2(2.9524, 2.6)},
 			"extras": {"interact_size": Vector2(72, 127)},
-			"door": {"prompt_id": "door_kitchen_house", "target_room": "F1K", "target_position": Vector2(185, 300)}},
-		{"path": "item_calendar_house.gd", "pos": Vector2(86, 140), "id": "item_calendar_house"},
+			"door": {"prompt_id": "door_kitchen_house", "target_room": "F1K", "target_position": Vector2(185, 300),
+				"lock_kind": "item", "unlock_flag": "f1k_unlocked", "item_flag": "has_match",
+				"lock_prompt_id": "door_kitchen_house_locked", "place_prompt_id": "door_kitchen_house_place",
+				"lock_dialogue_id": "house_door_kitchen_locked", "place_dialogue_id": "house_door_kitchen_unlock",
+				"lock_visual": true, "lock_offset": Vector2(10, 2), "lock_scale": Vector2(1.5, 1.5)}},
+		# 挂墙物件热区与地面门/楼梯重叠：靠 interact_priority 分级保证各自可达
+		# （日历 1 > 出口门 0；相框 2 > 楼梯 1 > 抽屉/合影/烛台 0）
+		{"path": "item_calendar_house.gd", "pos": Vector2(86, 140), "id": "item_calendar_house", "prio": 1},
 		{"path": "item_photo_1_group_house.gd", "pos": Vector2(270, 250), "id": "item_photo_1_group_house"},
 		{"path": "container_drawer_living_house.gd", "pos": Vector2(300, 270), "id": "container_drawer_living_house"},
-		{"path": "container_photo_frame_house.gd", "pos": Vector2(380, 140), "id": "container_photo_frame_house"},
+		{"path": "container_photo_frame_house.gd", "pos": Vector2(380, 140), "id": "container_photo_frame_house", "prio": 2},
 		{"path": "device_candle_house.gd", "pos": Vector2(440, 262), "id": "device_candle_house"},
-		{"path": "container_desk_drawer_house.gd", "pos": Vector2(540, 268), "id": "container_desk_drawer_house"},
-		{"path": "item_diary_house.gd", "pos": Vector2(528, 250), "id": "item_diary_house", "prio": 1},
 		# 上楼楼梯口：最右侧不再画门，直接在木楼梯处交互（热区 [320,195]-[440,275]）
-		{"path": "door_house_room.gd", "pos": Vector2(380, 235), "id": "door_stairs_1f_up",
+		{"path": "door_house_room.gd", "pos": Vector2(380, 235), "id": "door_stairs_1f_up", "prio": 1,
 			"visual": {"hidden": true},
 			"extras": {"interact_size": Vector2(120, 80)},
 			"door": {"prompt_id": "door_stairs_1f_up", "target_room": "F2", "target_position": Vector2(100, 300)}},
@@ -68,8 +72,8 @@ const ENTRIES: Dictionary = {
 			"visual": {"offset": Vector2(1.333, 3.867), "scale": Vector2(2.6667, 2.5778)},
 			"extras": {"interact_size": Vector2(66, 126)},
 			"door": {"prompt_id": "door_kitchen_back", "target_room": "F1", "target_position": Vector2(230, 300)}},
-		{"path": "container_closet_kitchen_house.gd", "pos": Vector2(420, 260), "id": "container_closet_kitchen_house"},
-		{"path": "door_passage_house.gd", "pos": Vector2(420, 260), "id": "door_passage_house"},
+		# 灶台热区（位置由脚本默认值与背景灶台对位）
+		{"path": "device_stove_house.gd", "pos": Vector2(252, 262), "id": "device_stove_house"},
 	],
 	"F2": [
 		# 左端下楼楼梯口：不再画门，背景已重画为从楼下延伸上来的下行楼梯（热区 [15,215]-[98,315]）
@@ -78,21 +82,31 @@ const ENTRIES: Dictionary = {
 			"visual": {"hidden": true},
 			"extras": {"interact_size": Vector2(83, 100), "shape_offset": Vector2(-15.5, -20)},
 			"door": {"prompt_id": "door_stairs_2f_down", "target_room": "F1", "target_position": Vector2(390, 300)}},
-		# 二层左房门：嵌入背景 raw 左内门洞 [102,152]-[128,282]
+		# 二层左房门：嵌入背景 raw 左内门洞 [102,152]-[128,282]；item 锁（车票）
 		{"path": "door_house_room.gd", "pos": Vector2(115, 285), "id": "door_room_2f_left", "prio": 1,
 			"visual": {"offset": Vector2(0.619, -63.667), "scale": Vector2(1.2381, 2.8889)},
 			"extras": {"interact_size": Vector2(36, 140), "shape_offset": Vector2(0, -68)},
-			"door": {"prompt_id": "door_room_2f_left", "target_room": "F2L", "target_position": Vector2(100, 300)}},
-		{"path": "item_ornament_2f_left_house.gd", "pos": Vector2(180, 210), "id": "item_ornament_2f_left_house",
-			"extras": {"shape_offset": Vector2(64, 70), "interact_size": Vector2(56, 80)}},
+			"door": {"prompt_id": "door_room_2f_left", "target_room": "F2L", "target_position": Vector2(100, 300),
+				"lock_kind": "item", "unlock_flag": "f2l_unlocked", "item_flag": "has_ticket",
+				"lock_prompt_id": "door_room_2f_left_locked", "place_prompt_id": "door_room_2f_left_place",
+				"lock_dialogue_id": "house_door_f2l_locked", "place_dialogue_id": "house_door_f2l_unlock",
+				"lock_visual": true, "lock_offset": Vector2(7, -64), "lock_scale": Vector2(1.25, 1.25)}},
+		# 挂墙的信（墙面 x≈160..192, y≈146..186）
+		{"path": "item_wall_letter_house.gd", "pos": Vector2(182, 166), "id": "item_wall_letter_house",
+			"extras": {"shape_offset": Vector2(0, 46), "interact_size": Vector2(50, 60)}},
 		{"path": "item_photo_2_portrait_house.gd", "pos": Vector2(320, 250), "id": "item_photo_2_portrait_house"},
-		# 二层右房门：嵌入背景 raw 右内门洞 [514,153]-[539,282]
+		# 枕头（从 F2R 挪到走廊地面，靠右侧木箱前）
+		{"path": "item_pillow_house.gd", "pos": Vector2(432, 272), "id": "item_pillow_house",
+			"extras": {"shape_offset": Vector2(0, -10), "interact_size": Vector2(52, 40)}},
+		# 二层右房门：嵌入背景 raw 右内门洞 [514,153]-[539,282]；item 锁（枕头）
 		{"path": "door_house_room.gd", "pos": Vector2(526, 285), "id": "door_room_2f_right", "prio": 1,
 			"visual": {"offset": Vector2(1.0, -66.368), "scale": Vector2(1.0, 2.2632)},
 			"extras": {"interact_size": Vector2(36, 140), "shape_offset": Vector2(0, -67)},
-			"door": {"prompt_id": "door_room_2f_right", "target_room": "F2R", "target_position": Vector2(100, 300)}},
-		{"path": "item_ornament_2f_right_house.gd", "pos": Vector2(460, 210), "id": "item_ornament_2f_right_house",
-			"extras": {"shape_offset": Vector2(64, 70), "interact_size": Vector2(56, 80)}},
+			"door": {"prompt_id": "door_room_2f_right", "target_room": "F2R", "target_position": Vector2(100, 300),
+				"lock_kind": "item", "unlock_flag": "f2r_unlocked", "item_flag": "has_pillow",
+				"lock_prompt_id": "door_room_2f_right_locked", "place_prompt_id": "door_room_2f_right_place",
+				"lock_dialogue_id": "house_door_f2r_locked", "place_dialogue_id": "house_door_f2r_unlock",
+				"lock_visual": true, "lock_offset": Vector2(-5, -63), "lock_scale": Vector2(1.25, 1.25)}},
 		# 右端上三楼楼梯口：不再画门，保留背景上行楼梯（热区 [564,215]-[640,315]）
 		# 锚点(600,285)与右房门(526,285)同 prio，重叠时按距离就近（x<563 选门，x>563 选楼梯）
 		{"path": "door_house_room.gd", "pos": Vector2(600, 285), "id": "door_stairs_2f_up", "prio": 1,
@@ -106,7 +120,6 @@ const ENTRIES: Dictionary = {
 			"visual": {"offset": Vector2(0.0, -87.667), "scale": Vector2(2.2857, 2.5556)},
 			"extras": {"interact_size": Vector2(48, 115), "shape_offset": Vector2(-1.143, -91.5)},
 			"door": {"prompt_id": "door_room_2f_left_out", "target_room": "F2", "target_position": Vector2(160, 300)}},
-		{"path": "item_quilt_house.gd", "pos": Vector2(300, 250), "id": "item_quilt_house"},
 	],
 	"F2R": [
 		# 出门回 F2：左墙透视门洞（QUAD 见下），门扇 door_room_a 主体 (5,8)-(26,53) 用 Polygon2D 按 UV 贴合
@@ -117,7 +130,6 @@ const ENTRIES: Dictionary = {
 				"uv": [5, 8, 21, 45]},
 			"extras": {"interact_size": Vector2(70, 186), "shape_offset": Vector2(1.4, -44.0)},
 			"door": {"prompt_id": "door_room_2f_right_out", "target_room": "F2", "target_position": Vector2(485, 300)}},
-		{"path": "item_pillow_house.gd", "pos": Vector2(300, 245), "id": "item_pillow_house"},
 	],
 	"F3": [
 		# 左端下楼口：去掉多余门扇，门洞内改画向下楼梯井（热区 [24,180]-[86,312]）
@@ -125,15 +137,14 @@ const ENTRIES: Dictionary = {
 			"visual": {"hidden": true},
 			"extras": {"interact_size": Vector2(62, 132)},
 			"door": {"prompt_id": "door_stairs_3f_down", "target_room": "F2", "target_position": Vector2(580, 300)}},
-		{"path": "item_photo_3_sisters_house.gd", "pos": Vector2(140, 160), "id": "item_photo_3_sisters_house"},
-		# 三层最里间门：嵌入背景 raw 右门洞 [563,158]-[598,310]
+		# 三层最里间门：嵌入背景 raw 右门洞 [563,158]-[598,310]；family 认人锁（F1K/F2L/F2R 三间都进过）
 		{"path": "door_house_room.gd", "pos": Vector2(580, 233), "id": "door_room_3f", "prio": 1,
 			"visual": {"offset": Vector2(-0.148, 2.333), "scale": Vector2(1.2963, 2.6667)},
 			"extras": {"interact_size": Vector2(45, 160)},
 			"door": {"prompt_id": "door_room_3f", "target_room": "F3R", "target_position": Vector2(100, 300),
-				"enter_flag": "correct_room_found"}},
-		{"path": "item_ornament_3f_house.gd", "pos": Vector2(480, 205), "id": "item_ornament_3f_house",
-			"extras": {"shape_offset": Vector2(64, 70), "interact_size": Vector2(56, 80)}},
+				"lock_kind": "family", "unlock_flag": "correct_room_found",
+				"lock_prompt_id": "door_room_3f_locked", "lock_dialogue_id": "house_door_f3r_locked",
+				"lock_visual": true, "lock_offset": Vector2(-8, 2), "lock_scale": Vector2(1.25, 1.25)}},
 	],
 	"F3R": [
 		# 出门回 F3：门扇 door_room_c 嵌入背景左墙门洞 [50,178]-[110,310]（门框比门洞外扩约 7px）
@@ -221,6 +232,27 @@ func _spawn_entry(entry: Dictionary) -> void:
 			node.set("enter_flag", String(d["enter_flag"]))
 		if d.has("action"):
 			node.set("action", String(d["action"]))
+		# 新主线门锁字段透传
+		if d.has("lock_kind"):
+			node.set("lock_kind", String(d["lock_kind"]))
+		if d.has("unlock_flag"):
+			node.set("unlock_flag", String(d["unlock_flag"]))
+		if d.has("item_flag"):
+			node.set("item_flag", String(d["item_flag"]))
+		if d.has("lock_prompt_id"):
+			node.set("lock_prompt_id", String(d["lock_prompt_id"]))
+		if d.has("place_prompt_id"):
+			node.set("place_prompt_id", String(d["place_prompt_id"]))
+		if d.has("lock_dialogue_id"):
+			node.set("lock_dialogue_id", String(d["lock_dialogue_id"]))
+		if d.has("place_dialogue_id"):
+			node.set("place_dialogue_id", String(d["place_dialogue_id"]))
+		if d.has("lock_visual"):
+			node.set("lock_visual", bool(d["lock_visual"]))
+		if d.has("lock_offset"):
+			node.set("lock_offset", d["lock_offset"])
+		if d.has("lock_scale"):
+			node.set("lock_scale", d["lock_scale"])
 	if entry.has("extras"):
 		var ex: Dictionary = entry["extras"]
 		if ex.has("shape_offset"):
