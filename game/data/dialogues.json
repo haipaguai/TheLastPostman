@@ -631,8 +631,8 @@
 		"lighthouse_telescope_msg_blur": "雾里什么都看不清。",
 		"lighthouse_telescope_msg_aligned": "船灯嵌进了窗框的缺口——船正朝灯光驶来。",
 		"transition_acting": "行动中",
-		"menu_title": "TheLastPostman",
-		"menu_subtitle": "最后一班邮差",
+		"menu_title": "最后的邮递员",
+		"menu_subtitle": "The Last Postman",
 		"menu_start": "开始游戏",
 		"menu_continue": "继续上次游戏",
 		"menu_settings": "设置",
@@ -706,6 +706,7 @@
 		"office_lock_title": "抽屉上的数字锁",
 		"office_lock_hint": "拨动滚轮，对准四位数字",
 		"office_lock_key_hint": "← → 选位 · ↑ ↓ 拨动 · 也可点滚轮",
-		"office_lock_close": "先不开了"
+		"office_lock_close": "先不开了",
+		"settings_controls_hint": "A/D 移动，E 交互"
 	}
 }

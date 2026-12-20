@@ -43,7 +43,7 @@ theme_override_colors/font_color = Color(0.95, 0.9, 0.78, 1)
 theme_override_colors/font_outline_color = Color(0.02, 0.02, 0.03, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 40
-text = "TheLastPostman"
+text = "最后的邮递员"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -57,7 +57,7 @@ theme_override_colors/font_color = Color(0.8, 0.74, 0.6, 1)
 theme_override_colors/font_outline_color = Color(0.02, 0.02, 0.03, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 18
-text = "最后一班邮差"
+text = "The Last Postman"
 horizontal_alignment = 1
 
 [node name="Menu" type="VBoxContainer" parent="."]
@@ -160,3 +160,14 @@ offset_top = 158.0
 offset_right = 270.0
 offset_bottom = 194.0
 text = "返回"
+
+[node name="ControlsHint" type="Label" parent="SettingsPanel/Panel"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 202.0
+offset_right = 280.0
+offset_bottom = 228.0
+theme_override_colors/font_color = Color(0.78, 0.74, 0.64, 1)
+theme_override_font_sizes/font_size = 12
+text = "A/D 移动，E 交互"
+horizontal_alignment = 1

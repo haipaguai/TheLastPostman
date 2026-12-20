@@ -14,12 +14,13 @@ extends Control
 @onready var prev_btn: Button = $SettingsPanel/Panel/PrevBtn
 @onready var skip_btn: Button = $SettingsPanel/Panel/SkipBtn
 @onready var back_btn: Button = $SettingsPanel/Panel/BackBtn
+@onready var controls_hint: Label = $SettingsPanel/Panel/ControlsHint
 
 
 func _ready() -> void:
 	title_label.text = StoryDB.get_ui("menu_title")
 	if title_label.text.is_empty():
-		title_label.text = "TheLastPostman"
+		title_label.text = "最后的邮递员"
 	subtitle_label.text = StoryDB.get_ui("menu_subtitle")
 	start_btn.text = StoryDB.get_ui("menu_start")
 	continue_btn.text = StoryDB.get_ui("menu_continue")
@@ -29,6 +30,9 @@ func _ready() -> void:
 	prev_btn.text = StoryDB.get_ui("menu_prev_level")
 	skip_btn.text = StoryDB.get_ui("menu_skip_level")
 	back_btn.text = StoryDB.get_ui("menu_back")
+	controls_hint.text = StoryDB.get_ui("settings_controls_hint")
+	if controls_hint.text.is_empty():
+		controls_hint.text = "A/D 移动，E 交互"
 	start_btn.pressed.connect(_on_start)
 	continue_btn.pressed.connect(_on_continue)
 	settings_btn.pressed.connect(_open_settings)

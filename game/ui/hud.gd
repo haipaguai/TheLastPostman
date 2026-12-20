@@ -24,6 +24,7 @@ signal modal_changed(is_open: bool)
 @onready var pause_skip_btn: Button = $PauseMenu/MenuPanel/SkipBtn
 @onready var pause_main_btn: Button = $PauseMenu/MenuPanel/MainMenuBtn
 @onready var pause_dev_btn: Button = $PauseMenu/MenuPanel/DevBtn
+@onready var pause_controls_hint: Label = $PauseMenu/MenuPanel/ControlsHint
 
 var _dialogue_lines: Array = []
 var _dialogue_index: int = 0
@@ -48,6 +49,9 @@ func _ready() -> void:
 	pause_skip_btn.text = StoryDB.get_ui("menu_skip_level")
 	pause_main_btn.text = StoryDB.get_ui("menu_main_menu")
 	pause_dev_btn.text = StoryDB.get_ui("menu_dev_mode")
+	pause_controls_hint.text = StoryDB.get_ui("settings_controls_hint")
+	if pause_controls_hint.text.is_empty():
+		pause_controls_hint.text = "A/D 移动，E 交互"
 	menu_button.pressed.connect(open_pause)
 	pause_resume_btn.pressed.connect(_on_pause_resume)
 	pause_prev_btn.pressed.connect(_on_pause_prev)
