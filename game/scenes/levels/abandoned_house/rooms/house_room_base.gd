@@ -53,13 +53,26 @@ const ENTRIES: Dictionary = {
 				"lock_prompt_id": "door_kitchen_house_locked", "place_prompt_id": "door_kitchen_house_place",
 				"lock_dialogue_id": "house_door_kitchen_locked", "place_dialogue_id": "house_door_kitchen_unlock",
 				"lock_visual": true, "lock_offset": Vector2(10, 2), "lock_scale": Vector2(1.5, 1.5)}},
-		# 挂墙物件热区与地面门/楼梯重叠：靠 interact_priority 分级保证各自可达
-		# （日历 1 > 出口门 0；相框 2 > 楼梯 1 > 抽屉/合影/烛台 0）
-		{"path": "item_calendar_house.gd", "pos": Vector2(86, 140), "id": "item_calendar_house", "prio": 1},
-		{"path": "item_photo_1_group_house.gd", "pos": Vector2(270, 250), "id": "item_photo_1_group_house"},
-		{"path": "container_drawer_living_house.gd", "pos": Vector2(300, 270), "id": "container_drawer_living_house"},
-		{"path": "container_photo_frame_house.gd", "pos": Vector2(380, 140), "id": "container_photo_frame_house", "prio": 2},
-		{"path": "device_candle_house.gd", "pos": Vector2(440, 262), "id": "device_candle_house"},
+		# ── F1 物件摆位（与背景 house_room_f1.png 对齐）──
+		# 热区重叠用 interact_priority 分层（大者优先），保证每个物件都有真实可站窗口：
+		#   楼梯口 1（S:[320,440]×[195,275]）> 烛台 2（C:[424,456]×[242,282]）
+		#   > 写字台抽屉 3（D:[439,539]×[206,252]）> 相框 4（F:[469.5,529.5]×[196.5,252.5]）
+		#   > 右墙日历 5（K:[575,631]×[221.5,293.5]）
+		# 站位窗口（玩家右脚 px）：楼梯 [320,424) / 烛台 [424,439) / 抽屉 [439,469.5) / 相框 [469.5,575) / 日历 [575,614.4]
+		# 日历：右墙（铜铃右侧，不盖铜铃）x 587..619；右墙是透视侧墙，Polygon2D 按墙面四边形贴图
+		{"path": "item_calendar_house.gd", "pos": Vector2(603, 171.5), "id": "item_calendar_house", "prio": 5,
+			"visual": {"quad": [Vector2(587, 148), Vector2(619, 152), Vector2(619, 195), Vector2(587, 189)], "uv": [0, 0, 32, 40]},
+			"extras": {"interact_size": Vector2(56, 72), "shape_offset": Vector2(0, 86)}},
+		# 合影：窗下矮木桌桌面上（桌面沿 y≈215，贴图 48×32 → 中心 y=200 时底边正好落在桌沿）
+		{"path": "item_photo_1_group_house.gd", "pos": Vector2(253, 200), "id": "item_photo_1_group_house"},
+		# 抽屉：右侧写字台桌面下（视觉 counter_drawer_small.png 32×24 中心 (489,224)，上沿贴桌面底），热区覆盖整张写字台
+		{"path": "container_drawer_living_house.gd", "pos": Vector2(489, 224), "id": "container_drawer_living_house", "prio": 3,
+			"extras": {"interact_size": Vector2(100, 46), "shape_offset": Vector2(0, 5)}},
+		# 相框：嵌进右墙空挂框内沿 [466,533]×[146,175]（67×29）：pos 取内框中心，贴图 48×40 按 67/48、29/40 缩放
+		{"path": "container_photo_frame_house.gd", "pos": Vector2(499.5, 160.5), "id": "container_photo_frame_house", "prio": 4,
+			"visual": {"scale": Vector2(1.3958, 0.725)},
+			"extras": {"interact_size": Vector2(60, 56), "shape_offset": Vector2(0, 64)}},
+		{"path": "device_candle_house.gd", "pos": Vector2(440, 262), "id": "device_candle_house", "prio": 2},
 		# 上楼楼梯口：最右侧不再画门，直接在木楼梯处交互（热区 [320,195]-[440,275]）
 		{"path": "door_house_room.gd", "pos": Vector2(380, 235), "id": "door_stairs_1f_up", "prio": 1,
 			"visual": {"hidden": true},

@@ -1,7 +1,8 @@
 extends Interactable
-## item_photo_1_group_house：一层客厅茶几上的三姐妹与母亲老合影（item）。
+## item_photo_1_group_house：一层客厅窗下矮桌上的三姐妹与母亲老合影（item）。
 ## 契约：节点不存状态，状态只读写 GameState.family_photo_found / clues_found；文案只走 StoryDB。
 ## 首次交互认出红围巾二女儿并记录线索 house_photo_group；之后可重听对白。
+## 视觉：48×32 贴图 centered 在节点 pos，摆在矮桌桌面上（节点 pos = 桌面上方 16px，底边正好落在桌沿）。
 
 @export var interact_size: Vector2 = Vector2(56, 40)
 @export var shape_offset: Vector2 = Vector2.ZERO

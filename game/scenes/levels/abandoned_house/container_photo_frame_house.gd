@@ -1,12 +1,17 @@
 extends Interactable
-## container_photo_frame_house：客厅墙上相框（container，背后取火车票，主线信物）。
+## container_photo_frame_house：客厅右墙空挂框内嵌着的相框（container，背后取火车票，主线信物）。
 ## 契约：节点不存状态，成败一律读写 GameState；文案只走 StoryDB。
 ## 首次交互记下隐藏点 house_ticket 并获得火车票 has_ticket；保留旧彩蛋词条「相框」；之后可重听对白。
+## 外观：贴图 centered 在节点 pos，可用 visual_offset / visual_scale 把 48×40 贴图缩放贴合背景挂框内框
+## （house_room_f1.png 右墙空框内沿 x 466..533, y 146..175 → pos(499.5,160.5) + scale(67/48, 29/40)）。
 
 @export var interact_size: Vector2 = Vector2(64, 80)
 ## 挂墙物件：交互碰撞体相对节点位置上移
 @export var shape_offset: Vector2 = Vector2(0, 90)
 @export var visual_size: Vector2 = Vector2(48, 40)
+## 纯视觉层偏移/缩放：只挪 Sprite2D 外观，交互判定（InteractArea）位置与尺寸不变。
+@export var visual_offset: Vector2 = Vector2.ZERO
+@export var visual_scale: Vector2 = Vector2.ONE
 @export var visual_color: Color = Color(0.5, 0.4, 0.3)
 @export var visual_color_found: Color = Color(0.58, 0.47, 0.35)
 @export var texture_path: String = "res://assets/art/props/abandoned_house/photo_frame.png"
@@ -85,12 +90,14 @@ func _ensure_visual() -> void:
 			sp.texture = tex
 			sp.centered = true
 			sp.texture_filter = 1
+			sp.position = visual_offset
+			sp.scale = visual_scale
 			add_child(sp)
 			return
 	var cr := ColorRect.new()
 	cr.color = visual_color
-	cr.position = -visual_size * 0.5
-	cr.size = visual_size
+	cr.position = -visual_size * 0.5 + visual_offset
+	cr.size = visual_size * visual_scale
 	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cr)
 

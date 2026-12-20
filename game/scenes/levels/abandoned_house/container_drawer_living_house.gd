@@ -1,13 +1,16 @@
 extends Interactable
-## container_drawer_living_house：客厅茶几侧抽屉（container，H2 主线）。
+## container_drawer_living_house：客厅右侧写字台抽屉（container，H2 主线：拉开抽屉拿火柴）。
 ## 契约：节点不存状态，状态读写 GameState.has_match；文案只走 StoryDB。
-## 首次交互拿到火柴；再交互提示抽屉已空，可重复重听。
+## 视觉用抽屉贴图 counter_drawer_small.png（不再画成火柴盒），挂在写字台桌面下；
+## 热区覆盖整张写字台，站到桌前即可交互。首次交互拿到火柴；再交互提示抽屉已空，可重复重听。
 
 @export var interact_size: Vector2 = Vector2(32, 24)
 @export var shape_offset: Vector2 = Vector2.ZERO
 @export var visual_size: Vector2 = Vector2(32, 24)
+@export var visual_offset: Vector2 = Vector2.ZERO
+@export var visual_scale: Vector2 = Vector2.ONE
 @export var visual_color: Color = Color(0.5, 0.38, 0.26)
-@export var texture_path: String = "res://assets/art/props/common/matchbox.png"
+@export var texture_path: String = "res://assets/art/props/abandoned_house/counter_drawer_small.png"
 
 
 func _ready() -> void:
@@ -73,12 +76,14 @@ func _ensure_visual() -> void:
 			sp.texture = tex
 			sp.centered = true
 			sp.texture_filter = 1
+			sp.position = visual_offset
+			sp.scale = visual_scale
 			add_child(sp)
 			return
 	var cr := ColorRect.new()
 	cr.color = visual_color
-	cr.position = -visual_size * 0.5
-	cr.size = visual_size
+	cr.position = -visual_size * 0.5 + visual_offset
+	cr.size = visual_size * visual_scale
 	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cr)
 
