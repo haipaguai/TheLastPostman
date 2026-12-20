@@ -6,6 +6,8 @@ extends Node2D
 const HIDDEN_KEYS: Array = ["office_front_door", "office_route_map", "office_rule_sign"]
 const PROLOGUE_T_A: float = 60.0
 const PROLOGUE_T_B: float = 120.0
+## 序章角色比例：与森林关一致（1.8×）
+const PROLOGUE_PLAYER_SCALE: float = 1.8
 const DRAWER_LETTER_SEQUENCE: Array[String] = ["letter_01", "letter_02", "letter_03"]
 
 const INTRO_SLIDES: Array[String] = [
@@ -50,6 +52,14 @@ var _drawer_letter_queue: Array[String] = []
 
 func _ready() -> void:
 	add_to_group("level_controller")
+	if player != null:
+		if player.has_method("set_body_scale"):
+			player.call("set_body_scale", PROLOGUE_PLAYER_SCALE)
+		var half_w: float = 16.0 * PROLOGUE_PLAYER_SCALE
+		if "min_x" in player:
+			player.set("min_x", half_w)
+		if "max_x" in player:
+			player.set("max_x", 640.0 - half_w)
 	hud.set_letter_count(GameState.remaining_letter_count(), 3)
 	for node in get_tree().get_nodes_in_group("interactables"):
 		if not is_ancestor_of(node):

@@ -22,10 +22,8 @@ const LEGACY_ROOM_ALIASES: Dictionary = {
 	"A": "F1", "B": "F1K", "C": "F2", "D": "F2L", "E": "F2R", "F": "F3", "G": "F3R",
 }
 const ROOM_SCENE_DIR := "res://scenes/levels/abandoned_house/rooms/"
-## 角色相对房间背景的比例：背景里木门高约 130px（按 1.8m 门换算纯比例约需 2.4×），
-## 但前景道具 sprite 仍按 48px 角色设计（枕头/被子/木盒约 32px），放太大道具会变成微缩模型，
-## 故在建议区间 1.25–1.6 内取上限 1.6×（角色可见身高约 77px ≈ 门高的 60%），全住宅 7 房间统一。
-const HOUSE_PLAYER_SCALE: float = 1.6
+## 角色相对房间背景的比例：与森林关角色一致（1.8×，可见身高约 86px），全住宅 7 房间统一。
+const HOUSE_PLAYER_SCALE: float = 1.8
 
 var _player: Node = null
 var _hud: Node = null
