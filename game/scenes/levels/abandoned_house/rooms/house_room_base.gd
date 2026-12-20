@@ -44,12 +44,13 @@ const ENTRIES: Dictionary = {
 			"door": {"prompt_id": "door_house_exit", "condition": "letter_2_delivered",
 				"locked_dialogue_id": "house_exit_locked", "locked_prompt_id": "door_house_exit_locked",
 				"action": "goto_lighthouse"}},
-		# 厨房门：占用原黄色告示牌位置的木门框，门洞 [146,134]-[208,251]；item 锁（火柴盒）
+		# 厨房门：占用原黄色告示牌位置的木门框，门洞 [146,134]-[208,251]；item 锁（火柴盒）+ 小游戏「一笔画」
 		{"path": "door_house_room.gd", "pos": Vector2(177, 192.5), "id": "door_kitchen_house",
 			"visual": {"offset": Vector2(1.476, 3.9), "scale": Vector2(2.9524, 2.6)},
 			"extras": {"interact_size": Vector2(72, 127)},
 			"door": {"prompt_id": "door_kitchen_house", "target_room": "F1K", "target_position": Vector2(185, 300),
 				"lock_kind": "item", "unlock_flag": "f1k_unlocked", "item_flag": "has_match",
+				"puzzle_kind": "one_stroke", "puzzle_flag": "f1k_puzzle_done",
 				"lock_prompt_id": "door_kitchen_house_locked", "place_prompt_id": "door_kitchen_house_place",
 				"lock_dialogue_id": "house_door_kitchen_locked", "place_dialogue_id": "house_door_kitchen_unlock",
 				"lock_visual": true, "lock_offset": Vector2(10, 2), "lock_scale": Vector2(1.5, 1.5)}},
@@ -100,12 +101,13 @@ const ENTRIES: Dictionary = {
 			"visual": {"hidden": true},
 			"extras": {"interact_size": Vector2(83, 100), "shape_offset": Vector2(-15.5, -20)},
 			"door": {"prompt_id": "door_stairs_2f_down", "target_room": "F1", "target_position": Vector2(390, 300)}},
-		# 二层左房门：嵌入背景 raw 左内门洞 [102,152]-[128,282]；item 锁（车票）
+		# 二层左房门：嵌入背景 raw 左内门洞 [102,152]-[128,282]；item 锁（车票）+ 小游戏「数字华容道」
 		{"path": "door_house_room.gd", "pos": Vector2(115, 285), "id": "door_room_2f_left", "prio": 1,
 			"visual": {"offset": Vector2(0.619, -63.667), "scale": Vector2(1.2381, 2.8889)},
 			"extras": {"interact_size": Vector2(36, 140), "shape_offset": Vector2(0, -68)},
 			"door": {"prompt_id": "door_room_2f_left", "target_room": "F2L", "target_position": Vector2(100, 300),
 				"lock_kind": "item", "unlock_flag": "f2l_unlocked", "item_flag": "has_ticket",
+				"puzzle_kind": "slide_ticket", "puzzle_flag": "f2l_puzzle_done",
 				"lock_prompt_id": "door_room_2f_left_locked", "place_prompt_id": "door_room_2f_left_place",
 				"lock_dialogue_id": "house_door_f2l_locked", "place_dialogue_id": "house_door_f2l_unlock",
 				"lock_visual": true, "lock_offset": Vector2(7, -64), "lock_scale": Vector2(1.25, 1.25)}},
@@ -116,12 +118,13 @@ const ENTRIES: Dictionary = {
 		# 枕头（从 F2R 挪到走廊地面，靠右侧木箱前）
 		{"path": "item_pillow_house.gd", "pos": Vector2(432, 272), "id": "item_pillow_house",
 			"extras": {"shape_offset": Vector2(0, -10), "interact_size": Vector2(52, 40)}},
-		# 二层右房门：嵌入背景 raw 右内门洞 [514,153]-[539,282]；item 锁（枕头）
+		# 二层右房门：嵌入背景 raw 右内门洞 [514,153]-[539,282]；item 锁（枕头）+ 小游戏「5×5 扫雷」
 		{"path": "door_house_room.gd", "pos": Vector2(526, 285), "id": "door_room_2f_right", "prio": 1,
 			"visual": {"offset": Vector2(1.0, -66.368), "scale": Vector2(1.0, 2.2632)},
 			"extras": {"interact_size": Vector2(36, 140), "shape_offset": Vector2(0, -67)},
 			"door": {"prompt_id": "door_room_2f_right", "target_room": "F2R", "target_position": Vector2(100, 300),
 				"lock_kind": "item", "unlock_flag": "f2r_unlocked", "item_flag": "has_pillow",
+				"puzzle_kind": "minesweeper", "puzzle_flag": "f2r_puzzle_done",
 				"lock_prompt_id": "door_room_2f_right_locked", "place_prompt_id": "door_room_2f_right_place",
 				"lock_dialogue_id": "house_door_f2r_locked", "place_dialogue_id": "house_door_f2r_unlock",
 				"lock_visual": true, "lock_offset": Vector2(-5, -63), "lock_scale": Vector2(1.25, 1.25)}},
@@ -270,6 +273,11 @@ func _spawn_entry(entry: Dictionary) -> void:
 			node.set("lock_dialogue_id", String(d["lock_dialogue_id"]))
 		if d.has("place_dialogue_id"):
 			node.set("place_dialogue_id", String(d["place_dialogue_id"]))
+		# 门锁小游戏（item 锁叠一层小游戏）：puzzle_kind = 面板类型，puzzle_flag = 通关后置 true 的 GameState 字段
+		if d.has("puzzle_kind"):
+			node.set("puzzle_kind", String(d["puzzle_kind"]))
+		if d.has("puzzle_flag"):
+			node.set("puzzle_flag", String(d["puzzle_flag"]))
 		if d.has("lock_visual"):
 			node.set("lock_visual", bool(d["lock_visual"]))
 		if d.has("lock_offset"):

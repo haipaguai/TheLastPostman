@@ -46,6 +46,10 @@ var f2l_entered: bool = false       # 进过 F2L
 var f2r_entered: bool = false       # 进过 F2R
 var f3r_entered: bool = false       # 进过 F3R（只用于首次进门旁白）
 var wall_letter_read: bool = false  # 读过二楼走廊墙上的信
+## 门锁小游戏通关标记（F1K 一笔画 / F2L 数字华容道 / F2R 5×5 扫雷）：解开后置 true，读档沿用、不再弹面板
+var f1k_puzzle_done: bool = false
+var f2l_puzzle_done: bool = false
+var f2r_puzzle_done: bool = false
 
 # ── 灯塔 Lighthouse ──
 var lamp_lit: bool = false
@@ -167,6 +171,7 @@ const BOOL_FIELDS: Array = [
 	"diary_complete", "correct_room_found", "chime_heard", "box_latch_open", "box_lid_open",
 	"house_passage_open", "letter_2_delivered",
 	"has_ticket", "has_pillow", "f1k_unlocked", "f2l_unlocked", "f2r_unlocked",
+	"f1k_puzzle_done", "f2l_puzzle_done", "f2r_puzzle_done",
 	"f1k_entered", "f2l_entered", "f2r_entered", "f3r_entered", "wall_letter_read",
 	"lamp_lit", "has_copper_wire", "has_fuse_tube", "has_fuse", "fuse_installed",
 	"wire_linked", "lighthouse_powered", "mirror_aimed", "log_page_folded",
@@ -253,6 +258,9 @@ func reset_level_fields(level_key: String) -> void:
 			f1k_unlocked = false
 			f2l_unlocked = false
 			f2r_unlocked = false
+			f1k_puzzle_done = false
+			f2l_puzzle_done = false
+			f2r_puzzle_done = false
 			f1k_entered = false
 			f2l_entered = false
 			f2r_entered = false
@@ -314,6 +322,9 @@ func apply_skip_state(level_key: String) -> void:
 			f1k_unlocked = true
 			f2l_unlocked = true
 			f2r_unlocked = true
+			f1k_puzzle_done = true
+			f2l_puzzle_done = true
+			f2r_puzzle_done = true
 			f1k_entered = true
 			f2l_entered = true
 			f2r_entered = true
@@ -334,3 +345,37 @@ func apply_skip_state(level_key: String) -> void:
 ## F3R 认人锁条件：F1K/F2L/F2R 三间都进过
 func house_family_met() -> bool:
 	return f1k_entered and f2l_entered and f2r_entered
+
+
+# ── 住宅三房门锁小游戏通关标记 ────────────────────────────────────
+
+## 小游戏通过：写入对应谜题完成标记并发 state_changed；已是 true 则返回 false（不重复触发）
+## kind: "one_stroke"（F1K 一笔画）→ f1k_puzzle_done / "slide_ticket"（F2L 数字华容道）→ f2l_puzzle_done /
+##       "minesweeper"（F2R 5×5 扫雷）→ f2r_puzzle_done
+func mark_house_puzzle_done(kind: String) -> bool:
+	var field: String = ""
+	match kind:
+		"one_stroke":
+			field = "f1k_puzzle_done"
+		"slide_ticket":
+			field = "f2l_puzzle_done"
+		"minesweeper":
+			field = "f2r_puzzle_done"
+		_:
+			return false
+	if bool(get(field)):
+		return false
+	set(field, true)
+	state_changed.emit()
+	return true
+
+
+func is_house_puzzle_done(kind: String) -> bool:
+	match kind:
+		"one_stroke":
+			return f1k_puzzle_done
+		"slide_ticket":
+			return f2l_puzzle_done
+		"minesweeper":
+			return f2r_puzzle_done
+	return false

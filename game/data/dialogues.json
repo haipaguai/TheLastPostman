@@ -546,7 +546,7 @@
 		],
 		"house_door_kitchen_unlock": [
 			"把火柴盒放到门前——",
-			"咔哒一声，锁开了。"
+			"门闩上嵌着一道没走完的线锁，得从一头起笔、一笔把线走通。"
 		],
 		"house_door_f2l_locked": [
 			"房门锁着。",
@@ -554,7 +554,7 @@
 		],
 		"house_door_f2l_unlock": [
 			"把火车票放到门前——",
-			"咔哒一声，锁开了。"
+			"门上的铜格把票面分成了九格，缺了一角，得把车票拼回原样。"
 		],
 		"house_door_f2r_locked": [
 			"房门锁着。",
@@ -562,7 +562,7 @@
 		],
 		"house_door_f2r_unlock": [
 			"把枕头放到门前——",
-			"咔哒一声，锁开了。"
+			"门板上钉着五乘五的铜钉，其中四颗是活钉，得把安全的钉子一颗颗点开。"
 		],
 		"house_door_f3r_locked": [
 			"这扇门锁着。",
@@ -620,6 +620,27 @@
 		"result_house_done": "［交互键］离开陈宅",
 		"result_lighthouse_done": "全篇完",
 		"result_hint_wait": "［交互键］继续",
+		"house_puzzle_one_stroke_title": "门闩上的线锁",
+		"house_puzzle_one_stroke_hint": "从任一点起笔，一笔走完所有线，线不能重复",
+		"house_puzzle_one_stroke_progress": "已走 {0}/{1} 段",
+		"house_puzzle_one_stroke_done": "线走通了，锁舌一松。",
+		"house_puzzle_one_stroke_stuck": "走不动了，点「重来」重新起笔。",
+		"house_puzzle_one_stroke_restart": "重来",
+		"house_puzzle_one_stroke_close": "先不开了",
+		"house_puzzle_slide_title": "撕成九格的车票",
+		"house_puzzle_slide_hint": "点空格旁边的格子滑动，把车票拼回原样",
+		"house_puzzle_slide_progress": "已走 {0} 步",
+		"house_puzzle_slide_ref": "原票",
+		"house_puzzle_slide_done": "票面拼回来了。",
+		"house_puzzle_slide_restart": "重来",
+		"house_puzzle_slide_close": "先不开了",
+		"house_puzzle_mine_title": "门板上的钉子阵",
+		"house_puzzle_mine_hint": "翻开所有安全的格子：有 4 颗活钉埋在下面",
+		"house_puzzle_mine_progress": "已翻开 {0}/{1}",
+		"house_puzzle_mine_boom": "踩到活钉了，重来。",
+		"house_puzzle_mine_done": "钉子阵翻完了，门闩松开。",
+		"house_puzzle_mine_restart": "重来",
+		"house_puzzle_mine_close": "先不开了",
 		"lighthouse_ending_flashback": "多年前，看灯的老李把一叠信塞进信箱。",
 		"lighthouse_ending_subtitle": "都送到了。",
 		"lighthouse_wire_title": "配电箱 · 接线面板",

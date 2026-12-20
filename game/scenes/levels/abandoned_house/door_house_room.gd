@@ -2,7 +2,15 @@ extends Interactable
 ## door_house_room：住宅通用门脚本（房间切换 / 出口跳灯塔）。
 ## 条件不满足时锁门：弹出 locked 对白；条件满足后切换房间。
 ## 另支持新主线门锁："" 无锁 / "item" 旧物锁 / "family" 认人锁。
+## item 锁的两种开门方式：
+##   puzzle_kind == ""：放入旧物即开锁（老流程：_unlock_now + place_dialogue_id）；
+##   puzzle_kind != ""：放入旧物后不直接开锁——先弹 place_dialogue_id 引子对白，再发 puzzle_requested(kind)，
+##     由关卡控制器弹出对应小游戏面板（one_stroke / slide_ticket / minesweeper）；过关后控制器回调
+##     on_puzzle_solved()：写 puzzle_flag（f1k/f2l/f2r_puzzle_done）+ _unlock_now()（unlock_flag=true + 开锁音效 + 隐藏挂锁）。
+##     取消/关闭面板则保持锁着，旧物不消耗，可再次交互重开面板。
 ## 状态只读写 GameState；文案只走 StoryDB。
+
+signal puzzle_requested(kind: String)
 
 @export var prompt_id: String = ""
 @export var locked_prompt_id: String = ""
@@ -34,7 +42,11 @@ extends Interactable
 @export var lock_prompt_id: String = ""    # 锁着时提示（「门锁着」）
 @export var place_prompt_id: String = ""  # 持有旧物、未开锁时提示（「把火柴盒放到门前」）
 @export var lock_dialogue_id: String = "" # 锁着时交互弹出的对白（门锁着 / 刻字）
-@export var place_dialogue_id: String = "" # 放旧物开锁后弹出的对白
+@export var place_dialogue_id: String = "" # 放旧物后弹出的对白（有 puzzle_kind 时作小游戏引子对白）
+## 门锁小游戏：非空时 item 锁放入旧物后不直接开锁，改弹小游戏面板（"one_stroke" / "slide_ticket" / "minesweeper"）
+@export var puzzle_kind: String = ""
+## 小游戏通过后置 true 的 GameState 布尔字段（f1k_puzzle_done / f2l_puzzle_done / f2r_puzzle_done）
+@export var puzzle_flag: String = ""
 ## 门锁贴图（锁着时显示在门上的小挂锁，开锁后隐藏）
 @export var lock_visual: bool = false
 @export var lock_texture_path: String = "res://assets/art/props/abandoned_house/door_lock.png"
@@ -134,6 +146,12 @@ func _do_interact() -> void:
 			if lock_dialogue_id != "":
 				dialogue_requested.emit(lock_dialogue_id)
 			return
+		if not puzzle_kind.is_empty():
+			# 小游戏门：先弹引子对白，再请求控制器弹面板；此时不开锁（等 on_puzzle_solved 回调）
+			if not place_dialogue_id.is_empty():
+				dialogue_requested.emit(place_dialogue_id)
+			puzzle_requested.emit(puzzle_kind)
+			return
 		_unlock_now()
 		if place_dialogue_id != "":
 			dialogue_requested.emit(place_dialogue_id)
@@ -154,6 +172,17 @@ func _do_interact() -> void:
 	var controller := get_tree().get_first_node_in_group("level_controller")
 	if controller != null and controller.has_method("switch_room"):
 		controller.call("switch_room", target_room, target_position)
+
+
+## 小游戏通过（由关卡控制器在面板 solved 后回调）：写谜题完成标记 + 开锁（unlock_flag=true、开锁音效、隐藏挂锁）。
+## 返回是否本次真正开锁。
+func on_puzzle_solved() -> bool:
+	if lock_kind != "item" or _lock_unlocked():
+		return false
+	if not puzzle_flag.is_empty():
+		GameState.set(puzzle_flag, true)
+	_unlock_now()
+	return true
 
 
 func _unlock_now() -> void:

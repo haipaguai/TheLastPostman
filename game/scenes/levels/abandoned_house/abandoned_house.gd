@@ -10,6 +10,12 @@ extends Node2D
 ## 新主线流程：四把门锁（厨房 / 左间 / 右间为 item 旧物锁，三层最里间为 family 认人锁）；首次进入
 ## F1K / F2L / F2R / F3R 各弹一次进门旁白；墙上的信只展示对白、不触发结算，仅木盒放信 letter:letter_02
 ## 进入「关信 → house_after_letter → 评级」流程。
+## 小游戏门（本轮新增）：F1K / F2L / F2R 三道 item 锁在放入旧物后不直接开锁——门先弹引子对白
+## （place_dialogue_id）再发 puzzle_requested(kind)，本控制器弹出对应小游戏面板（script 见 PUZZLE_SCRIPTS）：
+##   one_stroke（一笔画）/ slide_ticket（3×3 数字华容道·火车票）/ minesweeper（5×5 扫雷）。
+## 面板是模态：open 时 set_modal_open(true)（暂停计时 + 锁玩家输入 + 清提示），面板 layer 8 盖在 HUD 之上并吃掉
+## 全屏鼠标；solved → 回调来源门 on_puzzle_solved()（写 puzzle_flag + unlock_flag + 开锁音效 + 隐藏挂锁）→ 解除模态；
+## canceled（「先不开了」/ Esc）→ 关面板保持锁着、旧物不消耗，可再次点门重开面板。
 
 enum FlowPhase { IDLE, LETTER_OPEN, DELIVERED_LINE, DONE }
 
@@ -24,12 +30,22 @@ const LEGACY_ROOM_ALIASES: Dictionary = {
 const ROOM_SCENE_DIR := "res://scenes/levels/abandoned_house/rooms/"
 ## 角色相对房间背景的比例：与森林关角色一致（1.8×，可见身高约 86px），全住宅 7 房间统一。
 const HOUSE_PLAYER_SCALE: float = 1.8
+## 门锁小游戏面板：puzzle_kind → 面板脚本（纯代码 CanvasLayer，契约 open_puzzle/close_puzzle/is_open/solved/canceled）
+const PUZZLE_SCRIPTS: Dictionary = {
+	"one_stroke": "res://scenes/levels/abandoned_house/puzzle_one_stroke.gd",
+	"slide_ticket": "res://scenes/levels/abandoned_house/puzzle_slide_ticket.gd",
+	"minesweeper": "res://scenes/levels/abandoned_house/puzzle_minesweeper.gd",
+}
 
 var _player: Node = null
 var _hud: Node = null
 var _current_room: Node2D = null
 var _current_room_key: String = "F1"
 var _modal_open: bool = false
+var _puzzle_panels: Dictionary = {}   # kind → 面板节点（按需实例化并缓存，挂在控制器下）
+var _pending_puzzle: String = ""      # 引子对白关闭后待弹出的面板 kind
+var _active_puzzle: String = ""       # 当前打开的面板 kind（"" = 无）
+var _puzzle_source: Node = null       # 发起本次小游戏的门节点（过关后回调其 on_puzzle_solved）
 var _phase: int = FlowPhase.IDLE
 var _result_shown_at: int = 0
 var _ending_started: bool = false
@@ -90,6 +106,9 @@ func _connect_room_signals(room: Node2D) -> void:
 			node.connect("interacted", _on_interacted)
 		if node.has_signal("opened") and not node.is_connected("opened", _on_interacted):
 			node.connect("opened", _on_interacted)
+		# 小游戏门：放旧物后门发 puzzle_requested(kind)，控制器负责开对应面板（bind 门节点，过关后回调它）
+		if node.has_signal("puzzle_requested") and not node.is_connected("puzzle_requested", _on_puzzle_requested):
+			node.connect("puzzle_requested", _on_puzzle_requested.bind(node))
 
 
 # ── 房间实例化与切换 ──────────────────────────────────────────
@@ -99,6 +118,12 @@ func _room_scene_path(key: String) -> String:
 
 
 func _swap_room(key: String, player_pos: Vector2) -> void:
+	# 保险：切房前若还有小游戏面板开着/待弹，先收起（不触发开锁）
+	if _active_puzzle != "":
+		_close_puzzle_panel(_active_puzzle)
+		_active_puzzle = ""
+		_puzzle_source = null
+	_pending_puzzle = ""
 	if _current_room != null and is_instance_valid(_current_room):
 		var old := _current_room
 		_current_room = null
@@ -231,6 +256,13 @@ func _on_hud_modal_changed(is_open: bool) -> void:
 		return
 	if _modal_open:
 		return
+	# 小游戏门的引子对白刚关掉：立刻弹出对应小游戏面板（维持模态，不先恢复输入）
+	if _pending_puzzle != "":
+		var kind: String = _pending_puzzle
+		_pending_puzzle = ""
+		if _open_puzzle(kind):
+			return
+		_puzzle_source = null
 	# 面板关闭后必须恢复玩家输入，否则会卡死在原地
 	if _player != null and _player.has_method("set_input_enabled"):
 		_player.call("set_input_enabled", true)
@@ -254,6 +286,102 @@ func _on_hud_modal_changed(is_open: bool) -> void:
 
 func _on_state_changed() -> void:
 	_refresh_prompt()
+
+
+# ── 门锁小游戏面板（一笔画 / 数字华容道 / 5×5 扫雷）─────────────────
+
+## 门放旧物后发来 puzzle_requested(kind)：记下来源门；对白已弹则等对白关掉（_on_hud_modal_changed）再开面板，否则立刻开。
+func _on_puzzle_requested(kind: String, door: Node) -> void:
+	if _active_puzzle != "" or not PUZZLE_SCRIPTS.has(kind):
+		return
+	_puzzle_source = door
+	_pending_puzzle = kind
+	var dialogue_open: bool = _hud != null and bool(_hud.get("_dialogue_active"))
+	if not dialogue_open:
+		var k: String = _pending_puzzle
+		_pending_puzzle = ""
+		if not _open_puzzle(k):
+			_puzzle_source = null
+
+
+func _ensure_puzzle_panel(kind: String) -> Node:
+	if _puzzle_panels.has(kind):
+		var cached = _puzzle_panels[kind]
+		if cached != null and is_instance_valid(cached):
+			return cached
+	var script: Script = load(String(PUZZLE_SCRIPTS[kind])) as Script
+	if script == null:
+		push_warning("House: 小游戏面板脚本加载失败 %s" % kind)
+		return null
+	var panel: Node = script.new()
+	panel.name = "Puzzle_" + kind
+	add_child(panel)
+	if panel.has_signal("solved") and not panel.is_connected("solved", _on_puzzle_solved):
+		panel.connect("solved", _on_puzzle_solved)
+	if panel.has_signal("canceled") and not panel.is_connected("canceled", _on_puzzle_canceled):
+		panel.connect("canceled", _on_puzzle_canceled)
+	_puzzle_panels[kind] = panel
+	return panel
+
+
+func _open_puzzle(kind: String) -> bool:
+	if _active_puzzle != "":
+		return false
+	var panel: Node = _ensure_puzzle_panel(kind)
+	if panel == null:
+		return false
+	_active_puzzle = kind
+	if panel.has_method("open_puzzle"):
+		panel.call("open_puzzle")
+	set_modal_open(true)
+	return true
+
+
+## 当前是否有小游戏面板开着（冒烟/调试用）
+func is_puzzle_open() -> bool:
+	return _active_puzzle != ""
+
+
+## 取小游戏面板节点（仅已实例化的；冒烟/截图用）
+func get_puzzle_panel(kind: String) -> Node:
+	if _puzzle_panels.has(kind):
+		var p = _puzzle_panels[kind]
+		if p != null and is_instance_valid(p):
+			return p
+	return null
+
+
+## 小游戏过关：收起面板 → 回调来源门 on_puzzle_solved()（写 puzzle_flag + unlock_flag + 开锁音效 + 隐藏挂锁）→ 解除模态。
+func _on_puzzle_solved() -> void:
+	if _active_puzzle == "":
+		return
+	var kind: String = _active_puzzle
+	var door: Node = _puzzle_source
+	_active_puzzle = ""
+	_puzzle_source = null
+	_close_puzzle_panel(kind)
+	if door != null and is_instance_valid(door) and door.has_method("on_puzzle_solved"):
+		door.call("on_puzzle_solved")
+	set_modal_open(false)
+
+
+## 小游戏取消（「先不开了」/ Esc）：收起面板、保持锁着、解除模态；旧物不消耗，可再次点门重开。
+func _on_puzzle_canceled() -> void:
+	if _active_puzzle == "":
+		return
+	var kind: String = _active_puzzle
+	_active_puzzle = ""
+	_puzzle_source = null
+	_close_puzzle_panel(kind)
+	set_modal_open(false)
+
+
+func _close_puzzle_panel(kind: String) -> void:
+	if kind == "" or not _puzzle_panels.has(kind):
+		return
+	var p = _puzzle_panels[kind]
+	if p != null and is_instance_valid(p) and p.has_method("close_puzzle"):
+		p.call("close_puzzle")
 
 
 # ── 结算评级 ──────────────────────────────────────────────────
