@@ -138,6 +138,18 @@ func has_letter(id: String) -> bool:
 	return letters_taken.has(id)
 
 
+## 邮包里尚未送出的信数量：已取的信数 - 已送达的信数（供 HUD「信 X/3」显示）
+func remaining_letter_count() -> int:
+	var delivered: int = 0
+	if letter_1_delivered:
+		delivered += 1
+	if letter_2_delivered:
+		delivered += 1
+	if letter_3_delivered:
+		delivered += 1
+	return maxi(0, letters_taken.size() - delivered)
+
+
 func trigger_hidden(key: String) -> bool:
 	if hidden_found.has(key):
 		return false

@@ -57,6 +57,13 @@ func _ready() -> void:
 	pause_menu.visible = false
 	_pause_open = false
 	_refresh_controls()
+	if not GameState.state_changed.is_connected(_refresh_letter_count):
+		GameState.state_changed.connect(_refresh_letter_count)
+	_refresh_letter_count()
+
+
+func _refresh_letter_count() -> void:
+	set_letter_count(GameState.remaining_letter_count(), 3)
 
 
 func set_letter_count(taken: int, total: int) -> void:

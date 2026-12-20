@@ -341,7 +341,7 @@ func _sync_from_state() -> void:
 
 func _refresh_letter_count() -> void:
 	if _hud != null and _hud.has_method("set_letter_count"):
-		_hud.call("set_letter_count", GameState.letters_taken.size(), 3)
+		_hud.call("set_letter_count", GameState.remaining_letter_count(), 3)
 
 
 func _refresh_prompt() -> void:

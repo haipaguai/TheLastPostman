@@ -65,7 +65,7 @@ func _ready() -> void:
 	_swap_room("F1", Vector2(120, 300))
 
 	if _hud != null and _hud.has_method("set_letter_count"):
-		_hud.call("set_letter_count", GameState.letters_taken.size(), 3)
+		_hud.call("set_letter_count", GameState.remaining_letter_count(), 3)
 
 	if _hud != null and _hud.has_method("show_dialogue"):
 		_hud.call("show_dialogue", "house_intro")
@@ -133,7 +133,7 @@ func _swap_room(key: String, player_pos: Vector2) -> void:
 
 	if _hud != null:
 		if _hud.has_method("set_letter_count"):
-			_hud.call("set_letter_count", GameState.letters_taken.size(), 3)
+			_hud.call("set_letter_count", GameState.remaining_letter_count(), 3)
 		if _hud.has_method("set_prompt"):
 			_hud.call("set_prompt", "")
 

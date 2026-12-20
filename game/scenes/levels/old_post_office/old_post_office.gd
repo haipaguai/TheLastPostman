@@ -50,7 +50,7 @@ var _drawer_letter_queue: Array[String] = []
 
 func _ready() -> void:
 	add_to_group("level_controller")
-	hud.set_letter_count(GameState.letters_taken.size(), 3)
+	hud.set_letter_count(GameState.remaining_letter_count(), 3)
 	for node in get_tree().get_nodes_in_group("interactables"):
 		if not is_ancestor_of(node):
 			continue
@@ -199,7 +199,7 @@ func _on_dialogue_requested(dialogue_id: String) -> void:
 
 
 func _on_interacted(_object_id: String) -> void:
-	hud.set_letter_count(GameState.letters_taken.size(), 3)
+	hud.set_letter_count(GameState.remaining_letter_count(), 3)
 	if player != null and player.has_method("refresh_prompt"):
 		player.call("refresh_prompt")
 
@@ -265,7 +265,7 @@ func _on_drawer_unlocked() -> void:
 	set_modal_open(false)
 	# 数字对了直接打开抽屉并取信：由抽屉脚本发 office_drawer_open 进入取信展示流程
 	drawer.call("unlock_and_open")
-	hud.set_letter_count(GameState.letters_taken.size(), 3)
+	hud.set_letter_count(GameState.remaining_letter_count(), 3)
 
 
 # ── 抽屉取三封信：对白 → 依次展示 letter_01/02/03 → 收尾独白 ─────
