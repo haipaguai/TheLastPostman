@@ -1,14 +1,16 @@
 extends Interactable
-## item_quilt_house：大姐房床铺（item，隐藏点 house_quilt ＋ 词条「被子」）。
+## item_quilt_house：F2L 大姐房床铺（item，隐藏点 house_quilt ＋ 词条「被子」）。
 ## 契约：节点不存状态，成败一律读写 GameState；文案只走 StoryDB。
 ## 首次交互触发隐藏点并获得词条；之后可重听。
+## 视觉：独立木床贴图 bed_f2l.png（150×92，centered 在节点 pos：左半空床板 + 右半仅剩的一床被子），
+## 摆在 F2L 后墙右侧地板上；交互热区覆盖床面，站到床前可选中（见 house_room_base.gd ENTRIES["F2L"]）。
 
-@export var interact_size: Vector2 = Vector2(64, 48)
-@export var shape_offset: Vector2 = Vector2.ZERO
-@export var visual_size: Vector2 = Vector2(64, 48)
+@export var interact_size: Vector2 = Vector2(132, 72)
+@export var shape_offset: Vector2 = Vector2(0, 8)
+@export var visual_size: Vector2 = Vector2(150, 92)
 @export var visual_color: Color = Color(0.6, 0.55, 0.48)
 @export var visual_color_found: Color = Color(0.7, 0.62, 0.5)
-@export var texture_path: String = "res://assets/art/props/abandoned_house/bed.png"
+@export var texture_path: String = "res://assets/art/props/abandoned_house/bed_f2l.png"
 ## 触发隐藏点后叠在床沿的词条纸签
 @export var texture_path_slip: String = "res://assets/art/props/common/word_slip.png"
 
@@ -91,7 +93,7 @@ func _ensure_visual() -> void:
 			sp_slip.texture = slip
 			sp_slip.centered = true
 			sp_slip.texture_filter = 1
-			sp_slip.position = Vector2(18, -16)
+			sp_slip.position = Vector2(34, -10)
 			add_child(sp_slip)
 		return
 	var cr := ColorRect.new()

@@ -133,6 +133,11 @@ const ENTRIES: Dictionary = {
 			"visual": {"offset": Vector2(0.0, -87.667), "scale": Vector2(2.2857, 2.5556)},
 			"extras": {"interact_size": Vector2(48, 115), "shape_offset": Vector2(-1.143, -91.5)},
 			"door": {"prompt_id": "door_room_2f_left_out", "target_room": "F2", "target_position": Vector2(160, 300)}},
+		# 大姐房床铺：独立木床贴图 bed_f2l.png（150×92）居中 (380,252) → 场景 [305,455]×[206,298]，
+		# 摆在后墙右侧地板空地上（左半空床板 + 右半仅剩一床被子）；热区 [314,446]×[224,296]，
+		# 站位窗口 px∈[314,535.6] 与出门门窗口 [171,308.6] 不重叠，无需 prio。
+		{"path": "item_quilt_house.gd", "pos": Vector2(380, 252), "id": "item_quilt_house",
+			"extras": {"interact_size": Vector2(132, 72), "shape_offset": Vector2(0, 8)}},
 	],
 	"F2R": [
 		# 出门回 F2：左墙透视门洞（QUAD 见下），门扇 door_room_a 主体 (5,8)-(26,53) 用 Polygon2D 按 UV 贴合
