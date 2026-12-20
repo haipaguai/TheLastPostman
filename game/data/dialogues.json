@@ -32,6 +32,10 @@
 		"item_notice_forest": "拨开藤蔓",
 		"item_fishing_net_forest": "看旧渔网",
 		"container_stove_forest": "看看灶上",
+		"item_photo_scrap_forest": "捡起纸片 {0}/6",
+		"device_photo_board_forest_incomplete": "集齐寻人启事碎片（{0}/6）",
+		"device_photo_board_forest_ready": "拼合碎片",
+		"device_photo_board_forest_done": "查看寻人启事",
 		"device_lockbox_forest_locked": "查看木箱",
 		"device_lockbox_forest_open": "打开的木箱",
 		"item_grass_forest": "拨开荒草",
@@ -262,6 +266,19 @@
 		"forest_stove_after": [
 			"灶上还温着两副碗筷。",
 			"一副是留给阿念的——她一直在等他回来吃饭。"
+		],
+		"forest_photo_board_hint": [
+			"旧木牌上钉着几枚生锈的图钉，纸片被撕得七零八落。",
+			"把散落在附近的纸片都找回来，应该就能拼出原来的样子。"
+		],
+		"forest_photo_all_picked": [
+			"六张纸片都找齐了。",
+			"公告板旁的旧木牌空着，正好能把它们拼回去。"
+		],
+		"forest_photo_complete": [
+			"纸片一块块对上了——是一张寻人启事。",
+			"「寻人启事：阿念，廿岁，冬月十九离家未归。」",
+			"背面还有一行小字：「梯子在屋右荒草里，屋顶漏雨处靠右。」"
 		],
 		"house_photo_1_lines": [
 			"一张三姐妹和母亲的老合影。",
@@ -588,6 +605,14 @@
 		"forest_lock_hint": "拨动滚轮，对准四位数字",
 		"forest_lock_key_hint": "← → 选位 · ↑ ↓ 拨动 · 也可点滚轮",
 		"forest_lock_close": "先不开了",
+		"forest_photo_title": "拼合寻人启事",
+		"forest_photo_hint": "选一块纸片，再选另一块交换位置",
+		"forest_photo_progress": "已归位 {0}/6",
+		"forest_photo_key_hint": "方向键移动 · 交互键/回车 选中或交换 · 也可点击或触屏",
+		"forest_photo_close": "先放着",
+		"forest_photo_view_title": "寻人启事",
+		"forest_photo_view_caption": "阿念，廿岁，冬月十九离家未归。\n「梯子在屋右荒草里，屋顶漏雨处靠右。」",
+		"forest_photo_view_close": "收好",
 		"result_house_done": "［交互键］离开陈宅",
 		"result_lighthouse_done": "全篇完",
 		"result_hint_wait": "［交互键］继续",

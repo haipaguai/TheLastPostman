@@ -12,6 +12,9 @@ extends Node2D
 ##   6) 屋顶唯一最右侧漏点（LeakRight）：固定在梯顶落点即可用木板补好 → forest_roof_repaired + forest_puzzle_done
 ##   7) 从屋檐边（LadderTop）顺梯子下去 → 恢复侧面视角与左右移动，B 段右侧空气墙解除，向右走进住宅，结算评级
 ##
+## 可选支线（不阻塞主线，计入评级隐藏收集 forest_photo）：
+##   A 段旧木牌（PhotoBoard）与 6 张散落纸片：捡齐 6 片后可在木牌处拼合寻人启事（拼图小游戏），完成后记入 hidden_found。
+##
 ## 边界：A 段向右到 SEG_A_EXIT_X 无条件下切 B 段；B 段左侧 SEG_B_RETURN_X 回 A 段，回 A 时落在 A 段右侧（SEG_A_RETURN_X）朝左；
 ##       B 段未完成谜题时右侧是空气墙（max_x=SEG_B_AIRWALL_X），forest_puzzle_done 后放行走到 SEG_B_EXIT_X 进住宅；
 ##       角色在屋顶时固定在梯顶落点（min_x=max_x=ROOF_FIXED_X）且屏蔽左右输入，只能补漏或顺梯下屋顶。
@@ -25,7 +28,7 @@ extends Node2D
 
 enum FlowPhase { IDLE, LETTER_OPEN, DELIVERED_LINE, ROOF_FIXED_LINE, DONE }
 
-const HIDDEN_KEYS: Array = ["forest_notice", "forest_net", "forest_stove"]
+const HIDDEN_KEYS: Array = ["forest_notice", "forest_net", "forest_stove", "forest_photo"]
 const FOREST_T_A: float = 150.0
 const FOREST_T_B: float = 300.0
 
@@ -63,6 +66,8 @@ var _npc: Node = null
 var _lockbox: Node = null
 var _lock_ui: CanvasLayer = null
 var _lock_open: bool = false
+var _photo_ui: CanvasLayer = null
+var _photo_open: bool = false
 
 var _result_shown_at: int = 0
 
@@ -73,6 +78,7 @@ func _ready() -> void:
 	_player = get_node_or_null("Player")
 	_hud = get_node_or_null("HUD")
 	_lock_ui = get_node_or_null("ForestLock")
+	_photo_ui = get_node_or_null("ForestPhotoPuzzle")
 
 	# 角色放大到至少与告示板同高（1.8× ≈ 86 px > 告示板 81 px）；入组供屋顶漏点判断主角横向位置
 	if _player != null:
@@ -87,6 +93,7 @@ func _ready() -> void:
 		LevelManager.set_process(true)
 
 	_connect_lock_ui()
+	_connect_photo_ui()
 	_load_segment(SEG_A)
 
 	_connect_player()
@@ -122,6 +129,16 @@ func _connect_lock_ui() -> void:
 		_lock_ui.connect("canceled", _on_lock_canceled)
 
 
+func _connect_photo_ui() -> void:
+	if _photo_ui == null:
+		push_warning("Forest: 缺少 ForestPhotoPuzzle 节点，寻人启事拼图界面不可用")
+		return
+	if _photo_ui.has_signal("completed"):
+		_photo_ui.connect("completed", _on_photo_completed)
+	if _photo_ui.has_signal("canceled"):
+		_photo_ui.connect("canceled", _on_photo_canceled)
+
+
 func _connect_interactables() -> void:
 	for node in get_tree().get_nodes_in_group("interactables"):
 		if not is_ancestor_of(node):
@@ -139,6 +156,8 @@ func _connect_interactables() -> void:
 			node.connect("climb_requested", _on_climb_requested)
 		if node.has_signal("descend_requested") and not node.is_connected("descend_requested", _on_descend_requested):
 			node.connect("descend_requested", _on_descend_requested)
+		if node.has_signal("photo_requested") and not node.is_connected("photo_requested", _on_photo_requested):
+			node.connect("photo_requested", _on_photo_requested)
 
 
 # ── 分段实例化 / 跨段切换 ────────────────────────────────────────
@@ -225,7 +244,7 @@ func _apply_player_bounds() -> void:
 func _physics_process(_delta: float) -> void:
 	if LevelManager.transitioning or _player == null:
 		return
-	if GameState.forest_on_roof or _lock_open:
+	if GameState.forest_on_roof or _lock_open or _photo_open:
 		return
 	if _seg == SEG_A:
 		if _player.position.x >= SEG_A_EXIT_X:
@@ -316,6 +335,43 @@ func _on_lock_unlocked() -> void:
 	set_modal_open(false)
 	if _hud != null and _hud.has_method("show_dialogue"):
 		_hud.call("show_dialogue", "forest_box_open")
+	_refresh_prompt()
+
+
+# ── 寻人启事拼图（可选支线，不阻塞主线）─────────────────────────
+
+func _on_photo_requested() -> void:
+	if _photo_open or _photo_ui == null:
+		return
+	# 未捡齐 6 片且拼图尚未完成时，不打开拼图界面
+	if not GameState.forest_photo_done and GameState.forest_photo_pieces < 6:
+		return
+	_photo_open = true
+	if GameState.forest_photo_done:
+		_photo_ui.call("open_view")
+	else:
+		_photo_ui.call("open_puzzle")
+	set_modal_open(true)
+
+
+func _on_photo_canceled() -> void:
+	if not _photo_open:
+		return
+	_photo_open = false
+	_photo_ui.call("close_ui")
+	set_modal_open(false)
+	_refresh_prompt()
+
+
+func _on_photo_completed() -> void:
+	if not _photo_open:
+		return
+	_photo_open = false
+	_photo_ui.call("close_ui")
+	GameState.complete_forest_photo()
+	set_modal_open(false)
+	if _hud != null and _hud.has_method("show_dialogue"):
+		_hud.call("show_dialogue", "forest_photo_complete")
 	_refresh_prompt()
 
 

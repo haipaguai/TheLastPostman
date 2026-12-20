@@ -23,10 +23,12 @@ const LEVEL_FIELDS: Dictionary = {
 		"bools": ["forest_box_opened", "has_plank_forest", "forest_roof_requested", "forest_ladder_found",
 			"forest_ladder_placed", "forest_on_roof", "forest_roof_repaired", "forest_leak_1",
 			"forest_puzzle_done", "letter_1_delivered", "xiulan_talked",
-			"sign_read", "has_wood", "bridge_repaired"],
+			"sign_read", "has_wood", "bridge_repaired",
+			"forest_photo_done", "forest_photo_picked_1", "forest_photo_picked_2", "forest_photo_picked_3",
+			"forest_photo_picked_4", "forest_photo_picked_5", "forest_photo_picked_6"],
 		"letters": [],
-		"ints": {"crate_pushed": 2, "bridge_crank": 3},
-		"hidden": ["forest_notice", "forest_net", "forest_stove"],
+		"ints": {"crate_pushed": 2, "bridge_crank": 3, "forest_photo_pieces": 6},
+		"hidden": ["forest_notice", "forest_net", "forest_stove", "forest_photo"],
 		"clues": ["forest_sign"],
 		"words": [],
 	},
@@ -570,6 +572,9 @@ func _on_select_state_level(level_key: String) -> void:
 
 func _on_toggle_bool(field: String) -> void:
 	GameState.set(field, not bool(GameState.get(field)))
+	# 单个纸片 bool 切换后，由 GameState 按 6 个 bool 纠偏计数，避免 pieces 与 picked 不一致
+	if field.begins_with("forest_photo_picked_"):
+		GameState.sync_forest_photo_count()
 	GameState.notify_changed()
 	_fill_state_keep_scroll()
 
@@ -577,7 +582,10 @@ func _on_toggle_bool(field: String) -> void:
 func _on_cycle_int(field: String, max_val: int) -> void:
 	var v: int = int(GameState.get(field))
 	v = (clampi(v, 0, max_val) + 1) % (max_val + 1)
-	GameState.set(field, v)
+	if field == "forest_photo_pieces":
+		GameState.set_forest_photo_count_debug(v)
+	else:
+		GameState.set(field, v)
 	GameState.notify_changed()
 	_fill_state_keep_scroll()
 
