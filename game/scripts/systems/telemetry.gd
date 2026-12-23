@@ -530,6 +530,7 @@ func _diff_states(prev: Dictionary, cur: Dictionary) -> Dictionary:
 		for item in a:
 			if not b.has(item):
 				d["reset"] = true
+				d["names"].append("%s:-%s" % [fname, String(item)])
 	for k in cur.keys():
 		if ARRAY_DIFF_FIELDS.has(k):
 			continue
