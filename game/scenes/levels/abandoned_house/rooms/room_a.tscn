@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://7y7dv6ppehhu"]
+
+[ext_resource type="Script" uid="uid://bhouseroomb01" path="res://scenes/levels/abandoned_house/rooms/house_room_base.gd" id="1"]
+
+[node name="RoomA" type="Node2D" unique_id=1386826035]
+script = ExtResource("1")

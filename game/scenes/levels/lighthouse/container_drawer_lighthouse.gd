@@ -1,21 +1,14 @@
 extends Interactable
-## container_drawer_lighthouse：L1 值班室桌抽屉（container，主线 #7 取件）。
-## 契约：节点不存状态，状态读写 GameState.has_match / has_copper_wire / has_fuse_tube；文案只走 StoryDB。
-## 每次交互只取一件：火柴（若住宅已拿过则自动跳过）→ 裸铜丝 → 空保险丝管 → 抽屉空了。
+## container_drawer_lighthouse：L1 工作台桌沿抽屉（container，主线 #3 取火柴）。
+## 读写 GameState.lighthouse_match_taken / has_match；文案只走 StoryDB。
+## 只给一盒受潮火柴：未取 → 取走并独白；已取 → 抽屉空了独白。
 
 const TEX_DRAWER := "res://assets/art/props/abandoned_house/counter_drawer_small.png"
-const TEX_WIRE := "res://assets/art/props/lighthouse/copper_wire.png"
-const TEX_TUBE := "res://assets/art/props/lighthouse/fuse_tube.png"
 
-@export var interact_size: Vector2 = Vector2(32, 24)
-@export var shape_offset: Vector2 = Vector2.ZERO
-@export var visual_size: Vector2 = Vector2(32, 24)
-@export var visual_color: Color = Color(0.5, 0.38, 0.26)
+@export var interact_size: Vector2 = Vector2(34, 44)
+@export var shape_offset: Vector2 = Vector2(33, 0)
 
 var _tex_drawer: Texture2D = null
-var _tex_wire: Texture2D = null
-var _tex_tube: Texture2D = null
-var _overlay: Sprite2D = null
 
 
 func _ready() -> void:
@@ -36,16 +29,14 @@ func _ready() -> void:
 		cs.position = shape_offset
 		add_child(cs)
 	_tex_drawer = load(TEX_DRAWER)
-	_tex_wire = load(TEX_WIRE)
-	_tex_tube = load(TEX_TUBE)
-	if not _has_visual():
+	if _tex_drawer != null:
 		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
 	_on_state_changed()
 
 
 func get_prompt() -> String:
-	if not GameState.has_match or not GameState.has_copper_wire or not GameState.has_fuse_tube:
+	if not GameState.lighthouse_match_taken:
 		return StoryDB.get_prompt("container_drawer_lighthouse")
 	return StoryDB.get_prompt("container_drawer_lighthouse_empty")
 
@@ -55,67 +46,26 @@ func can_interact() -> bool:
 
 
 func _do_interact() -> void:
-	if not GameState.has_match:
+	if not GameState.lighthouse_match_taken:
+		GameState.lighthouse_match_taken = true
 		GameState.has_match = true
 		GameState.notify_changed()
 		dialogue_requested.emit("lighthouse_drawer_match")
-		_on_state_changed()
-		return
-	if not GameState.has_copper_wire:
-		GameState.has_copper_wire = true
-		GameState.notify_changed()
-		dialogue_requested.emit("lighthouse_drawer_wire")
-		_on_state_changed()
-		return
-	if not GameState.has_fuse_tube:
-		GameState.has_fuse_tube = true
-		GameState.notify_changed()
-		dialogue_requested.emit("lighthouse_drawer_tube")
 		_on_state_changed()
 		return
 	dialogue_requested.emit("lighthouse_drawer_empty")
 
 
 func _build_visual() -> void:
-	if _tex_drawer != null:
-		var sp := Sprite2D.new()
-		sp.texture = _tex_drawer
-		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sp.position = -_tex_drawer.get_size() * 0.5
-		add_child(sp)
-		# 抽屉内剩余物品叠层（铜丝 / 空保险丝管），无图时保持隐藏
-		_overlay = Sprite2D.new()
-		_overlay.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		_overlay.position = Vector2(0, -4)
-		_overlay.visible = false
-		add_child(_overlay)
-		return
-	var cr := ColorRect.new()
-	cr.color = visual_color
-	cr.position = -visual_size * 0.5
-	cr.size = visual_size
-	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(cr)
+	var sp := Sprite2D.new()
+	sp.texture = _tex_drawer
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sp.position = -_tex_drawer.get_size() * 0.5
+	add_child(sp)
 
 
 func _on_state_changed() -> void:
-	if _overlay != null:
-		if GameState.has_copper_wire:
-			_overlay.texture = _tex_wire
-			_overlay.visible = _tex_wire != null
-		elif GameState.has_fuse_tube:
-			_overlay.texture = _tex_tube
-			_overlay.visible = _tex_tube != null
-		else:
-			_overlay.visible = false
 	monitorable = true
-
-
-func _has_visual() -> bool:
-	for c in get_children():
-		if c is ColorRect or c is Label or c is Sprite2D or c is TextureRect:
-			return true
-	return false
 
 
 func _find_child_of_type(node: Node, type_name: String) -> Node:

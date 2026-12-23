@@ -1,0 +1,242 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/lighthouse/lighthouse_chess_panel.gd" id="1_chess"]
+
+[sub_resource type="StyleBoxFlat" id="sb_panel"]
+bg_color = Color(0.1, 0.09, 0.08, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6, 0.5, 0.34, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="sb_wheel_normal"]
+bg_color = Color(0.055, 0.05, 0.045, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.52, 0.43, 0.28, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="sb_wheel_hover"]
+bg_color = Color(0.095, 0.085, 0.07, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7, 0.58, 0.38, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="sb_wheel_pressed"]
+bg_color = Color(0.18, 0.14, 0.09, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 0.66, 0.42, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="sb_arrow_normal"]
+bg_color = Color(0.16, 0.135, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.35, 0.24, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="sb_arrow_hover"]
+bg_color = Color(0.26, 0.21, 0.15, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.5, 0.34, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="sb_cursor"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1.0, 0.86, 0.52, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="sb_select"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.45, 0.3, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="LighthouseChess" type="CanvasLayer"]
+layer = 8
+visible = false
+script = ExtResource("1_chess")
+
+[node name="Dim" type="ColorRect" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.02, 0.02, 0.03, 0.78)
+mouse_filter = 0
+
+[node name="Panel" type="Panel" parent="."]
+offset_left = 36.0
+offset_top = 6.0
+offset_right = 604.0
+offset_bottom = 354.0
+theme_override_styles/panel = SubResource("sb_panel")
+
+[node name="Title" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 16.0
+offset_right = 272.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.94, 0.88, 0.74, 1)
+theme_override_font_sizes/font_size = 16
+text = "老李的残局"
+
+[node name="Subtitle" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 42.0
+offset_right = 272.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.72, 0.66, 0.55, 1)
+theme_override_font_sizes/font_size = 12
+text = "红先，一步将死"
+
+[node name="Status" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 66.0
+offset_right = 272.0
+offset_bottom = 122.0
+theme_override_colors/font_color = Color(0.86, 0.8, 0.68, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2
+text = "红方走棋。点红子，再点落点。"
+
+[node name="HintMore" type="Label" parent="Panel"]
+visible = false
+layout_mode = 0
+offset_left = 14.0
+offset_top = 126.0
+offset_right = 272.0
+offset_bottom = 162.0
+theme_override_colors/font_color = Color(0.95, 0.8, 0.5, 1)
+theme_override_font_sizes/font_size = 11
+autowrap_mode = 2
+text = "提示：兵镇九宫，车沉底线"
+
+[node name="Rules" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 166.0
+offset_right = 272.0
+offset_bottom = 250.0
+theme_override_colors/font_color = Color(0.55, 0.5, 0.42, 1)
+theme_override_font_sizes/font_size = 10
+autowrap_mode = 2
+text = "车：走直线，不越子\n帅 / 将：九宫内走一格，不可照面\n兵：向前一格，过河后可横走\n士：九宫内斜走一格"
+
+[node name="ResetBtn" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 266.0
+offset_right = 134.0
+offset_bottom = 296.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("sb_arrow_normal")
+theme_override_styles/hover = SubResource("sb_arrow_hover")
+theme_override_styles/pressed = SubResource("sb_arrow_hover")
+text = "重摆"
+
+[node name="CloseBtn" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 146.0
+offset_top = 266.0
+offset_right = 266.0
+offset_bottom = 296.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("sb_arrow_normal")
+theme_override_styles/hover = SubResource("sb_arrow_hover")
+theme_override_styles/pressed = SubResource("sb_arrow_hover")
+text = "先不下了"
+
+[node name="KeyHint" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 308.0
+offset_right = 272.0
+offset_bottom = 326.0
+theme_override_colors/font_color = Color(0.55, 0.5, 0.42, 1)
+theme_override_font_sizes/font_size = 9
+horizontal_alignment = 1
+text = "方向键选位 · 交互键 选子/落子 · Esc 退出"
+
+[node name="Board" type="TextureRect" parent="Panel"]
+layout_mode = 0
+offset_left = 282.0
+offset_top = 24.0
+offset_right = 554.0
+offset_bottom = 326.0
+mouse_filter = 2
+stretch_mode = 3
+
+[node name="PieceLayer" type="Control" parent="Panel"]
+layout_mode = 0
+offset_left = 282.0
+offset_top = 24.0
+offset_right = 554.0
+offset_bottom = 326.0
+mouse_filter = 2
+
+[node name="Cursor" type="Panel" parent="Panel"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 28.0
+offset_bottom = 28.0
+theme_override_styles/panel = SubResource("sb_cursor")
+
+[node name="SelectMark" type="Panel" parent="Panel"]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 28.0
+offset_bottom = 28.0
+theme_override_styles/panel = SubResource("sb_select")

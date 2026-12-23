@@ -1,24 +1,25 @@
 extends Node2D
-## 灯塔关控制器：L1 值班间 → L2 灯室 → L3 塔顶；结局信箱演出后展示结算。
+## 灯塔关控制器：L1 值班间 → L2 灯室 → L3 塔顶；结局信箱演出后切入「尾章」场景（片尾结算在尾章里）。
 ## 楼层为三个独立 .tscn（rooms/lighthouse_l1~l3.tscn），控制器一次只实例化一层；
 ## 楼层切换走 LevelManager.transition_then 黑屏转场。
 ## 重构稿 v1 流程（状态全在 GameState）：
-##   L1：布告板《交班条》/ 海图 1386 → 四位滚轮锁开值班小间取灯油；抽屉拿火柴；上下楼梯口。
+##   L1：布告板《交班条》/ 海图 1386 → 四位滚轮锁开值班小间取灯油；抽屉拿火柴；窗边隐藏点；
+##       上楼口软门禁（火柴 + 灯油没带齐只给提示，不切房间 —— 楼上无下行梯，防卡死）。
 ##   L2：灯座三步（添油 → 点芯 → 转透镜四格：画①海 → 画②船 → 画③岸 → 值班台）；
-##       值班日志折角 → 控制器在对话关闭后弹 letter_03 信纸；下楼楼梯井 / 上塔顶木梯。
-##   L3：塔顶信箱投信 → 结算；下楼舱口；旗杆隐藏点。
+##       值班日志折角 → 控制器在对话关闭后弹 letter_03 信纸；灯油罐标志物（箱角空罐）；
+##       上塔顶木梯 = 象棋残局门禁（未解 → 开残局面板；已解但没拿到信 → 提示不切房间；都满足 → L3）。
+##   L3：塔顶信箱投信 → 结局演出「都送到了。」→ LevelManager.enter_epilogue() 进尾章；旗杆隐藏点。
 ## 松耦合对接（缺件时 push_warning 优雅跳过）：
 ##   Player：节点名 "Player"，信号 prompt_changed(text)，方法 set_input_enabled(bool) /
 ##           set_floor_y(float) / refresh_prompt()。
-##   HUD：节点名 "HUD"，方法 set_prompt(text) / show_dialogue(id) / show_letter(id) / show_result(...) /
-##        set_result_hint(text) / is_result_open() / dismiss_result()，信号 modal_changed(is_open)。
+##   HUD：节点名 "HUD"，方法 set_prompt(text) / show_dialogue(id) / show_letter(id)，
+##       信号 modal_changed(is_open)。
 ##   LighthouseLock：节点名 "LighthouseLock"（lighthouse_digit_lock.tscn），方法 open_lock() / close_lock()，
 ##        信号 unlocked / canceled（值班小间滚轮锁，CODE 1386）。
+##   ChessPanel：节点名 "ChessPanel"（lighthouse_chess_panel.tscn），方法 open_board() / close_board()，
+##        信号 solved / canceled（L2 木梯前象棋残局门禁）。
 ## 契约方法：switch_room / set_modal_open / get_current_room；本节点加入组 "level_controller"。
 
-const HIDDEN_KEYS: Array = ["lighthouse_notice", "lighthouse_symbols", "lighthouse_mailbox_early", "lighthouse_flag"]
-const RESULT_T_A: float = 180.0
-const RESULT_T_B: float = 360.0
 ## 角色相对灯塔背景的比例：与森林关角色一致（1.8×，可见身高约 86px），全灯塔 3 层统一。
 const LIGHTHOUSE_PLAYER_SCALE: float = 1.8
 
@@ -42,12 +43,13 @@ const BEAM_TEXTURE_PATH := "res://assets/art/fx/lamp_beam.png"
 const GLOW_TEXTURE_PATH := "res://assets/art/fx/lens_glow.png"
 const UNLOCK_SFX_PATH := "res://assets/audio/sfx/drawer_lock_unlock.wav"
 ## L2 大透镜中心（叠 lens_glow.png 用；背景实测 + 美术合成微调）
-const LENS_GLOW_CENTER: Vector2 = Vector2(320, 72)
-const LENS_GLOW_ALPHA: float = 0.82
+const LENS_GLOW_CENTER: Vector2 = Vector2(320, 75)
+const LENS_GLOW_ALPHA: float = 0.92
 
 var _player: Node = null
 var _hud: Node = null
 var _lock_ui: CanvasLayer = null
+var _chess_ui: CanvasLayer = null
 var _current_room: String = "L1"
 
 var _room: Node2D = null
@@ -56,13 +58,14 @@ var _lamp_beam: CanvasItem = null
 var _lens_glow: Sprite2D = null
 
 var _lock_open: bool = false
+var _chess_open: bool = false
 ## 值班日志掀开折角后：对话关闭时再弹的信件 id
 var _pending_letter: String = ""
 var _last_turns: int = 0
 var _glow_time: float = 0.0
 
-var _result_shown_at: int = 0
-var _result_open: bool = false
+## 结局演出结束、已交给 LevelManager.enter_epilogue() 切尾章（之后不再恢复玩家输入）
+var _ending_started: bool = false
 
 
 func _ready() -> void:
@@ -71,6 +74,7 @@ func _ready() -> void:
 	_player = get_node_or_null("Player")
 	_hud = get_node_or_null("HUD")
 	_lock_ui = get_node_or_null("LighthouseLock")
+	_chess_ui = get_node_or_null("ChessPanel")
 
 	# 直接以灯塔场景运行时，确保计时器处于运行状态（走 LevelManager.goto 时已是运行态）
 	if not LevelManager.has_method("is_processing") or not LevelManager.is_processing():
@@ -93,6 +97,7 @@ func _ready() -> void:
 	_connect_player()
 	_connect_hud()
 	_connect_lock_ui()
+	_connect_chess_ui()
 
 	# 初始层 L1 直接实例化，不走转场
 	_swap_room("L1", Vector2(90, 300))
@@ -255,6 +260,16 @@ func _connect_lock_ui() -> void:
 		_lock_ui.connect("canceled", _on_lock_canceled)
 
 
+func _connect_chess_ui() -> void:
+	if _chess_ui == null:
+		push_warning("Lighthouse: 缺少 ChessPanel 节点，L2 木梯前象棋残局门禁不可用")
+		return
+	if _chess_ui.has_signal("solved"):
+		_chess_ui.connect("solved", _on_chess_solved)
+	if _chess_ui.has_signal("canceled"):
+		_chess_ui.connect("canceled", _on_chess_canceled)
+
+
 func _connect_interactables() -> void:
 	if _room == null:
 		return
@@ -269,6 +284,43 @@ func _connect_interactables() -> void:
 			node.connect("ending_finished", _on_ending_finished)
 		if node.has_signal("lock_requested"):
 			node.connect("lock_requested", _on_lock_requested)
+		if node.has_signal("chess_requested"):
+			node.connect("chess_requested", _on_chess_requested)
+
+
+# ── L2 木梯前象棋残局门禁 ──────────────────────────────────────
+
+func _on_chess_requested() -> void:
+	if _chess_open or _chess_ui == null:
+		return
+	if GameState.lighthouse_chess_solved:
+		return
+	_chess_open = true
+	_chess_ui.call("open_board")
+	set_modal_open(true)
+
+
+func _on_chess_canceled() -> void:
+	if not _chess_open:
+		return
+	_chess_open = false
+	_chess_ui.call("close_board")
+	set_modal_open(false)
+
+
+func _on_chess_solved() -> void:
+	if not _chess_open:
+		return
+	_chess_open = false
+	_chess_ui.call("close_board")
+	# 解开残局 → 木梯放行（状态先落，提示/门禁随后即时生效）
+	GameState.lighthouse_chess_solved = true
+	GameState.notify_changed()
+	_play_unlock_sfx()
+	set_modal_open(false)
+	if _hud != null and _hud.has_method("show_dialogue"):
+		_hud.call("show_dialogue", "lighthouse_chess_solved_lines")
+	_refresh_prompt()
 
 
 # ── 值班小间四位滚轮锁（1386）──────────────────────────────────
@@ -336,6 +388,7 @@ func set_modal_open(open: bool) -> void:
 		if _player != null and _player.has_method("set_input_enabled"):
 			_player.call("set_input_enabled", true)
 		_refresh_prompt()
+		_deferred_refresh_prompt()
 
 
 func get_current_room() -> String:
@@ -365,65 +418,39 @@ func _on_modal_changed(is_open: bool) -> void:
 		if _player != null and _player.has_method("set_input_enabled"):
 			_player.call("set_input_enabled", false)
 		return
-	if not _result_open:
-		# 折角独白结束 → 弹信纸（show_letter 会再次发 modal_changed(true) 锁住输入）
-		if not _pending_letter.is_empty():
-			var letter_id := _pending_letter
-			_pending_letter = ""
-			if _hud != null and _hud.has_method("show_letter"):
-				_hud.call("show_letter", letter_id)
-			elif _hud != null and _hud.has_method("show_dialogue"):
-				_hud.call("show_dialogue", "letter:" + letter_id)
-			return
-		# 面板关闭后必须恢复玩家输入，否则会卡死在原地
-		if _player != null and _player.has_method("set_input_enabled"):
-			_player.call("set_input_enabled", true)
-		_refresh_prompt()
-
-
-# ── 结局结算 ──────────────────────────────────────────────────
-
-func _on_ending_finished() -> void:
-	if _result_open:
+	if _ending_started:
 		return
-	_show_rating()
-
-
-func _show_rating() -> void:
-	var hits: int = 0
-	for key in HIDDEN_KEYS:
-		if GameState.hidden_found.has(key):
-			hits += 1
-	var rating: String = LevelManager.compute_rating(HIDDEN_KEYS, HIDDEN_KEYS.size(), RESULT_T_A, RESULT_T_B)
-	if _hud != null and _hud.has_method("show_result"):
-		_hud.call("show_result", rating, LevelManager.elapsed_time, hits, HIDDEN_KEYS.size())
-		if _hud.has_method("set_result_hint"):
-			_hud.call("set_result_hint", StoryDB.get_ui("result_lighthouse_done"))
-		_result_shown_at = Time.get_ticks_msec()
-		_result_open = true
-	else:
-		push_warning("Lighthouse: HUD 不可用，无法显示评级面板")
-	if _player != null and _player.has_method("set_input_enabled"):
-		_player.call("set_input_enabled", false)
-
-
-func _input(event: InputEvent) -> void:
-	# 结算面板不阻塞进程：按交互键关闭面板，留在当前房间继续
-	if _hud == null or not _result_open:
+	# 折角独白结束 → 弹信纸（show_letter 会再次发 modal_changed(true) 锁住输入）
+	if not _pending_letter.is_empty():
+		var letter_id := _pending_letter
+		_pending_letter = ""
+		if _hud != null and _hud.has_method("show_letter"):
+			_hud.call("show_letter", letter_id)
+		elif _hud != null and _hud.has_method("show_dialogue"):
+			_hud.call("show_dialogue", "letter:" + letter_id)
 		return
-	if not _hud.has_method("is_result_open") or not bool(_hud.call("is_result_open")):
-		return
-	if not event.is_action_pressed("interact"):
-		return
-	if Time.get_ticks_msec() - _result_shown_at <= 400:
-		return
-	if _hud.has_method("dismiss_result"):
-		_hud.call("dismiss_result")
-	_result_open = false
+	# 面板关闭后必须恢复玩家输入，否则会卡死在原地
 	if _player != null and _player.has_method("set_input_enabled"):
 		_player.call("set_input_enabled", true)
 	_refresh_prompt()
-	get_viewport().set_input_as_handled()
+	# 关闭面板的同一帧里交互区重叠列表可能尚未刷新：等一个物理帧再选一次目标
+	_deferred_refresh_prompt()
+
+
+# ── 结局 → 尾章 ────────────────────────────────────────────────
+
+func _on_ending_finished() -> void:
+	# 信箱演出（闪回 →「都送到了。」）结束：不再弹结算面板，整段交给独立尾章场景
+	#（两张插画 + 极简字幕 + 片尾结算 + 返回主菜单），由 LevelManager.enter_epilogue() 黑屏切入。
+	if _ending_started:
+		return
+	_ending_started = true
+	_pending_letter = ""
+	if _player != null and _player.has_method("set_input_enabled"):
+		_player.call("set_input_enabled", false)
+	if _hud != null and _hud.has_method("set_prompt"):
+		_hud.call("set_prompt", "")
+	LevelManager.enter_epilogue()
 
 
 # ── 状态同步（光斑四站 / 透镜光晕 / 灯束视觉 + 画作闪亮 + 提示刷新）──
@@ -436,10 +463,11 @@ func _sync_from_state() -> void:
 		_light_spot.visible = turns >= 1
 		if turns >= 1:
 			var center: Vector2 = _SPOT_POSITIONS[turns - 1]
-			var spot_size := _SPOT_SIZE
-			if _light_spot is Sprite2D and (_light_spot as Sprite2D).texture != null:
-				spot_size = (_light_spot as Sprite2D).texture.get_size()
-			_light_spot.position = center - spot_size * 0.5
+			# Sprite2D 默认 centered=true（position 即中心）；ColorRect 左上角对齐需回退半尺寸
+			if _light_spot is Sprite2D:
+				_light_spot.position = center
+			else:
+				_light_spot.position = center - _SPOT_SIZE * 0.5
 
 	if _lamp_beam != null:
 		_lamp_beam.visible = powered
@@ -467,7 +495,7 @@ func _process(delta: float) -> void:
 	if _lens_glow == null or not is_instance_valid(_lens_glow) or not _lens_glow.visible:
 		return
 	_glow_time += delta
-	var a: float = LENS_GLOW_ALPHA * (0.82 + 0.18 * sin(_glow_time * 2.4))
+	var a: float = LENS_GLOW_ALPHA * (0.80 + 0.20 * sin(_glow_time * 2.4))
 	_lens_glow.modulate = Color(1.0, 1.0, 1.0, clampf(a, 0.0, 1.0))
 
 
@@ -520,3 +548,12 @@ func _refresh_prompt() -> void:
 func _set_prompt(text: String) -> void:
 	if _hud != null and _hud.has_method("set_prompt"):
 		_hud.call("set_prompt", text)
+
+
+## 等一个物理帧后重新选目标并刷新提示（关闭面板/信件后的兜底，避免同帧重叠区未刷新导致提示为空）
+func _deferred_refresh_prompt() -> void:
+	await get_tree().physics_frame
+	if not is_inside_tree() or _player == null:
+		return
+	if _player.has_method("refresh_prompt"):
+		_player.call("refresh_prompt")

@@ -1,8 +1,10 @@
-[gd_scene load_steps=4 format=3 uid="uid://b0light001lgh0"]
+[gd_scene load_steps=6 format=3 uid="uid://b0light001lgh0"]
 
 [ext_resource type="Script" path="res://scenes/levels/lighthouse/lighthouse.gd" id="1_lighthouse"]
 [ext_resource type="PackedScene" path="res://components/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/levels/lighthouse/lighthouse_digit_lock.tscn" id="4_lock"]
+[ext_resource type="PackedScene" path="res://scenes/levels/lighthouse/lighthouse_chess_panel.tscn" id="5_chess"]
 
 [node name="Lighthouse" type="Node2D"]
 script = ExtResource("1_lighthouse")
@@ -22,3 +24,7 @@ limit_bottom = 360
 position_smoothing_enabled = true
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="LighthouseLock" parent="." instance=ExtResource("4_lock")]
+
+[node name="ChessPanel" parent="." instance=ExtResource("5_chess")]

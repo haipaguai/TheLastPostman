@@ -42,6 +42,7 @@ func _ready() -> void:
 	back_btn.pressed.connect(_close_settings)
 	settings_panel.visible = false
 	continue_btn.visible = LevelManager.has_save()
+	BgmManager.restart_for_menu(0.5)
 
 
 func _unhandled_input(event: InputEvent) -> void:

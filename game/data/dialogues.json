@@ -34,6 +34,18 @@
 		"item_notice_forest": "拨开藤蔓",
 		"item_fishing_net_forest": "看旧渔网",
 		"container_stove_forest": "看看灶上",
+		"item_photo_scrap_forest": "捡起纸片 {0}/6",
+		"device_photo_board_forest_incomplete": "集齐寻人启事碎片（{0}/6）",
+		"device_photo_board_forest_ready": "拼合碎片",
+		"device_photo_board_forest_done": "查看寻人启事",
+		"device_lockbox_forest_locked": "查看木箱",
+		"device_lockbox_forest_open": "打开的木箱",
+		"item_grass_forest": "拨开荒草",
+		"item_grass_forest_plank": "用木板拨开荒草",
+		"device_ladder_forest_place": "扶起倒伏的木梯",
+		"device_ladder_forest_climb": "爬上梯子",
+		"device_ladder_forest_down": "顺着梯子下去",
+		"roof_leak_forest": "用木板补漏",
 		"item_photo_1_group_house": "看照片",
 		"item_photo_1_group_house_done": "照片收好了",
 		"item_photo_2_portrait_house": "看照片",
@@ -68,32 +80,14 @@
 		"item_calendar_house": "看日历",
 		"container_drawer_lighthouse": "拉开抽屉",
 		"container_drawer_lighthouse_empty": "抽屉空了",
-		"device_oil_lamp_lighthouse": "点燃油灯",
-		"device_oil_lamp_lighthouse_lit": "油灯亮着",
 		"container_top_mailbox_lighthouse": "放进信箱",
-		"device_power_box_lighthouse": "配电箱缺一根保险丝",
-		"device_power_box_lighthouse_craft": "把铜丝缠上保险丝管",
-		"device_power_box_lighthouse_install": "装上保险丝",
-		"device_power_box_lighthouse_wire": "按箱盖的图接线",
-		"device_power_box_lighthouse_done": "灯已经亮着",
-		"device_mirror_lighthouse": "转动反光镜",
-		"device_mirror_lighthouse_dark": "灯还没亮，镜子里只有黑",
-		"device_mirror_lighthouse_aimed": "光已经照到值班台",
 		"item_duty_log_lighthouse": "翻开值班日志",
 		"item_duty_log_lighthouse_dark": "太暗了，看不清",
 		"item_duty_log_lighthouse_fold": "掀开折角",
-		"item_toolbox_lighthouse": "把工具箱搬上压板",
-		"device_weight_lift_lighthouse": "压板是空的",
-		"device_weight_lift_lighthouse_on": "压板被压得吱呀响",
 		"door_top_deck": "上塔顶",
 		"door_top_deck_down": "下楼",
 		"item_painting_lighthouse": "看墙上的小画",
-		"item_painting_sun_lighthouse": "对照日志上的符号",
-		"item_painting_wave_lighthouse": "对照日志上的符号",
-		"item_painting_boat_lighthouse": "对照日志上的符号",
-		"item_telescope_lighthouse": "望向海面",
-		"item_telescope_lighthouse_dark": "海面黑得看不见东西",
-		"item_notice_lighthouse": "看通知",
+		"item_notice_lighthouse": "看那张通知",
 		"container_top_mailbox_lighthouse_look": "看看信箱",
 		"door_house_exit": "离开陈宅",
 		"door_house_exit_locked": "离开陈宅",
@@ -116,10 +110,25 @@
 		"door_room_3f": "推门",
 		"door_room_3f_locked": "门锁着",
 		"door_room_3f_out": "出门",
-		"door_tower_entrance_lighthouse": "推开塔门",
 		"door_lamp_room_lighthouse": "上楼去灯室",
-		"door_lamp_room_lighthouse_dark": "楼梯间太黑，看不见台阶",
-		"door_lamp_room_lighthouse_down": "下楼"
+		"door_lamp_room_lighthouse_down": "下楼",
+		"item_corkboard_lighthouse": "看布告板",
+		"item_map_lighthouse": "看墙上的海图",
+		"container_closet_lighthouse_locked": "推推这扇门",
+		"container_closet_lighthouse": "值班小间",
+		"device_lighthouse_lamp_look": "看看灯座",
+		"device_lighthouse_lamp_oil": "给灯座添油",
+		"device_lighthouse_lamp_wick": "点燃灯芯",
+		"device_lighthouse_lamp_turn": "转动透镜",
+		"device_lighthouse_lamp_aimed": "光已经照到值班台",
+		"item_duty_log_lighthouse_read": "值班日志",
+		"item_painting_lighthouse_look": "看墙上的画",
+		"item_painting_lighthouse_match": "对照日志上的记号",
+		"item_painting_lighthouse_done": "这幅已经对照过了",
+		"item_flag_lighthouse": "看看那面旗",
+		"door_top_deck_chess": "看看木梯前的残局",
+		"item_oil_can_lighthouse": "看看灯油罐",
+		"item_window_lighthouse": "看窗外"
 	},
 	"dialogues": {
 		"prologue_intro": [
@@ -185,7 +194,9 @@
 			"我等他回来。"
 		],
 		"forest_delivered": [
-			"信……是阿念写来的。他平安就好。"
+			"信……是阿念写来的。他平安就好。",
+			"屋顶漏了一处，一到雨天，屋里没一块干地方……",
+			"你要是能帮我修修屋顶，就太好了。"
 		],
 		"forest_crate_settled": [
 			"木箱卡稳了，踩上去刚好够得着棚檐。"
@@ -224,9 +235,38 @@
 			"信送到了。该去下一处了。"
 		],
 		"forest_notice_lines": [
-			"拨开藤蔓，后面钉着一张褪色的告示。",
-			"「全镇撤离，渔港封闭。」",
-			"落款的日期，是那年冬月。"
+			"藤蔓后面钉着一张褪色的告示。",
+			"「渔港战后清点：战乱前 9 户人家，如今只剩 1 户。」",
+			"「仅剩的老太太已 7 旬，孩子外出打工，孤苦伶仃。」",
+			"「她家屋顶漏得厉害，连着下了 3 天雨，屋里没有一块干处。」",
+			"「望路过的好心人搭把手，帮她补补屋顶。」",
+			"落款：镇公所，冬月。"
+		],
+		"forest_box_open": [
+			"咔哒一声，锁开了。",
+			"箱子里只放着一块磨得发亮的木板。",
+			"我把木板收了起来。"
+		],
+		"forest_box_empty": [
+			"木箱已经空了。"
+		],
+		"forest_grass_plain": [
+			"一丛半人高的荒草。",
+			"草根底下好像藏着什么，徒手拨不开。"
+		],
+		"forest_ladder_found": [
+			"拿木板拨开荒草，草里倒伏着一架旧木梯。",
+			"梯子还结实，扶起来应该够得着屋檐。"
+		],
+		"forest_ladder_place": [
+			"我把梯子扶起来，稳稳靠在了屋檐边。"
+		],
+		"forest_roof_leak_pat": [
+			"用木板把漏雨的地方盖严实了。"
+		],
+		"forest_roof_fixed": [
+			"屋顶上漏雨的那处补好了。",
+			"（屋里传来秀兰的声音）这下下雨也不怕了……谢谢你，孩子。"
 		],
 		"forest_net_lines": [
 			"棚角挂着一张破旧的渔网，补丁摞着补丁。",
@@ -239,6 +279,19 @@
 		"forest_stove_after": [
 			"灶上还温着两副碗筷。",
 			"一副是留给阿念的——她一直在等他回来吃饭。"
+		],
+		"forest_photo_board_hint": [
+			"旧木牌上钉着几枚生锈的图钉，纸片被撕得七零八落。",
+			"把散落在附近的纸片都找回来，应该就能拼出原来的样子。"
+		],
+		"forest_photo_all_picked": [
+			"六张纸片都找齐了。",
+			"公告板旁的旧木牌空着，正好能把它们拼回去。"
+		],
+		"forest_photo_complete": [
+			"纸片一块块对上了——是一张寻人启事。",
+			"「寻人启事：阿念，廿岁，冬月十九离家未归。」",
+			"背面还有一行小字：「梯子在屋右荒草里，屋顶漏雨处靠右。」"
 		],
 		"house_photo_1_lines": [
 			"一张三姐妹和母亲的老合影。",
@@ -397,126 +450,35 @@
 			"日历还停在冬月初三。"
 		],
 		"lighthouse_drawer_match": [
-			"抽屉里有一盒火柴。",
-			"收进邮包。"
-		],
-		"lighthouse_drawer_wire": [
-			"抽屉里有一截裸铜丝。"
-		],
-		"lighthouse_drawer_tube": [
-			"抽屉里有一根烧断的空玻璃保险丝管。"
+			"抽屉里有一盒受潮的火柴。擦一根，还能划着。收进邮包。"
 		],
 		"lighthouse_drawer_empty": [
 			"抽屉空了。"
 		],
 		"lighthouse_lamp_no_match": [
-			"手里没有火。",
-			"得先找到火柴。"
+			"灯芯浸了油，可手里没有火。"
 		],
 		"lighthouse_lamp_lit": [
-			"油灯亮了。",
-			"楼梯和墙上的通知都看得清了。"
-		],
-		"lighthouse_lamp_already": [
-			"油灯亮着，火苗稳稳的。"
+			"火柴凑近灯芯，噗的一声，火苗立起来了。光还困在透镜里——透镜是歪的。"
 		],
 		"lighthouse_mailbox_placed_lines": [
 			"信落进了信箱。"
-		],
-		"lighthouse_power_missing": [
-			"配电箱里缺一根保险丝。",
-			"得找铜丝和空保险丝管来修一根。"
-		],
-		"lighthouse_fuse_crafted": [
-			"把铜丝缠上空管，一根保险丝修好了。"
-		],
-		"lighthouse_fuse_installed": [
-			"保险丝装进了配电箱。",
-			"箱盖内侧画着一张九宫格接线图。"
-		],
-		"lighthouse_power_done_lines": [
-			"灯已经亮着，铁皮箱微微发烫。"
-		],
-		"lighthouse_mirror_dark": [
-			"灯还没亮，镜子里只有黑。"
-		],
-		"lighthouse_mirror_turn_1": [
-			"镜架转过一格，光斑落在墙上三幅小画上。"
-		],
-		"lighthouse_mirror_turn_2": [
-			"再转一格，光斑掠过窗边的望远镜。"
-		],
-		"lighthouse_mirror_aimed_lines": [
-			"光斑稳稳落在值班台上。",
-			"值班台亮了。"
-		],
-		"lighthouse_mirror_aimed_again": [
-			"光已经照到值班台。"
 		],
 		"lighthouse_log_dark": [
 			"太暗了，看不清纸上的字。",
 			"得让光照到值班台。"
 		],
 		"lighthouse_log_open_lines": [
-			"翻开值班日志，页边画着三个手绘符号：太阳、浪、船。",
-			"有一页的纸角折了起来，底下像夹着什么。"
-		],
-		"lighthouse_toolbox_moved": [
-			"把工具箱搬上了压板。",
-			"铁板往下一沉，吊梯哗啦啦放了下来。"
-		],
-		"lighthouse_weight_empty_lines": [
-			"压板是空的，连着一根吊索。",
-			"得找点重的东西压上去。"
-		],
-		"lighthouse_weight_on_lines": [
-			"压板被压得吱呀响，吊梯已经放下了。"
-		],
-		"lighthouse_top_deck_locked": [
-			"吊梯还悬在半空。",
-			"得找重物压住配重板。"
-		],
-		"lighthouse_painting_look_sun": [
-			"墙上的小木框里画着一个太阳。",
-			"笔触很旧了。"
-		],
-		"lighthouse_painting_look_wave": [
-			"小木框里画着一道波浪。"
-		],
-		"lighthouse_painting_look_boat": [
-			"小木框里画着一条小船。"
+			"翻开值班日志，纸页泛黄。页边有三个铅笔记号：一道浪、一只帆、一座屋顶。有一页的纸角折着，底下像夹着什么。"
 		],
 		"lighthouse_painting_again": [
 			"这幅已经对照过了。"
 		],
-		"lighthouse_painting_match_sun": [
-			"太阳的符号和日志页边对上了。"
-		],
-		"lighthouse_painting_match_wave": [
-			"浪的符号和日志页边对上了。"
-		],
-		"lighthouse_painting_match_boat": [
-			"船的符号和日志页边对上了。"
-		],
 		"lighthouse_symbols_complete_lines": [
-			"三个符号对上了：太阳、浪、船。",
-			"日志背面透出一行铅笔字：给最后还留在这里的人。",
-			"（隐藏点：日志符号对照）"
-		],
-		"lighthouse_telescope_dark": [
-			"海面黑得看不见东西。",
-			"得先把灯塔的灯点亮。"
+			"三个记号都对上了：海、船、岸。日志背面透出一行铅笔字：给最后还留在这里的人。（隐藏点：日志符号对照）"
 		],
 		"lighthouse_notice_lines": [
-			"墙上贴着一张撤离通知。",
-			"撤离日期就在冬月，全镇撤空，只留灯塔一人值守。",
-			"（隐藏点：撤离通知）"
-		],
-		"lighthouse_notice_lines_lit": [
-			"借着油灯的光，看清了墙上的撤离通知。",
-			"全镇撤空，灯塔留一人值守。",
-			"油灯是老李留的。",
-			"（隐藏点：撤离通知）"
+			"布告板右上角还有一张镇公所的通知，被潮气泡得发皱：「……全镇撤离，冬月十五前撤空。灯塔留一人值守，灯不得熄。」落款比交班条早几天。（隐藏点：撤离通知）"
 		],
 		"lighthouse_mailbox_early_lines": [
 			"信箱的投信口塞着一叠旧信封。",
@@ -596,12 +558,107 @@
 			"单人照的背面，写着一个字：晚。"
 		],
 		"lighthouse_intro": [
-			"灯果然还黑着。",
-			"塔门推开时，铁锈簌簌往下掉。"
+			"灯果然还黑着。门厅里一股潮味，布告板上钉满了纸。"
 		],
-		"lighthouse_lamp_room_dark": [
-			"楼梯间太黑，看不见台阶。",
-			"得先把楼梯照亮。"
+		"lighthouse_handover_lines": [
+			"给接手的人：",
+			"灯没坏，是我走前把它拆开了。三样东西分开放着：",
+			"一、火柴在工作台的抽屉里。",
+			"二、灯油在值班小间靠门的架上。小间的门我上了把四位滚轮锁——数我抄在海图上了。我圈了四个地方，按出港的路，从码头往外，一个地方一个数。",
+			"三、灯室的透镜歪了。添了油、点了芯，还得转它：光会先落在墙上三幅画上——先照见海，再照见船，最后照见岸。三幅都照过，光自会回到值班台。",
+			"四、上塔顶的木梯前，我摆了一盘没下完的棋。红先，一步将死；解开了，木梯才通。",
+			"灯亮了，值班簿上还有半班没记完。",
+			"——老李　冬月十五"
+		],
+		"lighthouse_map_lines": [
+			"海图上用铅笔圈了四个地方，一圈一个数：最上头是 6，往下是 8，再往下是 3，最底下、紧挨着码头的那个圈是 1。边上有一行老李的小字：从码头往外数。"
+		],
+		"lighthouse_closet_open_lines": [
+			"咔哒一声，锁开了。门后是间放备件的小间：靠门的木架上搁着一只没开封的灯油，墙上钉着一排空钩子。"
+		],
+		"lighthouse_closet_again_lines": [
+			"门开着。架上的灯油已经取走了。"
+		],
+		"lighthouse_lamp_dry": [
+			"灯座是干的，油槽见了底。得找灯油来。"
+		],
+		"lighthouse_lamp_jammed": [
+			"油还没加，灯芯是干的，点不着。"
+		],
+		"lighthouse_lamp_oil": [
+			"灯油顺着油槽注进去，灯芯慢慢吃透了油。"
+		],
+		"lighthouse_lens_turn_1": [
+			"透镜转过一格，光斑落在左边的画上——是海。"
+		],
+		"lighthouse_lens_turn_2": [
+			"再转一格，光斑挪到中间那幅——一条船。"
+		],
+		"lighthouse_lens_turn_3": [
+			"第三格，光斑照到了右边的画——岸上的屋子。"
+		],
+		"lighthouse_lens_turn_4": [
+			"最后一格。三幅画都亮过了，光斑稳稳落回值班台。值班簿上的字，看得清了。"
+		],
+		"lighthouse_lamp_aimed_again": [
+			"光斑稳稳停在值班台上。"
+		],
+		"lighthouse_log_fold_lines": [
+			"掀开折角，油纸里包着一封信。信封上只有一行铅笔字：交到最后还留在这里的人。"
+		],
+		"lighthouse_log_read_again": [
+			"日志摊在灯下。半班没记完。"
+		],
+		"lighthouse_painting_sea_look": [
+			"左边那幅画：灰蓝的海，几块礁石，浪头是白的。"
+		],
+		"lighthouse_painting_boat_look": [
+			"中间那幅：一条双桅船，鼓着帆，往画外开。"
+		],
+		"lighthouse_painting_shore_look": [
+			"右边那幅：岸上的屋子，屋顶压着烟，像是有人家。"
+		],
+		"lighthouse_painting_sea_match": [
+			"浪的记号和左边这幅对上了。"
+		],
+		"lighthouse_painting_boat_match": [
+			"帆的记号和中间这幅对上了。"
+		],
+		"lighthouse_painting_shore_match": [
+			"屋顶的记号和右边这幅对上了。"
+		],
+		"lighthouse_flag_lines": [
+			"旗杆上的旗褪成了灰白，降在半腰。撤离那天升上去的旗，老李没再把它升回去。（隐藏点：降下的旗）"
+		],
+		"lighthouse_chess_solved_lines": [
+			"红车直沉底线，横着一照——老李的将，无路可走了。",
+			"木梯前那股看不见的劲儿松开了。这盘残局，算你赢。"
+		],
+		"lighthouse_stairs_blocked_lines": [
+			"先别急着上去。",
+			"交班条上写得清楚：火柴在工作台抽屉里，灯油在值班小间。",
+			"这一上去就下不来了——两样都带齐了再上。"
+		],
+		"lighthouse_top_blocked_lines": [
+			"残局解开了，可塔顶上去就下不来了。",
+			"信还没到手。老李把它夹在值班簿里——得先让光照到值班台。"
+		],
+		"lighthouse_oil_can_empty_lines": [
+			"一只空了的铁皮灯油罐，罐嘴还挂着干掉的油渍。",
+			"备用的那一罐，老李锁在了楼下值班小间。"
+		],
+		"lighthouse_oil_can_poured_lines": [
+			"空油罐立在箱角。灯油已经倒进了灯座，罐底还湿着。"
+		],
+		"lighthouse_oil_can_lit_lines": [
+			"空油罐立在箱角，被灯光照得发亮。"
+		],
+		"lighthouse_window_lines": [
+			"窗外是雾，是海。礁石那边有一点亮——像谁家没熄的灯，又像另一座灯塔。",
+			"（隐藏点：窗外的灯）"
+		],
+		"lighthouse_window_again_lines": [
+			"窗外还是雾、海，和那一点灯。"
 		]
 	},
 	"ui": {
@@ -617,6 +674,18 @@
 		"office_sign_text_open": "前门 从外面能开",
 		"office_plate_text": "能开",
 		"result_forest_done": "［交互键］继续赶路",
+		"forest_lock_title": "木箱上的数字锁",
+		"forest_lock_hint": "拨动滚轮，对准四位数字",
+		"forest_lock_key_hint": "← → 选位 · ↑ ↓ 拨动 · 也可点滚轮",
+		"forest_lock_close": "先不开了",
+		"forest_photo_title": "拼合寻人启事",
+		"forest_photo_hint": "选一块纸片，再选另一块交换位置",
+		"forest_photo_progress": "已归位 {0}/6",
+		"forest_photo_key_hint": "方向键移动 · 交互键/回车 选中或交换 · 也可点击或触屏",
+		"forest_photo_close": "先放着",
+		"forest_photo_view_title": "寻人启事",
+		"forest_photo_view_caption": "阿念，廿岁，冬月十九离家未归。\n「梯子在屋右荒草里，屋顶漏雨处靠右。」",
+		"forest_photo_view_close": "收好",
 		"result_house_done": "［交互键］离开陈宅",
 		"result_lighthouse_done": "全篇完",
 		"result_hint_wait": "［交互键］继续",
@@ -643,14 +712,6 @@
 		"house_puzzle_mine_close": "先不开了",
 		"lighthouse_ending_flashback": "多年前，看灯的老李把一叠信塞进信箱。",
 		"lighthouse_ending_subtitle": "都送到了。",
-		"lighthouse_wire_title": "配电箱 · 接线面板",
-		"lighthouse_wire_hint": "［交互键］沿当前位置前进 · ［←/→］转向（默认朝上，从左下总闸连到右上灯泡，避开红点）",
-		"lighthouse_wire_broken": "线断了，重来",
-		"lighthouse_wire_done": "接通了",
-		"lighthouse_telescope_title": "望远镜 · 海面",
-		"lighthouse_telescope_hint": "［交互键］转动视野",
-		"lighthouse_telescope_msg_blur": "雾里什么都看不清。",
-		"lighthouse_telescope_msg_aligned": "船灯嵌进了窗框的缺口——船正朝灯光驶来。",
 		"transition_acting": "行动中",
 		"menu_title": "最后的邮递员",
 		"menu_subtitle": "The Last Postman",
@@ -662,6 +723,7 @@
 		"menu_skip_level": "跳过当前关卡",
 		"menu_main_menu": "返回主菜单",
 		"menu_back": "返回",
+		"settings_controls_hint": "A/D 移动，E 交互",
 		"menu_pause_button": "菜单",
 		"menu_pause_title": "暂停 · 设置",
 		"menu_no_save": "暂无存档",
@@ -728,6 +790,24 @@
 		"office_lock_hint": "拨动滚轮，对准四位数字",
 		"office_lock_key_hint": "← → 选位 · ↑ ↓ 拨动 · 也可点滚轮",
 		"office_lock_close": "先不开了",
-		"settings_controls_hint": "A/D 移动，E 交互"
+		"lighthouse_lock_title": "值班小间的滚轮锁",
+		"lighthouse_lock_hint": "拨动滚轮，对准四位数字",
+		"lighthouse_lock_key_hint": "← → 选位 · ↑ ↓ 拨动 · 也可点滚轮",
+		"lighthouse_lock_close": "先不开了",
+		"lighthouse_chess_title": "老李的残局",
+		"lighthouse_chess_subtitle": "红先，一步将死",
+		"lighthouse_chess_rules": "车：走直线，不越子\n帅 / 将：九宫内走一格，不可照面\n兵：向前一格，过河后可横走\n士：九宫内斜走一格",
+		"lighthouse_chess_status_ready": "红方走棋。点红子，再点落点。",
+		"lighthouse_chess_hint_more": "提示：兵镇九宫，车沉底线",
+		"lighthouse_chess_illegal": "这一步走不过去。",
+		"lighthouse_chess_fail": "这一步不成——红方要一步将死。棋子重新摆好了。",
+		"lighthouse_chess_win": "将死！红方胜。",
+		"lighthouse_chess_reset": "重摆",
+		"lighthouse_chess_close": "先不下了",
+		"lighthouse_chess_key_hint": "方向键选位 · 交互键 选子/落子 · Esc 退出",
+		"lighthouse_epilogue_subtitle_1": "灯亮了。他朝海上挥了挥手。",
+		"lighthouse_epilogue_subtitle_2": "脚下的泥路一直往前。邮差的路，走到这儿就算走完了。",
+		"lighthouse_epilogue_skip_hint": "［交互键］继续",
+		"lighthouse_epilogue_hint": "［交互键］返回主菜单"
 	}
 }

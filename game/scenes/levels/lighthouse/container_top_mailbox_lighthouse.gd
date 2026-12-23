@@ -5,6 +5,13 @@ extends Interactable
 signal ending_finished
 
 const TEX_MAILBOX := "res://assets/art/props/lighthouse/mailbox_top.png"
+const FLASHBACK_TEX := "res://assets/art/epilogue/flashback_01_old_keeper.png"
+const FILM_SHADER := "res://assets/shaders/old_film_overlay.gdshader"
+const FLASH_FADE_IN := 0.5
+const FLASH_HOLD := 0.85
+const FLASH_FADE_OUT := 0.45
+const FINAL_HOLD := 1.2
+const FLASH_ZOOM := 1.035
 
 @export var interact_size: Vector2 = Vector2(64, 80)
 @export var shape_offset: Vector2 = Vector2.ZERO
@@ -13,8 +20,8 @@ const TEX_MAILBOX := "res://assets/art/props/lighthouse/mailbox_top.png"
 
 var _playing: bool = false
 var _overlay: CanvasLayer = null
-var _flashback_block: ColorRect = null
-var _flashback_label: Label = null
+var _flash_slide: TextureRect = null
+var _film: ColorRect = null
 var _subtitle: Label = null
 var _final_label: Label = null
 
@@ -75,22 +82,58 @@ func _play_ending() -> void:
 	dialogue_requested.emit("lighthouse_mailbox_placed_lines")
 
 	_ensure_overlay()
+	# 防御复位：第二次播放时把可见性 / 透明度 / 缩放全部拉回初始态
+	_flash_slide.visible = true
+	_film.visible = true
+	_subtitle.visible = true
+	_flash_slide.modulate = Color(1, 1, 1, 0)
+	_film.modulate = Color(1, 1, 1, 0)
+	_subtitle.modulate = Color(1, 1, 1, 0)
+	_flash_slide.scale = Vector2.ONE
+	_final_label.visible = false
 	_overlay.visible = true
-	_subtitle.text = StoryDB.get_ui("lighthouse_ending_flashback")
 	var c := get_tree().get_first_node_in_group("level_controller")
 	if c != null and c.has_method("set_modal_open"):
 		c.call("set_modal_open", true)
 
-	await get_tree().create_timer(1.8).timeout
+	# 淡入 0.5s：三条透明度并行；同时另起一条 1.8s 缓慢推近到 FLASH_ZOOM
+	var tw_in := create_tween()
+	tw_in.set_parallel(true)
+	tw_in.set_ease(Tween.EASE_OUT)
+	tw_in.set_trans(Tween.TRANS_SINE)
+	tw_in.tween_property(_flash_slide, "modulate:a", 1.0, FLASH_FADE_IN)
+	tw_in.tween_property(_film, "modulate:a", 1.0, FLASH_FADE_IN)
+	tw_in.tween_property(_subtitle, "modulate:a", 1.0, FLASH_FADE_IN)
+	var tw_zoom := create_tween()
+	tw_zoom.tween_property(_flash_slide, "scale", Vector2(FLASH_ZOOM, FLASH_ZOOM),
+		FLASH_FADE_IN + FLASH_HOLD + FLASH_FADE_OUT)
+	await get_tree().create_timer(FLASH_FADE_IN).timeout
 	if not is_inside_tree():
 		return
 
-	_flashback_block.visible = false
-	_flashback_label.visible = false
-	_final_label.text = StoryDB.get_ui("lighthouse_ending_subtitle")
+	await get_tree().create_timer(FLASH_HOLD).timeout
+	if not is_inside_tree():
+		return
+
+	# 淡出 0.45s：三条透明度并行回 0
+	var tw_out := create_tween()
+	tw_out.set_parallel(true)
+	tw_out.set_ease(Tween.EASE_OUT)
+	tw_out.set_trans(Tween.TRANS_SINE)
+	tw_out.tween_property(_flash_slide, "modulate:a", 0.0, FLASH_FADE_OUT)
+	tw_out.tween_property(_film, "modulate:a", 0.0, FLASH_FADE_OUT)
+	tw_out.tween_property(_subtitle, "modulate:a", 0.0, FLASH_FADE_OUT)
+	await get_tree().create_timer(FLASH_FADE_OUT).timeout
+	if not is_inside_tree():
+		return
+
+	_flash_slide.visible = false
+	_film.visible = false
+	_subtitle.visible = false
+	_final_label.modulate = Color.WHITE
 	_final_label.visible = true
 
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(FINAL_HOLD).timeout
 	if not is_inside_tree():
 		return
 
@@ -144,38 +187,68 @@ func _ensure_overlay() -> void:
 	_overlay.visible = false
 	add_child(_overlay)
 
-	var mask := ColorRect.new()
-	mask.size = Vector2(640, 360)
-	mask.color = Color(0.01, 0.01, 0.02, 0.96)
-	mask.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_overlay.add_child(mask)
+	var bg := ColorRect.new()
+	bg.name = "Bg"
+	bg.position = Vector2.ZERO
+	bg.size = Vector2(640, 360)
+	bg.color = Color(0.01, 0.01, 0.02, 1.0)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.add_child(bg)
 
-	_flashback_block = ColorRect.new()
-	_flashback_block.size = Vector2(240, 120)
-	_flashback_block.position = Vector2(200, 120)
-	_flashback_block.color = Color(0.35, 0.28, 0.18, 1.0)
-	_flashback_block.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_overlay.add_child(_flashback_block)
+	_flash_slide = TextureRect.new()
+	_flash_slide.name = "FlashSlide"
+	_flash_slide.position = Vector2.ZERO
+	_flash_slide.size = Vector2(640, 360)
+	_flash_slide.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_flash_slide.stretch_mode = TextureRect.STRETCH_SCALE
+	_flash_slide.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_flash_slide.pivot_offset = Vector2(320, 180)
+	_flash_slide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists(FLASHBACK_TEX):
+		_flash_slide.texture = load(FLASHBACK_TEX) as Texture2D
+	else:
+		_flash_slide.texture = null
+		push_warning("ContainerTopMailbox: 闪回插画缺失 %s" % FLASHBACK_TEX)
+	_overlay.add_child(_flash_slide)
 
-	_flashback_label = Label.new()
-	_flashback_label.position = Vector2(20, 48)
-	_flashback_label.size = Vector2(200, 24)
-	_flashback_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_overlay.add_child(_flashback_label)
+	_film = ColorRect.new()
+	_film.name = "FilmOverlay"
+	_film.position = Vector2.ZERO
+	_film.size = Vector2(640, 360)
+	_film.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists(FILM_SHADER):
+		var mat := ShaderMaterial.new()
+		mat.shader = load(FILM_SHADER) as Shader
+		_film.material = mat
+	_overlay.add_child(_film)
 
 	_subtitle = Label.new()
-	_subtitle.position = Vector2(40, 300)
-	_subtitle.size = Vector2(560, 32)
+	_subtitle.name = "Subtitle"
+	_subtitle.position = Vector2(40, 296)
+	_subtitle.size = Vector2(560, 40)
 	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_subtitle.add_theme_font_size_override("font_size", 16)
+	_subtitle.add_theme_color_override("font_color", Color(0.94, 0.9, 0.79, 1))
+	_subtitle.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
+	_subtitle.add_theme_constant_override("outline_size", 4)
+	_subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(_subtitle)
 
 	_final_label = Label.new()
+	_final_label.name = "FinalLabel"
 	_final_label.position = Vector2(40, 150)
 	_final_label.size = Vector2(560, 60)
 	_final_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_final_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_final_label.add_theme_font_size_override("font_size", 32)
 	_final_label.visible = false
+	_final_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(_final_label)
+
+	_subtitle.text = StoryDB.get_ui("lighthouse_ending_flashback")
+	_final_label.text = StoryDB.get_ui("lighthouse_ending_subtitle")
 
 
 func _find_collision_shape() -> CollisionShape2D:

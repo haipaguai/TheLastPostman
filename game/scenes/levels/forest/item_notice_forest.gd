@@ -1,5 +1,6 @@
 extends Interactable
-## item_notice_forest：入口藤蔓后的撤退告示牌（item，一次性隐藏点 forest_notice）。
+## item_notice_forest：入口藤蔓后的撤退告示牌（item，首次交互记录一次性隐藏点 forest_notice）。
+## 告示可重复阅读：首次拨开藤蔓记录隐藏点并切换告示样式，之后每次交互都重新展示 forest_notice_lines。
 ## 契约见 CONTRACT.md：object_id / interact_type / get_prompt() / can_interact() / _do_interact()。
 ## 节点不存状态，状态只读写 GameState.hidden_found；文案只走 StoryDB。
 
@@ -42,8 +43,7 @@ func _ready() -> void:
 
 
 func get_prompt() -> String:
-	if GameState.hidden_found.has(HIDDEN_KEY):
-		return ""
+	# 告示可重复读：拨开藤蔓后依然显示提示
 	return StoryDB.get_prompt("item_notice_forest")
 
 
@@ -52,17 +52,17 @@ func can_interact() -> bool:
 
 
 func _do_interact() -> void:
-	if GameState.hidden_found.has(HIDDEN_KEY):
-		return
-	GameState.trigger_hidden(HIDDEN_KEY)
+	# 首次交互才记录隐藏点；之后每次交互都重新展示告示内容，方便玩家反复核对四位数字
+	if not GameState.hidden_found.has(HIDDEN_KEY):
+		GameState.trigger_hidden(HIDDEN_KEY)
+		_on_state_changed()
 	dialogue_requested.emit("forest_notice_lines")
-	_on_state_changed()
 
 
 func _on_state_changed() -> void:
 	if not GameState.hidden_found.has(HIDDEN_KEY):
 		return
-	# 一次性隐藏点：藤蔓退去，视觉切换为告示牌样式，随后不再显示提示
+	# 首次发现后藤蔓退去，视觉切换为告示牌样式；但仍保持可交互（可重复阅读）
 	for c in get_children():
 		if c is ColorRect:
 			c.color = notice_color
@@ -70,7 +70,7 @@ func _on_state_changed() -> void:
 			c.position = -notice_size * 0.5
 		elif c is Sprite2D:
 			(c as Sprite2D).modulate = Color(0.8, 0.8, 0.8)
-	set_deferred("monitorable", false)
+	monitorable = true
 
 
 func _has_visual() -> bool:

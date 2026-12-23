@@ -1,8 +1,7 @@
 extends Interactable
 ## door_lamp_room_lighthouse：L1 ↔ L2 灯室楼梯门（door）。
 ## 方向由导出 target_room / target_position 配置（L1 实例 → L2，L2 实例 → L1）。
-## 场景开发期：已去掉「未点油灯（lamp_lit）不能上楼」的门禁，直接切房；点灯谜题重构时再恢复判断。
-## 契约：节点不存状态；文案只走 StoryDB。
+## v2：L1 上楼口软门禁（火柴 + 灯油带齐才放行）；target_room=="L1" 分支保留原逻辑；文案只走 StoryDB。
 
 const TEX_DOOR := "res://assets/art/props/abandoned_house/door_room_a.png"
 
@@ -10,8 +9,10 @@ const TEX_DOOR := "res://assets/art/props/abandoned_house/door_room_a.png"
 @export var target_position: Vector2 = Vector2(90, 300)
 @export var interact_size: Vector2 = Vector2(64, 96)
 @export var shape_offset: Vector2 = Vector2.ZERO
-@export var visual_size: Vector2 = Vector2(40, 72)
-@export var visual_color: Color = Color(0.32, 0.28, 0.22)
+## 自定义贴图（空串 = 沿用 TEX_DOOR）
+@export var visual_texture: String = ""
+@export var visual_offset: Vector2 = Vector2.ZERO
+@export var visual_scale: Vector2 = Vector2.ONE
 ## true 时只保留交互区、不生成门贴图（用于把交互点挪到背景里已画好的楼梯口等位置）
 @export var hide_visual: bool = false
 
@@ -35,7 +36,10 @@ func _ready() -> void:
 		cs.shape = rect
 		cs.position = shape_offset
 		add_child(cs)
-	_tex_door = load(TEX_DOOR)
+	if not visual_texture.is_empty() and ResourceLoader.exists(visual_texture):
+		_tex_door = load(visual_texture)
+	else:
+		_tex_door = load(TEX_DOOR)
 	if not hide_visual and not _has_visual():
 		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
@@ -54,24 +58,25 @@ func can_interact() -> bool:
 
 func _do_interact() -> void:
 	var controller := get_tree().get_first_node_in_group("level_controller")
+	# L1 上楼口软门禁：火柴 + 灯油两样带齐才放行，否则只给提示独白（防上楼后回不来）
+	if target_room == "L2":
+		var ready := (GameState.has_match or GameState.wick_lit) and (GameState.has_lighthouse_oil or GameState.oil_poured)
+		if not ready:
+			dialogue_requested.emit("lighthouse_stairs_blocked_lines")
+			return
 	if controller != null and controller.has_method("switch_room"):
 		controller.call("switch_room", target_room, target_position)
 
 
 func _build_visual() -> void:
-	if _tex_door != null:
-		var sp := Sprite2D.new()
-		sp.texture = _tex_door
-		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sp.position = -_tex_door.get_size() * 0.5
-		add_child(sp)
+	if _tex_door == null:
 		return
-	var cr := ColorRect.new()
-	cr.color = visual_color
-	cr.position = -visual_size * 0.5
-	cr.size = visual_size
-	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(cr)
+	var sp := Sprite2D.new()
+	sp.texture = _tex_door
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sp.position = visual_offset - _tex_door.get_size() * 0.5 * visual_scale
+	sp.scale = visual_scale
+	add_child(sp)
 
 
 func _on_state_changed() -> void:

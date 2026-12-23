@@ -1,20 +1,22 @@
 extends Interactable
-## door_top_deck：L2 最右吊梯口（door，主线 #13 收尾），同一脚本在 L3 塔顶左侧作为"下楼"返回门。
+## door_top_deck：L2 最右吊梯口（door），同一脚本在 L3 塔顶左侧作为「下楼」返回门。
 ## 方向由 level_controller.get_current_room() 判断：L3 → 下楼回 L2；L2 → 上塔顶。
-## 场景开发期：已去掉「压板配重（weight_on）才能上塔顶」的门禁，吊梯始终显示放下；谜题重构时再恢复判断。
-## 契约：节点不存状态；文案只走 StoryDB。
+## v2 门禁：L2 先解象棋残局（chess_requested），再确认拿到信；文案只走 StoryDB。
+
+signal chess_requested
 
 const TEX_LADDER_RAISED := "res://assets/art/props/lighthouse/ladder_raised.png"
 const TEX_LADDER_LOWERED := "res://assets/art/props/lighthouse/ladder_lowered.png"
 
 @export var interact_size: Vector2 = Vector2(64, 96)
 @export var shape_offset: Vector2 = Vector2.ZERO
-@export var visual_size: Vector2 = Vector2(32, 64)
-@export var visual_color: Color = Color(0.5, 0.45, 0.35)
+## 自定义贴图（空串 = 沿用 TEX_LADDER_LOWERED）
+@export var visual_texture: String = ""
+@export var visual_offset: Vector2 = Vector2.ZERO
+@export var visual_scale: Vector2 = Vector2.ONE
 ## true 时只保留交互区、不生成梯子贴图（交互点对齐背景里已画好的木梯时用）
 @export var hide_visual: bool = false
 
-var _visual_color_locked: Color = Color(0.38, 0.35, 0.28)
 var _tex_raised: Texture2D = null
 var _tex_lowered: Texture2D = null
 
@@ -38,6 +40,10 @@ func _ready() -> void:
 		add_child(cs)
 	_tex_raised = load(TEX_LADDER_RAISED)
 	_tex_lowered = load(TEX_LADDER_LOWERED)
+	if not visual_texture.is_empty() and ResourceLoader.exists(visual_texture):
+		var custom_tex: Texture2D = load(visual_texture)
+		if custom_tex != null:
+			_tex_lowered = custom_tex
 	if not hide_visual and not _has_visual():
 		_build_visual()
 	GameState.state_changed.connect(_on_state_changed)
@@ -54,6 +60,8 @@ func _current_room() -> String:
 func get_prompt() -> String:
 	if _current_room() == "L3":
 		return StoryDB.get_prompt("door_top_deck_down")
+	if not GameState.lighthouse_chess_solved:
+		return StoryDB.get_prompt("door_top_deck_chess")
 	return StoryDB.get_prompt("door_top_deck")
 
 
@@ -65,38 +73,36 @@ func _do_interact() -> void:
 	var controller := get_tree().get_first_node_in_group("level_controller")
 	if _current_room() == "L3":
 		if controller != null and controller.has_method("switch_room"):
-			controller.call("switch_room", "L2", Vector2(580, 300))
+			controller.call("switch_room", "L2", Vector2(536, 300))
 		return
-	# 场景开发期：已去掉「压板配重（weight_on）才能上塔顶」的门禁，直接切到 L3；谜题重构时再恢复判断
+	# L2 门禁：先解残局，再确认拿到信
+	if not GameState.lighthouse_chess_solved:
+		chess_requested.emit()
+		return
+	if not GameState.letter_3_found:
+		dialogue_requested.emit("lighthouse_top_blocked_lines")
+		return
 	if controller != null and controller.has_method("switch_room"):
 		controller.call("switch_room", "L3", Vector2(90, 300))
 
 
 func _build_visual() -> void:
-	if _tex_raised != null:
-		var sp := Sprite2D.new()
-		sp.texture = _tex_raised
-		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		sp.position = -_tex_raised.get_size() * 0.5
-		add_child(sp)
+	if _tex_lowered == null:
 		return
-	var cr := ColorRect.new()
-	cr.color = visual_color
-	cr.position = -visual_size * 0.5
-	cr.size = visual_size
-	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(cr)
+	var sp := Sprite2D.new()
+	sp.texture = _tex_lowered
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sp.position = visual_offset - _tex_lowered.get_size() * 0.5 * visual_scale
+	sp.scale = visual_scale
+	add_child(sp)
 
 
 func _on_state_changed() -> void:
-	# 场景开发期无压板谜题，吊梯始终按已放下显示
-	var on := true
 	for c in get_children():
 		if c is Sprite2D:
-			(c as Sprite2D).texture = _tex_lowered if on else _tex_raised
-			(c as Sprite2D).modulate = Color.WHITE if on else Color(0.6, 0.58, 0.52)
-		elif c is ColorRect:
-			c.color = visual_color if on else _visual_color_locked
+			(c as Sprite2D).texture = _tex_lowered
+			(c as Sprite2D).modulate = Color.WHITE
+	monitorable = true
 
 
 func _has_visual() -> bool:

@@ -11,6 +11,8 @@ const LEVELS: Dictionary = {
 }
 const LEVEL_ORDER: Array[String] = ["old_post_office", "forest", "abandoned_house", "lighthouse"]
 const MAIN_MENU_SCENE := "res://scenes/menu/main_menu.tscn"
+## 灯塔关通关后的「尾章」独立场景（两张插画 + 片尾结算），由 enter_epilogue() 切入
+const EPILOGUE_SCENE := "res://scenes/levels/lighthouse/epilogue/lighthouse_epilogue.tscn"
 const SAVE_PATH := "user://save.json"
 
 var elapsed_time: float = 0.0
@@ -70,18 +72,23 @@ func _build_transition_layer() -> void:
 	_trans_layer.add_child(_trans_label)
 
 
-func _fade_to_black(dur: float) -> void:
-	var txt: String = StoryDB.get_ui("transition_acting")
-	if txt.is_empty():
-		txt = "行动中"
-	_trans_label.text = txt
+func _fade_to_black(dur: float, show_label: bool = true) -> void:
 	_trans_layer.visible = true
 	_trans_rect.modulate = Color(1, 1, 1, 0)
-	_trans_label.modulate = Color(1, 1, 1, 0)
 	var tw: Tween = create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(_trans_rect, "modulate:a", 1.0, maxf(dur, 0.01))
-	tw.tween_property(_trans_label, "modulate:a", 1.0, maxf(dur, 0.01))
+	if show_label:
+		var txt: String = StoryDB.get_ui("transition_acting")
+		if txt.is_empty():
+			txt = "行动中"
+		_trans_label.text = txt
+		_trans_label.modulate = Color(1, 1, 1, 0)
+		tw.tween_property(_trans_label, "modulate:a", 1.0, maxf(dur, 0.01))
+	else:
+		# 尾章等叙事转场：只黑屏淡入，不显示「行动中」
+		_trans_label.text = ""
+		_trans_label.modulate = Color(1, 1, 1, 0)
 	await tw.finished
 
 
@@ -155,14 +162,34 @@ func goto_main_menu() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 
 
-func transit_to_main_menu(hold: float = 0.55, fade_in: float = 0.3, fade_out: float = 0.28) -> void:
+func transit_to_main_menu(hold: float = 0.55, fade_in: float = 0.3, fade_out: float = 0.28, show_label: bool = true) -> void:
 	if transitioning:
 		return
 	transitioning = true
 	timer_paused = true
-	await _fade_to_black(fade_in)
+	await _fade_to_black(fade_in, show_label)
 	await get_tree().create_timer(maxf(hold, 0.01), true).timeout
 	goto_main_menu()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await _fade_from_black(fade_out)
+	transitioning = false
+
+
+## 灯塔关通关后进入「尾章」：黑屏淡入（无「行动中」字样）→ 切到独立尾章场景 → 淡出黑幕。
+## 尾章场景自己负责叙事淡入与片尾结算；返回主菜单时用 transit_to_main_menu(..., show_label=false)。
+func enter_epilogue(hold: float = 0.35, fade_in: float = 0.5, fade_out: float = 0.55) -> void:
+	if transitioning:
+		return
+	if not ResourceLoader.exists(EPILOGUE_SCENE):
+		push_error("LevelManager: 尾章场景缺失 %s" % EPILOGUE_SCENE)
+		return
+	transitioning = true
+	timer_paused = true
+	_saving_enabled = false
+	await _fade_to_black(fade_in, false)
+	await get_tree().create_timer(maxf(hold, 0.01), true).timeout
+	get_tree().change_scene_to_file(EPILOGUE_SCENE)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await _fade_from_black(fade_out)

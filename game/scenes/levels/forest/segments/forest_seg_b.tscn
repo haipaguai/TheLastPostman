@@ -7,12 +7,31 @@
 [ext_resource type="Texture2D" uid="uid://dni52meshovof" path="res://assets/art/props/forest/stove.png" id="11_stove"]
 [ext_resource type="Texture2D" uid="uid://damsg5p846j8d" path="res://assets/art/props/forest/bowl.png" id="12_bowl"]
 [ext_resource type="Texture2D" uid="uid://c7cyr7vifxdc1" path="res://assets/art/props/forest/forest_house.png" id="14_house"]
+[ext_resource type="Script" path="res://scenes/levels/forest/item_grass_forest.gd" id="21_grass"]
+[ext_resource type="Script" path="res://scenes/levels/forest/device_ladder_forest.gd" id="22_ladder"]
+[ext_resource type="Script" path="res://scenes/levels/forest/roof_leak_forest.gd" id="23_leak"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/grass_clump.png" id="33_grass"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/ladder_old.png" id="34_ladder"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/roof_leak.png" id="35_hole"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/plank.png" id="36_plank"]
 
 [sub_resource type="RectangleShape2D" id="shape_npc"]
-size = Vector2(64, 80)
+size = Vector2(84, 100)
 
 [sub_resource type="RectangleShape2D" id="shape_stove"]
 size = Vector2(64, 72)
+
+[sub_resource type="RectangleShape2D" id="shape_grass"]
+size = Vector2(78, 52)
+
+[sub_resource type="RectangleShape2D" id="shape_ladder_bottom"]
+size = Vector2(112, 34)
+
+[sub_resource type="RectangleShape2D" id="shape_ladder_top"]
+size = Vector2(36, 34)
+
+[sub_resource type="RectangleShape2D" id="shape_leak"]
+size = Vector2(24, 16)
 
 [node name="SegB" type="Node2D" unique_id=56024785]
 
@@ -22,11 +41,12 @@ position = Vector2(320, 180)
 texture = ExtResource("5_bg")
 
 [node name="FarBank" type="Node2D" parent="." unique_id=24899624]
-position = Vector2(470, 300)
+position = Vector2(380, 300)
 
 [node name="HouseSprite" type="Sprite2D" parent="FarBank" unique_id=1946897791]
 texture_filter = 1
-position = Vector2(0, -64)
+position = Vector2(0, -96)
+scale = Vector2(1.5, 1.5)
 texture = ExtResource("14_house")
 
 [node name="NpcXiulan" type="Area2D" parent="FarBank" unique_id=558057727]
@@ -39,16 +59,17 @@ interact_type = "npc"
 
 [node name="Visual" type="Sprite2D" parent="FarBank/NpcXiulan" unique_id=82286647]
 texture_filter = 1
-position = Vector2(0, -24)
+position = Vector2(0, -43.2)
+scale = Vector2(1.8, 1.8)
 texture = ExtResource("10_npc")
 hframes = 2
 
 [node name="Shape" type="CollisionShape2D" parent="FarBank/NpcXiulan" unique_id=1483371998]
-position = Vector2(0, -25)
+position = Vector2(0, -46)
 shape = SubResource("shape_npc")
 
 [node name="Stove" type="Area2D" parent="FarBank" unique_id=873336825]
-position = Vector2(82, 0)
+position = Vector2(-170, 0)
 scale = Vector2(2, 2)
 collision_layer = 2
 collision_mask = 0
@@ -58,6 +79,7 @@ interact_type = "container"
 
 [node name="Visual" type="Sprite2D" parent="FarBank/Stove" unique_id=1697548784]
 texture_filter = 1
+flip_h = true
 texture = ExtResource("11_stove")
 
 [node name="Bowl1" type="Sprite2D" parent="FarBank/Stove" unique_id=96189333]
@@ -67,8 +89,80 @@ texture = ExtResource("12_bowl")
 
 [node name="Bowl2" type="Sprite2D" parent="FarBank/Stove" unique_id=623207186]
 texture_filter = 1
-position = Vector2(8, -22)
+position = Vector2(-8, -22)
 texture = ExtResource("12_bowl")
 
 [node name="Shape" type="CollisionShape2D" parent="FarBank/Stove" unique_id=1939443082]
 shape = SubResource("shape_stove")
+
+[node name="LadderBottom" type="Area2D" parent="."]
+position = Vector2(548, 298)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("22_ladder")
+object_id = "device_ladder_forest"
+interact_type = "device"
+role = "bottom"
+found_pos = Vector2(548, 298)
+placed_pos = Vector2(470, 300)
+
+[node name="Visual" type="Sprite2D" parent="LadderBottom"]
+texture_filter = 1
+position = Vector2(0, -8)
+rotation = 1.5708
+texture = ExtResource("34_ladder")
+
+[node name="Shape" type="CollisionShape2D" parent="LadderBottom"]
+position = Vector2(0, -8)
+shape = SubResource("shape_ladder_bottom")
+
+[node name="Grass" type="Area2D" parent="."]
+position = Vector2(545, 278)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("21_grass")
+object_id = "item_grass_forest"
+interact_type = "item"
+
+[node name="Visual" type="Sprite2D" parent="Grass"]
+texture_filter = 1
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("33_grass")
+
+[node name="Shape" type="CollisionShape2D" parent="Grass"]
+shape = SubResource("shape_grass")
+
+[node name="LadderTop" type="Area2D" parent="."]
+visible = false
+position = Vector2(438, 164)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("22_ladder")
+object_id = "device_ladder_forest_top"
+interact_type = "device"
+role = "top"
+
+[node name="Shape" type="CollisionShape2D" parent="LadderTop"]
+shape = SubResource("shape_ladder_top")
+
+[node name="LeakRight" type="Area2D" parent="."]
+position = Vector2(450, 182)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("23_leak")
+object_id = "roof_leak_forest_1"
+interact_type = "device"
+leak_index = 1
+
+[node name="HoleVisual" type="Sprite2D" parent="LeakRight"]
+texture_filter = 1
+texture = ExtResource("35_hole")
+
+[node name="PatchVisual" type="Sprite2D" parent="LeakRight"]
+visible = false
+texture_filter = 1
+scale = Vector2(0.72, 0.8)
+texture = ExtResource("36_plank")
+
+[node name="Shape" type="CollisionShape2D" parent="LeakRight"]
+shape = SubResource("shape_leak")

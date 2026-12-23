@@ -3,9 +3,32 @@
 [ext_resource type="Script" uid="uid://bcr5bqu65oaal" path="res://scenes/levels/forest/item_notice_forest.gd" id="4_notice"]
 [ext_resource type="Texture2D" uid="uid://bo1tfw4dlx451" path="res://assets/art/bg/forest_seg_a_bg.png" id="6_bg"]
 [ext_resource type="Texture2D" uid="uid://uy6wsla3psxp" path="res://assets/art/props/forest/vine_notice.png" id="11_notice"]
+[ext_resource type="Script" path="res://scenes/levels/forest/device_lockbox_forest.gd" id="20_lockbox"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/box_locked.png" id="30_box_locked"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/box_open.png" id="31_box_open"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/dial_lock.png" id="32_dial_lock"]
+[ext_resource type="Script" path="res://scenes/levels/forest/device_photo_board_forest.gd" id="40_photo_board"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/photo_board_empty.png" id="41_board_empty"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/photo_board_full.png" id="42_board_full"]
+[ext_resource type="Script" path="res://scenes/levels/forest/item_photo_scrap_forest.gd" id="43_photo_scrap"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/photo_scrap_1.png" id="44_scrap1"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/photo_scrap_2.png" id="45_scrap2"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/photo_scrap_3.png" id="46_scrap3"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/photo_scrap_4.png" id="47_scrap4"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/photo_scrap_5.png" id="48_scrap5"]
+[ext_resource type="Texture2D" path="res://assets/art/props/forest/photo_scrap_6.png" id="49_scrap6"]
 
 [sub_resource type="RectangleShape2D" id="shape_notice"]
 size = Vector2(90.5, 69.5)
+
+[sub_resource type="RectangleShape2D" id="shape_lockbox"]
+size = Vector2(120, 108)
+
+[sub_resource type="RectangleShape2D" id="shape_photo_board"]
+size = Vector2(44, 64)
+
+[sub_resource type="RectangleShape2D" id="shape_photo_scrap"]
+size = Vector2(26, 26)
 
 [node name="SegA" type="Node2D" unique_id=2124515892]
 
@@ -34,3 +57,155 @@ texture = ExtResource("11_notice")
 [node name="Shape" type="CollisionShape2D" parent="Notice" unique_id=225334916]
 position = Vector2(-22.25, -5.75)
 shape = SubResource("shape_notice")
+
+[node name="Lockbox" type="Area2D" parent="."]
+position = Vector2(400, 284)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("20_lockbox")
+object_id = "device_lockbox_forest"
+interact_type = "device"
+sprite_locked = ExtResource("30_box_locked")
+sprite_open = ExtResource("31_box_open")
+
+[node name="Visual" type="Sprite2D" parent="Lockbox"]
+texture_filter = 1
+scale = Vector2(3, 3)
+texture = ExtResource("30_box_locked")
+
+[node name="LockIcon" type="Sprite2D" parent="Lockbox"]
+texture_filter = 1
+position = Vector2(0, 2)
+scale = Vector2(2.7, 2.7)
+texture = ExtResource("32_dial_lock")
+
+[node name="Shape" type="CollisionShape2D" parent="Lockbox"]
+shape = SubResource("shape_lockbox")
+
+[node name="PhotoBoard" type="Area2D" parent="."]
+position = Vector2(290, 284)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("40_photo_board")
+object_id = "device_photo_board_forest"
+interact_type = "device"
+texture_empty = ExtResource("41_board_empty")
+texture_full = ExtResource("42_board_full")
+
+[node name="Visual" type="Sprite2D" parent="PhotoBoard"]
+texture_filter = 1
+position = Vector2(0, 10)
+scale = Vector2(1.6, 1.6)
+texture = ExtResource("41_board_empty")
+
+[node name="Shape" type="CollisionShape2D" parent="PhotoBoard"]
+position = Vector2(0, 6)
+shape = SubResource("shape_photo_board")
+
+[node name="PhotoScrap1" type="Area2D" parent="."]
+position = Vector2(78, 302)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("43_photo_scrap")
+object_id = "item_photo_scrap_1_forest"
+interact_type = "item"
+interact_priority = 1
+piece_index = 1
+
+[node name="Visual" type="Sprite2D" parent="PhotoScrap1"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("44_scrap1")
+
+[node name="Shape" type="CollisionShape2D" parent="PhotoScrap1"]
+shape = SubResource("shape_photo_scrap")
+
+[node name="PhotoScrap2" type="Area2D" parent="."]
+position = Vector2(226, 300)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("43_photo_scrap")
+object_id = "item_photo_scrap_2_forest"
+interact_type = "item"
+interact_priority = 1
+piece_index = 2
+
+[node name="Visual" type="Sprite2D" parent="PhotoScrap2"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("45_scrap2")
+
+[node name="Shape" type="CollisionShape2D" parent="PhotoScrap2"]
+shape = SubResource("shape_photo_scrap")
+
+[node name="PhotoScrap3" type="Area2D" parent="."]
+position = Vector2(288, 306)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("43_photo_scrap")
+object_id = "item_photo_scrap_3_forest"
+interact_type = "item"
+interact_priority = 1
+piece_index = 3
+
+[node name="Visual" type="Sprite2D" parent="PhotoScrap3"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("46_scrap3")
+
+[node name="Shape" type="CollisionShape2D" parent="PhotoScrap3"]
+shape = SubResource("shape_photo_scrap")
+
+[node name="PhotoScrap4" type="Area2D" parent="."]
+position = Vector2(328, 302)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("43_photo_scrap")
+object_id = "item_photo_scrap_4_forest"
+interact_type = "item"
+interact_priority = 1
+piece_index = 4
+
+[node name="Visual" type="Sprite2D" parent="PhotoScrap4"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("47_scrap4")
+
+[node name="Shape" type="CollisionShape2D" parent="PhotoScrap4"]
+shape = SubResource("shape_photo_scrap")
+
+[node name="PhotoScrap5" type="Area2D" parent="."]
+position = Vector2(478, 302)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("43_photo_scrap")
+object_id = "item_photo_scrap_5_forest"
+interact_type = "item"
+interact_priority = 1
+piece_index = 5
+
+[node name="Visual" type="Sprite2D" parent="PhotoScrap5"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("48_scrap5")
+
+[node name="Shape" type="CollisionShape2D" parent="PhotoScrap5"]
+shape = SubResource("shape_photo_scrap")
+
+[node name="PhotoScrap6" type="Area2D" parent="."]
+position = Vector2(536, 302)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("43_photo_scrap")
+object_id = "item_photo_scrap_6_forest"
+interact_type = "item"
+interact_priority = 1
+piece_index = 6
+
+[node name="Visual" type="Sprite2D" parent="PhotoScrap6"]
+texture_filter = 1
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("49_scrap6")
+
+[node name="Shape" type="CollisionShape2D" parent="PhotoScrap6"]
+shape = SubResource("shape_photo_scrap")
