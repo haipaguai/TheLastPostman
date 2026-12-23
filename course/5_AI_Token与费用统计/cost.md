@@ -177,7 +177,7 @@
 | 12 | 2026-12-19 23:15 | 谜题实现：抽屉加四位数字滚轮锁 UI（drawer_digit_lock.tscn/.gd，点击/▲▼/键盘←→↑↓/数字键，Esc可关，0000起步，对上0910立即开锁）；未解锁交互弹锁、对上后记录 office_drawer_unlocked、播放开锁音效并直接取信进入原展示流程；拨轮有 tick 音；HUD 信件数同步；文案加入 prompts/ui；渲染截图复核 + import + 冒烟全通过，提交 6c583b8 | 代码 | 豆包 | 约65k | 约7k | 0.23 | drawer_digit_lock.tscn、drawer_digit_lock.gd、old_post_office.gd/.tscn、container_desk_drawer_office.gd、dialogues.json、game_state.gd |
 | 13 | 2026-12-19 23:19 | 子代理微调全家福密码数字：右侧「1」与原右上「0」位置对调（改后左上 0、上方 9、右上 1、右侧墙 0，按 0-9-1-0 可读），仅覆盖 family_photo.png | 美术 | 豆包（子代理） | 约12k | 约1k | 0.04 | family_photo.png（0910 修正） |
 
-**对话7 小计**：代码 0.44 ／ 美术 0.07 ／ 文案 0 ／ 策划 0.27 ／ **合计 0.78 元**
+**对话7 小计**：代码 1.09 ／ 美术 0.42 ／ 文案 0 ／ 策划 0.27 ／ **合计 1.78 元**
 
 ## 十一、对话8 明细
 

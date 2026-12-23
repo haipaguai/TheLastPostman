@@ -29,6 +29,12 @@ var _trans_layer: CanvasLayer = null
 var _trans_rect: ColorRect = null
 var _trans_label: Label = null
 
+## 埋点：是否处于关卡内 / 下一次进入与离开的 source、reason（由各入口设置，goto/goto_main_menu 消费）
+var _level_active: bool = false
+var _pending_enter_source: String = ""
+var _pending_exit_reason: String = ""
+var _last_enter_source: String = ""
+
 
 func _ready() -> void:
 	set_process(false)
@@ -105,6 +111,46 @@ func is_input_blocked() -> bool:
 	return transitioning
 
 
+# ── 埋点辅助（Telemetry 缺失/失效时静默跳过，不影响流程）────────────
+
+func _tel_log(event: String, data: Dictionary = {}) -> void:
+	var t: Node = get_node_or_null("/root/Telemetry")
+	if t != null and is_instance_valid(t):
+		t.call("log_event", event, data)
+
+
+func _tel_bulk_hint(source: String) -> void:
+	var t: Node = get_node_or_null("/root/Telemetry")
+	if t != null and is_instance_valid(t):
+		t.call("set_bulk_hint", source)
+
+
+## 供 DevPanel 跳转设置下一次 level_enter 的 source（new/continue/prev/skip/menu/restart/debug）
+func set_pending_enter_source(src: String) -> void:
+	_pending_enter_source = src
+
+
+## 供 DevPanel 设置下一次 level_exit 的 reason（complete/skip/prev/menu/restart）
+func set_pending_exit_reason(reason: String) -> void:
+	_pending_exit_reason = reason
+
+
+func get_last_enter_source() -> String:
+	return _last_enter_source
+
+
+## 新场景 _ready 初始化房间/分段时的 via：skip / teleport（debug 跳转）/ restart / init
+func get_room_via_for_init() -> String:
+	match _last_enter_source:
+		"skip":
+			return "skip"
+		"debug":
+			return "teleport"
+		"restart":
+			return "restart"
+	return "init"
+
+
 ## 带黑屏「行动中」转场切换关卡（淡入→停留→切场景→淡出）
 func transit_to_level(level_key: String, hold: float = 0.55, reset_timer: bool = true, fade_in: float = 0.3, fade_out: float = 0.28) -> void:
 	if transitioning:
@@ -143,6 +189,18 @@ func goto(level_key: String, reset_timer: bool = true) -> void:
 	if not LEVELS.has(level_key):
 		push_error("LevelManager: 未知关卡 key '%s'" % level_key)
 		return
+	var prev_key: String = current_level_key
+	var src: String = _pending_enter_source
+	if src.is_empty():
+		src = "restart" if (prev_key == level_key and _level_active) else "menu"
+	if _level_active and not prev_key.is_empty():
+		var reason: String = _pending_exit_reason
+		if reason.is_empty():
+			reason = "restart" if prev_key == level_key else "complete"
+		_tel_log("level_exit", {"level": prev_key, "reason": reason})
+	_pending_exit_reason = ""
+	_pending_enter_source = ""
+	_last_enter_source = src
 	current_level_key = level_key
 	if reset_timer:
 		elapsed_time = 0.0
@@ -150,12 +208,24 @@ func goto(level_key: String, reset_timer: bool = true) -> void:
 	set_process(true)
 	get_tree().change_scene_to_file(LEVELS[level_key])
 	_saving_enabled = true
+	_level_active = true
+	_tel_log("level_enter", {"level": level_key, "source": src})
 	if not save_suppressed:
 		save_progress()
 
 
 ## 返回主菜单（直接切，不带转场；需要转场用 transit_to_main_menu）
 func goto_main_menu() -> void:
+	if _level_active and not current_level_key.is_empty():
+		var reason: String = _pending_exit_reason
+		if reason.is_empty():
+			var gs: Node = get_node_or_null("/root/GameState")
+			var completed: bool = gs != null and bool(gs.get("game_completed"))
+			reason = "complete" if completed else "menu"
+		_tel_log("level_exit", {"level": current_level_key, "reason": reason})
+	_level_active = false
+	_pending_exit_reason = ""
+	_pending_enter_source = ""
 	_saving_enabled = false
 	timer_paused = true
 	set_process(false)
@@ -267,6 +337,10 @@ func load_save() -> bool:
 
 func start_new_game() -> void:
 	_saving_enabled = false
+	_level_active = false
+	_pending_enter_source = "new"
+	_pending_exit_reason = ""
+	_tel_bulk_hint("new_game")
 	GameState.reset_all()
 	clear_save()
 	transitioning = false
@@ -276,8 +350,12 @@ func start_new_game() -> void:
 func continue_game() -> bool:
 	if transitioning:
 		return false
+	_tel_bulk_hint("continue")
 	if not load_save():
 		return false
+	_level_active = false
+	_pending_enter_source = "continue"
+	_pending_exit_reason = ""
 	var key: String = current_level_key
 	await transit_to_level(key, 0.55, false)
 	return true
@@ -306,6 +384,10 @@ func back_to_prev_level(level_key: String = "") -> bool:
 		return false
 	var prev: String = LEVEL_ORDER[idx - 1]
 	_saving_enabled = false
+	_pending_enter_source = "prev"
+	_pending_exit_reason = "prev"
+	_tel_log("level_rollback", {"from": key, "to": prev, "elapsed_ms": int(elapsed_time * 1000.0)})
+	_tel_bulk_hint("prev")
 	GameState.reset_level_fields(prev)
 	_saving_enabled = false
 	await transit_to_level(prev)
@@ -320,6 +402,9 @@ func skip_current_level(level_key: String = "") -> bool:
 	if idx < 0:
 		return false
 	_saving_enabled = false
+	_tel_log("level_skip", {"level": key, "elapsed_ms": int(elapsed_time * 1000.0)})
+	_pending_exit_reason = "skip"
+	_tel_bulk_hint("skip")
 	GameState.apply_skip_state(key)
 	if idx + 1 >= LEVEL_ORDER.size():
 		# 灯塔：直接标记全篇完成并存档，回主菜单
@@ -327,9 +412,14 @@ func skip_current_level(level_key: String = "") -> bool:
 		if not save_suppressed:
 			save_progress()
 		_saving_enabled = false
+		var t: Node = get_node_or_null("/root/Telemetry")
+		if t != null and t.has_method("log_game_complete"):
+			t.call("log_game_complete", elapsed_time, "", true)
 		await transit_to_main_menu()
 		return true
 	var next_key: String = LEVEL_ORDER[idx + 1]
+	_pending_enter_source = "skip"
+	_tel_bulk_hint("skip")
 	GameState.reset_level_fields(next_key)
 	_saving_enabled = false
 	await transit_to_level(next_key)

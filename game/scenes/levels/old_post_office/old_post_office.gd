@@ -77,6 +77,19 @@ func _ready() -> void:
 	drawer_lock.connect("canceled", _on_drawer_lock_canceled)
 	drawer_lock.connect("digit_changed", _on_lock_digit_changed)
 	_start_intro_slides()
+	_tel_room_enter()
+
+
+func _tel_room_enter() -> void:
+	var t: Node = get_node_or_null("/root/Telemetry")
+	if t == null and not is_instance_valid(t):
+		return
+	var via: String = "init"
+	var lm: Node = get_node_or_null("/root/LevelManager")
+	if lm != null and lm.has_method("get_room_via_for_init"):
+		via = String(lm.call("get_room_via_for_init"))
+	if t != null and is_instance_valid(t):
+		t.call("log_event", "room_enter", {"level": "old_post_office", "room": "old_post_office", "via": via})
 
 
 func _setup_sfx() -> void:
