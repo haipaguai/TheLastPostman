@@ -94,7 +94,7 @@ func _ready() -> void:
 
 	_connect_lock_ui()
 	_connect_photo_ui()
-	_load_segment(SEG_A)
+	_load_segment(SEG_A, false, LevelManager.get_room_via_for_init())
 
 	_connect_player()
 	_connect_hud()
@@ -162,7 +162,7 @@ func _connect_interactables() -> void:
 
 # ── 分段实例化 / 跨段切换 ────────────────────────────────────────
 
-func _load_segment(which: int, from_right: bool = false) -> void:
+func _load_segment(which: int, from_right: bool = false, via: String = "walk") -> void:
 	var holder := get_node_or_null("SegmentHolder")
 	if holder == null:
 		holder = Node2D.new()
@@ -218,6 +218,13 @@ func _load_segment(which: int, from_right: bool = false) -> void:
 
 	_connect_interactables()
 	_sync_from_state()
+	_tel_room_enter("seg_a" if which == SEG_A else "seg_b", via)
+
+
+func _tel_room_enter(seg_name: String, via: String) -> void:
+	var t: Node = get_node_or_null("/root/Telemetry")
+	if t != null and is_instance_valid(t):
+		t.call("log_event", "room_enter", {"level": "forest", "room": seg_name, "via": via})
 
 
 ## 右侧是否放行：只看森林谜题（修好屋顶）是否完成
@@ -266,7 +273,7 @@ func _request_segment_switch(target: int) -> void:
 func _apply_segment(target: int) -> void:
 	# 从 B 段返回 A 段时，落点放在 A 段右侧（_seg 仍是旧段）
 	var from_right: bool = (target == SEG_A and _seg == SEG_B)
-	_load_segment(target, from_right)
+	_load_segment(target, from_right, "walk")
 
 
 ## B 段修好屋顶后向右走通：黑屏转场进入住宅关
@@ -302,7 +309,7 @@ func get_current_room() -> String:
 
 ## 开发者调试入口：直接切到指定分段（1=A，2=B），复用正常 _load_segment 初始化
 func debug_enter_segment(which: int) -> void:
-	_load_segment(SEG_A if which <= 1 else SEG_B)
+	_load_segment(SEG_A if which <= 1 else SEG_B, false, "teleport")
 
 
 # ── 木箱四位转盘锁（9173）──────────────────────────────────────

@@ -76,7 +76,7 @@ func _ready() -> void:
 
 	_connect_global_signals()
 	# 初始房间 F1（客厅）直接实例化，不走转场
-	_swap_room("F1", Vector2(120, 300))
+	_swap_room("F1", Vector2(120, 300), LevelManager.get_room_via_for_init())
 
 	if _hud != null and _hud.has_method("set_letter_count"):
 		_hud.call("set_letter_count", GameState.remaining_letter_count(), 3)
@@ -117,7 +117,7 @@ func _room_scene_path(key: String) -> String:
 	return ROOM_SCENE_DIR + "room_%s.tscn" % key.to_lower()
 
 
-func _swap_room(key: String, player_pos: Vector2) -> void:
+func _swap_room(key: String, player_pos: Vector2, via: String = "door") -> void:
 	# 保险：切房前若还有小游戏面板开着/待弹，先收起（不触发开锁）
 	if _active_puzzle != "":
 		_close_puzzle_panel(_active_puzzle)
@@ -161,6 +161,13 @@ func _swap_room(key: String, player_pos: Vector2) -> void:
 			_hud.call("set_prompt", "")
 
 	_on_room_entered(key)
+	_tel_room_enter(key, via)
+
+
+func _tel_room_enter(key: String, via: String) -> void:
+	var t: Node = get_node_or_null("/root/Telemetry")
+	if t != null and is_instance_valid(t):
+		t.call("log_event", "room_enter", {"level": "abandoned_house", "room": key, "via": via})
 
 
 # ── 首次进门旁白 ──────────────────────────────────────────────
@@ -193,13 +200,13 @@ func _on_room_entered(key: String) -> void:
 
 # ── 统一契约方法 ──────────────────────────────────────────────
 
-func switch_room(room_name: String, player_pos: Vector2) -> void:
+func switch_room(room_name: String, player_pos: Vector2, via: String = "door") -> void:
 	if LevelManager.is_input_blocked():
 		return
 	var key := _normalize_key(room_name)
 	if ROOM_NAMES.find(key) < 0:
 		return
-	LevelManager.transition_then(func(): _swap_room(key, player_pos))
+	LevelManager.transition_then(func(): _swap_room(key, player_pos, via))
 
 
 func set_modal_open(open: bool) -> void:

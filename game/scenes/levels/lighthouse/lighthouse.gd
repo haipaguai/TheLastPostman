@@ -100,7 +100,7 @@ func _ready() -> void:
 	_connect_chess_ui()
 
 	# 初始层 L1 直接实例化，不走转场
-	_swap_room("L1", Vector2(90, 300))
+	_swap_room("L1", Vector2(90, 300), LevelManager.get_room_via_for_init())
 
 	GameState.state_changed.connect(_sync_from_state)
 	_sync_from_state()
@@ -112,7 +112,7 @@ func _ready() -> void:
 
 # ── 楼层实例化与切换 ──────────────────────────────────────────
 
-func switch_room(room_name: String, pos: Vector2) -> void:
+func switch_room(room_name: String, pos: Vector2, via: String = "door") -> void:
 	# 转场期间防重入：玩家/HUD 控件也已由 is_input_blocked 失效
 	if LevelManager.is_input_blocked():
 		return
@@ -122,10 +122,16 @@ func switch_room(room_name: String, pos: Vector2) -> void:
 		return
 	if key == _current_room:
 		return
-	LevelManager.transition_then(func(): _swap_room(key, pos))
+	LevelManager.transition_then(func(): _swap_room(key, pos, via))
 
 
-func _swap_room(key: String, pos: Vector2) -> void:
+func _tel_room_enter(key: String, via: String) -> void:
+	var t: Node = get_node_or_null("/root/Telemetry")
+	if t != null and is_instance_valid(t):
+		t.call("log_event", "room_enter", {"level": "lighthouse", "room": key, "via": via})
+
+
+func _swap_room(key: String, pos: Vector2, via: String = "door") -> void:
 	# 释放旧层实例（旧层交互物随 free 自动断开信号）
 	if _room != null and is_instance_valid(_room):
 		_room.free()
@@ -159,6 +165,7 @@ func _swap_room(key: String, pos: Vector2) -> void:
 	_refresh_letter_count()
 	_sync_from_state()
 	_refresh_prompt()
+	_tel_room_enter(key, via)
 
 
 func _attach_fx(key: String) -> void:

@@ -70,6 +70,8 @@ var _player_info: Label = null
 var _player_info2: Label = null
 var _timer_btn: Button = null
 var _x_input: LineEdit = null
+var _telemetry_info: Label = null
+var _telemetry_msg: Label = null
 var _refresh_acc: float = 0.0
 
 
@@ -110,6 +112,10 @@ func open_panel(tab: String = "") -> void:
 	if p != null and p.has_method("set_input_enabled"):
 		p.call("set_input_enabled", false)
 	_is_open = true
+	# 打开开发者面板即标记为调试会话：本会话后续事件 is_dev=true
+	var tel: Node = get_node_or_null("/root/Telemetry")
+	if tel != null and tel.has_method("mark_dev_session"):
+		tel.call("mark_dev_session")
 	_layer.visible = true
 	_select_tab(_tab)
 	_refresh_footer()
@@ -386,6 +392,8 @@ func _on_scroll_btn(dy: int) -> void:
 func _fill_jump_page() -> void:
 	var page: VBoxContainer = _pages["jump"]
 	_clear_page(page)
+	_telemetry_info = null
+	_telemetry_msg = null
 	_make_label(page, StoryDB.get_ui("dev_jump_title"), 12)
 	var grid := GridContainer.new()
 	grid.columns = 4
@@ -406,6 +414,80 @@ func _fill_jump_page() -> void:
 		_make_btn(grid, label, _on_jump_btn.bind("lighthouse", f, -1), 144.0, 26.0, 11)
 
 	_make_label(page, StoryDB.get_ui("dev_jump_note"), 10, Color(0.62, 0.66, 0.62, 1.0))
+
+	# ── 遥测 / Telemetry（本地匿名埋点，导出到 user:// 并显示绝对路径）──
+	_make_label(page, StoryDB.get_ui("dev_telemetry_title"), 12)
+	var trow := HBoxContainer.new()
+	trow.add_theme_constant_override("separation", 6)
+	page.add_child(trow)
+	_make_btn(trow, StoryDB.get_ui("dev_telemetry_export_json"), Callable(self, "_on_telemetry_export").bind("json"), 160.0, 26.0, 11)
+	_make_btn(trow, StoryDB.get_ui("dev_telemetry_export_csv"), Callable(self, "_on_telemetry_export").bind("csv"), 160.0, 26.0, 11)
+	_make_btn(trow, StoryDB.get_ui("dev_telemetry_clear"), Callable(self, "_on_telemetry_clear"), 120.0, 26.0, 11)
+	_telemetry_info = _make_label(page, "", 10, Color(0.78, 0.84, 0.72, 1.0))
+	_telemetry_msg = _make_label(page, StoryDB.get_ui("dev_telemetry_hint"), 9, Color(0.86, 0.90, 0.80, 1.0))
+	_telemetry_msg.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_telemetry_msg.custom_minimum_size = Vector2(580.0, 0.0)
+	_update_telemetry_info()
+
+
+func _tel_log(event: String, data: Dictionary = {}) -> void:
+	var t: Node = get_node_or_null("/root/Telemetry")
+	if t != null and is_instance_valid(t):
+		t.call("log_event", event, data)
+
+
+func _update_telemetry_info() -> void:
+	if _telemetry_info == null or not is_instance_valid(_telemetry_info):
+		return
+	var n: int = 0
+	var total: int = 0
+	var t: Node = get_node_or_null("/root/Telemetry")
+	if t != null and t.has_method("read_events"):
+		var evs: Array = t.call("read_events")
+		total = evs.size()
+		var sid: String = String(t.get("_session_id"))
+		for e in evs:
+			if typeof(e) == TYPE_DICTIONARY and String((e as Dictionary).get("session", "")) == sid:
+				n += 1
+	var fmt: String = StoryDB.get_ui("dev_telemetry_count")
+	if fmt.is_empty():
+		fmt = "{0}/{1}"
+	_telemetry_info.text = fmt.format([n, total])
+
+
+func _set_telemetry_msg(text: String) -> void:
+	if _telemetry_msg != null and is_instance_valid(_telemetry_msg):
+		_telemetry_msg.text = text
+
+
+func _on_telemetry_export(kind: String) -> void:
+	var t: Node = get_node_or_null("/root/Telemetry")
+	_tel_log("menu_click", {"btn": "export_json" if kind == "json" else "export_csv"})
+	if t == null:
+		_set_telemetry_msg(StoryDB.get_ui("dev_telemetry_missing"))
+		return
+	var abs_path: String = ""
+	if kind == "json" and t.has_method("export_json"):
+		abs_path = String(t.call("export_json"))
+	elif kind == "csv" and t.has_method("export_csv"):
+		abs_path = String(t.call("export_csv"))
+	if abs_path.is_empty():
+		_set_telemetry_msg(StoryDB.get_ui("dev_telemetry_export_fail"))
+	else:
+		var fmt: String = StoryDB.get_ui("dev_telemetry_exported")
+		if fmt.is_empty():
+			fmt = "{0}"
+		_set_telemetry_msg(fmt.format([abs_path]))
+	_update_telemetry_info()
+
+
+func _on_telemetry_clear() -> void:
+	var t: Node = get_node_or_null("/root/Telemetry")
+	_tel_log("menu_click", {"btn": "export_clear"})
+	if t != null and t.has_method("clear"):
+		t.call("clear")
+	_set_telemetry_msg(StoryDB.get_ui("dev_telemetry_cleared"))
+	_update_telemetry_info()
 
 
 func _on_jump_btn(level_key: String, room: String, seg: int) -> void:
@@ -852,6 +934,7 @@ func _do_jump_main_menu() -> void:
 		return
 	_hide_for_transition()
 	LevelManager.set_save_suppressed(true)
+	LevelManager.set_pending_exit_reason("menu")
 	await LevelManager.transit_to_main_menu()
 
 
@@ -860,6 +943,8 @@ func _do_jump(level_key: String, room: String, seg: int) -> void:
 		return
 	_hide_for_transition()
 	LevelManager.set_save_suppressed(true)
+	LevelManager.set_pending_enter_source("debug")
+	LevelManager.set_pending_exit_reason("menu")
 	await LevelManager.transit_to_level(level_key)
 	await get_tree().process_frame
 	var scene: Node = get_tree().current_scene
@@ -874,12 +959,12 @@ func _do_jump(level_key: String, room: String, seg: int) -> void:
 		"abandoned_house":
 			if room != "" and room != "F1" and scene.has_method("switch_room"):
 				var spawn: Vector2 = Vector2(120.0 if room == "F1" else 100.0, 300.0)
-				scene.call("switch_room", room, spawn)
+				scene.call("switch_room", room, spawn, "teleport")
 				await _wait_transition_done()
 				_dismiss_dialogue(scene)
 		"lighthouse":
 			if room != "" and room != "L1" and scene.has_method("switch_room"):
-				scene.call("switch_room", room, Vector2(90.0, 300.0))
+				scene.call("switch_room", room, Vector2(90.0, 300.0), "teleport")
 				await _wait_transition_done()
 				_dismiss_dialogue(scene)
 

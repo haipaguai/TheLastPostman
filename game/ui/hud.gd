@@ -66,6 +66,29 @@ func _ready() -> void:
 	_refresh_letter_count()
 
 
+func _tel_log(event: String, data: Dictionary = {}) -> void:
+	var t: Node = get_node_or_null("/root/Telemetry")
+	if t != null and is_instance_valid(t):
+		t.call("log_event", event, data)
+
+
+func _tel_rating_shown(rating: String, time_sec: float, hidden_hits: int, hidden_total: int) -> void:
+	var t: Node = get_node_or_null("/root/Telemetry")
+	if t == null or not is_instance_valid(t):
+		return
+	var lv: String = ""
+	var lm: Node = get_node_or_null("/root/LevelManager")
+	if lm != null:
+		lv = String(lm.get("current_level_key"))
+	if lv.is_empty():
+		var cs: Node = get_tree().current_scene
+		if cs != null:
+			lv = cs.scene_file_path.get_file().get_basename()
+	t.call("log_event", "rating_shown", {"level": lv, "rating": rating, "time_sec": int(round(time_sec)), "hidden_hits": hidden_hits, "hidden_total": hidden_total})
+	if t.has_method("log_level_complete"):
+		t.call("log_level_complete", lv, rating, time_sec, hidden_hits, hidden_total, false)
+
+
 func _refresh_letter_count() -> void:
 	set_letter_count(GameState.remaining_letter_count(), 3)
 
@@ -95,6 +118,7 @@ func show_dialogue(id: String) -> void:
 	dialogue_box.visible = true
 	dialogue_label.text = String(_dialogue_lines[0])
 	dialogue_hint.text = StoryDB.get_ui("dialogue_continue")
+	_tel_log("dialogue_open", {"id": id, "line_count": _dialogue_lines.size()})
 	_sync_modal()
 
 
@@ -115,6 +139,7 @@ func show_letter(letter_id: String) -> void:
 	letter_box.visible = true
 	_letter_active = true
 	_apply_letter_page()
+	_tel_log("letter_open", {"letter_id": letter_id})
 	_sync_modal()
 
 
@@ -127,6 +152,7 @@ func show_result(rating: String, time_sec: float, hidden_hits: int, hidden_total
 	result_title.text = StoryDB.get_ui("rating_title").format([rating])
 	result_detail.text = StoryDB.get_ui("rating_detail").format([int(round(time_sec)), hidden_hits, hidden_total])
 	result_hint.text = StoryDB.get_ui("result_switching")
+	_tel_rating_shown(rating, time_sec, hidden_hits, hidden_total)
 	_sync_modal()
 
 
@@ -141,6 +167,7 @@ func set_result_hint(text: String) -> void:
 func dismiss_result() -> void:
 	if not _result_active:
 		return
+	_tel_log("result_dismiss", {})
 	_close_result_box()
 	_sync_modal()
 
@@ -218,6 +245,7 @@ func open_pause() -> void:
 	if _pause_open or LevelManager.is_input_blocked():
 		return
 	_pause_open = true
+	_tel_log("pause_open", {})
 	pause_prev_btn.disabled = not LevelManager.can_go_prev()
 	pause_prev_btn.tooltip_text = StoryDB.get_ui("menu_prev_disabled") if pause_prev_btn.disabled else ""
 	pause_menu.visible = true
@@ -228,6 +256,7 @@ func close_pause() -> void:
 	if not _pause_open:
 		return
 	_pause_open = false
+	_tel_log("pause_close", {"forced": false})
 	pause_menu.visible = false
 	_sync_modal()
 
@@ -235,6 +264,7 @@ func close_pause() -> void:
 func _force_close_pause() -> void:
 	if _pause_open:
 		_pause_open = false
+		_tel_log("pause_close", {"forced": true})
 		pause_menu.visible = false
 
 

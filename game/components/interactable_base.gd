@@ -25,8 +25,19 @@ func get_interact_priority() -> int:
 func interact() -> void:
 	if not can_interact():
 		return
+	# 埋点：交互成功统一入口（先取好 prompt/object_id/Telemetry，避免 _do_interact 后节点切换）
+	var pr: String = ""
+	if has_method("get_prompt"):
+		pr = String(get_prompt())
+	var oid: String = object_id
+	var tel: Node = get_node_or_null("/root/Telemetry")
 	_do_interact()
-	interacted.emit(object_id)
+	if tel != null and is_instance_valid(tel):
+		var data: Dictionary = {"object_id": oid}
+		if not pr.is_empty():
+			data["prompt"] = pr
+		tel.call("log_event", "interact_ok", data)
+	interacted.emit(oid)
 
 
 func _do_interact() -> void:

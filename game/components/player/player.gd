@@ -283,8 +283,13 @@ func try_interact_at(world_pos: Vector2, click_radius: float = 30.0) -> bool:
 			best_dist = dist
 			best = area
 	if best == null:
+		_tel_click("click_miss", {})
 		return false
 	_current_target = best
+	var hit_id: String = ""
+	if "object_id" in best:
+		hit_id = String(best.get("object_id"))
+	_tel_click("click_hit", {"object_id": hit_id})
 	if best.has_method("get_prompt"):
 		prompt_changed.emit(String(best.call("get_prompt")))
 	var vp: Viewport = get_viewport()
@@ -292,6 +297,12 @@ func try_interact_at(world_pos: Vector2, click_radius: float = 30.0) -> bool:
 	if vp != null and is_instance_valid(vp):
 		vp.set_input_as_handled()
 	return true
+
+
+func _tel_click(event: String, data: Dictionary) -> void:
+	var t: Node = get_node_or_null("/root/Telemetry")
+	if t != null and is_instance_valid(t):
+		t.call("log_event", event, data)
 
 
 func set_input_enabled(b: bool) -> void:

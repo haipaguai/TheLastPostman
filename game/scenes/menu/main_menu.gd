@@ -39,7 +39,7 @@ func _ready() -> void:
 	dev_btn.pressed.connect(_on_dev)
 	prev_btn.pressed.connect(_on_prev)
 	skip_btn.pressed.connect(_on_skip)
-	back_btn.pressed.connect(_close_settings)
+	back_btn.pressed.connect(_on_back)
 	settings_panel.visible = false
 	continue_btn.visible = LevelManager.has_save()
 	BgmManager.restart_for_menu(0.5)
@@ -53,15 +53,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _tel_log(event: String, data: Dictionary = {}) -> void:
+	var t: Node = get_node_or_null("/root/Telemetry")
+	if t != null and is_instance_valid(t):
+		t.call("log_event", event, data)
+
+
 func _on_dev() -> void:
 	if LevelManager.is_input_blocked():
 		return
+	_tel_log("menu_click", {"btn": "dev", "has_save": LevelManager.has_save()})
 	DevPanel.open_panel()
 
 
 func _on_start() -> void:
 	if LevelManager.is_input_blocked():
 		return
+	_tel_log("menu_click", {"btn": "start", "has_save": LevelManager.has_save()})
 	LevelManager.start_new_game()
 
 
@@ -71,6 +79,7 @@ func _on_continue() -> void:
 	if not LevelManager.has_save():
 		continue_btn.visible = false
 		return
+	_tel_log("menu_click", {"btn": "continue", "has_save": true})
 	LevelManager.continue_game()
 
 
@@ -91,10 +100,20 @@ func _open_settings() -> void:
 		if level_info.text.is_empty():
 			level_info.text = "暂无存档"
 	settings_panel.visible = true
+	_tel_log("menu_click", {"btn": "settings", "has_save": has})
+	_tel_log("settings_open", {"has_save": has})
+
+
+func _on_back() -> void:
+	_tel_log("menu_click", {"btn": "back", "has_save": LevelManager.has_save()})
+	_close_settings()
 
 
 func _close_settings() -> void:
+	if not settings_panel.visible:
+		return
 	settings_panel.visible = false
+	_tel_log("settings_close", {})
 
 
 func _on_prev() -> void:
@@ -103,6 +122,7 @@ func _on_prev() -> void:
 	var key: String = LevelManager.resolve_level_key()
 	if not LevelManager.can_go_prev(key):
 		return
+	_tel_log("menu_click", {"btn": "prev", "has_save": LevelManager.has_save()})
 	settings_panel.visible = false
 	LevelManager.back_to_prev_level(key)
 
@@ -113,5 +133,6 @@ func _on_skip() -> void:
 	var key: String = LevelManager.resolve_level_key()
 	if key.is_empty() or not LevelManager.has_save():
 		return
+	_tel_log("menu_click", {"btn": "skip", "has_save": true})
 	settings_panel.visible = false
 	LevelManager.skip_current_level(key)

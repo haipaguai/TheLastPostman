@@ -808,6 +808,16 @@
 		"lighthouse_epilogue_subtitle_1": "灯亮了。他朝海上挥了挥手。",
 		"lighthouse_epilogue_subtitle_2": "脚下的泥路一直往前。邮差的路，走到这儿就算走完了。",
 		"lighthouse_epilogue_skip_hint": "［交互键］继续",
-		"lighthouse_epilogue_hint": "［交互键］返回主菜单"
+		"lighthouse_epilogue_hint": "［交互键］返回主菜单",
+		"dev_telemetry_title": "遥测 / Telemetry（本地匿名）",
+		"dev_telemetry_export_json": "导出遥测 JSON",
+		"dev_telemetry_export_csv": "导出遥测 CSV",
+		"dev_telemetry_clear": "清空遥测",
+		"dev_telemetry_hint": "事件写入 user://telemetry.jsonl；导出后可到系统/文件管理器的应用数据目录取用（打开本面板起 is_dev=true）",
+		"dev_telemetry_count": "当前会话事件数：{0}（日志累计 {1} 条）",
+		"dev_telemetry_exported": "已导出：{0}",
+		"dev_telemetry_export_fail": "导出失败：无法写入文件",
+		"dev_telemetry_cleared": "遥测日志已清空",
+		"dev_telemetry_missing": "Telemetry 未启用"
 	}
 }
